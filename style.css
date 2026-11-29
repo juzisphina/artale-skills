@@ -672,3 +672,13 @@ img.zoomable { cursor: zoom-in; }
   .xp-q th:nth-child(4), .xp-q td:nth-child(4) { display: none; }
   .xp-how-m { display: block; margin-top: 2px; color: var(--ink); opacity: .8; }
 }
+
+/* 回到頂部按鈕（全站） */
+.to-top { position: fixed; right: 18px; bottom: 22px; z-index: 900; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.28); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top span { font-size: 16px; line-height: 1; }
+.to-top small { font-size: 11px; font-weight: 700; line-height: 1.2; }
+.to-top:hover { filter: brightness(1.08); }
+.to-top:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+@media (max-width: 760px) { .to-top { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }

@@ -67,6 +67,21 @@
   }
   window.addEventListener('hashchange', function () { render(); });
 
+  // 回到頂部：往下捲超過一個畫面才出現，所有頁面共用
+  (function () {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'to-top'; b.setAttribute('aria-label', '回到頂部'); b.title = '回到頂部';
+    b.innerHTML = '<span aria-hidden="true">▲</span><small>頂部</small>';
+    b.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    document.body.appendChild(b);
+    var on = false;
+    function check() { var s = window.scrollY > window.innerHeight * 0.8; if (s !== on) { on = s; b.classList.toggle('show', s); } }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('hashchange', function () { setTimeout(check, 50); setTimeout(check, 500); });
+    window.addEventListener('resize', check, { passive: true });
+    check();
+  })();
+
   function classOf(key) { return window.CLASSES.filter(function (c) { return c.key === key; })[0]; }
   var state = { weapon: {} };
   try { state.weapon = JSON.parse(load('askills.weapon2') || '{}') || {}; } catch (e) {}
