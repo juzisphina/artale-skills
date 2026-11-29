@@ -19,14 +19,25 @@
   function bandHtml(G, b) {
     var rows = b.opts.map(function (o) { return calc(G, b, o); })
       .sort(function (x, y) { return (x.o.help ? 1 : 0) - (y.o.help ? 1 : 0) || (y.lmn + y.lmx) - (x.lmn + x.lmx); });
-    var top = Math.max.apply(null, rows.map(function (r) { return r.lmx; }));
+    // 長條從 0 開始：刻度取整數，深色＝下限（一般拿得到），淺色＝到上限（打得順）
+    var mx = Math.max.apply(null, rows.filter(function (r) { return !r.o.help; }).map(function (r) { return r.lmx; }));
+    var step = mx > 4 ? 2 : (mx > 1.5 ? 1 : 0.5), top = Math.ceil(mx / step) * step, ticks = [];
+    for (var t = 0; t <= top; t += step) ticks.push(t);
     return '<section class="card xp-band"><h2>Lv ' + esc(b.lv) + '　1 小時能升幾等？<span class="muted">以 ' + b.rep + ' 等計算</span></h2>' +
+      '<div class="xp-legend"><span><i class="pq"></i>組隊</span><span><i class="field"></i>刷圖</span>' +
+      '<span class="xp-lg-bar"><i class="solid"></i>一般都拿得到</span><span class="xp-lg-bar"><i class="light"></i>打得順可以到</span>' +
+      '<span class="muted">長條越長＝1 小時升越多等</span></div>' +
+      '<div class="xp-r xp-scale-row" aria-hidden="true"><span></span><div class="xp-scale">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + (t === top ? ' 等' : '') + '</span>'; }).join('') + '</div><span></span></div>' +
       '<ol class="xp-rank">' + rows.map(function (r, i) {
         var o = r.o;
         return '<li class="xp-r' + (i === 0 ? ' first' : '') + '">' +
           '<span class="xp-no">' + (o.help ? '＋' : i + 1) + '</span>' +
           '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + esc(o.n) + (o.help ? '<span class="xp-help">要有人幫</span>' : '') + '</div>' +
-          '<div class="xp-bar"><i class="' + o.k + '" style="left:' + (r.lmn / top * 100) + '%;width:' + Math.max((r.lmx - r.lmn) / top * 100, 1.5) + '%"></i></div>' +
+          '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
+          '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
+          '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
+          (r.lmx > top ? '<em class="xp-over">超出 ➜</em>' : '') +
+          ticks.slice(1, -1).map(function (t) { return '<b style="left:' + (t / top * 100) + '%"></b>'; }).join('') + '</div>' +
           '<div class="xp-note">每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬・' + esc(o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
           '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
       }).join('') + '</ol>' +

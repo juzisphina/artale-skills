@@ -682,3 +682,28 @@ img.zoomable { cursor: zoom-in; }
 .to-top:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
 @media (max-width: 760px) { .to-top { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 48px; height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+/* 練等長條 v3：從 0 開始、深色＝下限、淺色＝上限、有刻度 */
+.xp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; margin: -2px 0 6px; }
+.xp-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.xp-legend > span > i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.xp-legend i.pq { background: var(--accent); }
+.xp-legend i.field { background: #3B7DD8; }
+.xp-legend i.solid { background: var(--soft); }
+.xp-legend i.light { background: color-mix(in srgb, var(--soft) 35%, transparent); }
+.xp-scale { position: relative; height: 16px; margin: 0 132px 2px 48px; font-size: 11px; color: var(--soft); }
+.xp-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.xp-scale span:first-child { transform: none; }
+.xp-scale span:last-child { transform: translateX(-100%); }
+.xp-r .xp-bar { position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--line) 55%, transparent); overflow: hidden; }
+.xp-r .xp-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 0; }
+.xp-r .xp-bar i.solid { border-radius: 6px 0 0 6px; }
+.xp-r .xp-bar.pq i.solid { background: var(--accent); }
+.xp-r .xp-bar.pq i.light { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.xp-r .xp-bar.field i.solid { background: #3B7DD8; }
+.xp-r .xp-bar.field i.light { background: color-mix(in srgb, #3B7DD8 40%, transparent); }
+.xp-r .xp-bar b { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--card) 70%, transparent); }
+@media (max-width: 760px) { .xp-scale { margin: 0 102px 2px 44px; } }
+.xp-r.xp-scale-row { border: 0; padding-top: 0; padding-bottom: 0; background: none; margin-bottom: -4px; }
+.xp-scale-row .xp-scale { margin: 0; }
+.xp-r .xp-bar .xp-over { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.6); line-height: 1; }
+.xp-r .xp-bar:has(.xp-over) { height: 14px; }
