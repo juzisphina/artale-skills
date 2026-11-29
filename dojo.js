@@ -55,10 +55,10 @@
       '<p>' + (left > 0 ? '賽季還剩 <b>' + left + ' 天</b>（到 2027/1/19 維護前）' : '本賽季已結束') + '・共 ' + S.floors + ' 層・限時 ' + S.minutes + ' 分鐘・' + S.minLv + ' 等以上</p>' +
       '<div class="chips">' + D.belts.map(function (b) { return '<span class="chip">' + esc(b.name) + ' <b>' + fmt(b.pts) + '</b> 分</span>'; }).join('') +
       '<a class="chip" href="' + esc(S.source) + '" target="_blank" rel="noopener">📢 官方公告</a></div>' +
-      '<nav class="dojo-nav">' + [['prog', '⏱️ 多久打到幾層'], ['calc', '🧮 停層計算器'], ['floors', '📋 樓層表'], ['boss', '👹 BOSS 招式'], ['recs', '🏅 職業紀錄'], ['shop', '🪙 硬幣商店'], ['rules', '📌 規則'], ['cmtCard', '💬 留言']]
+      '<nav class="dojo-nav">' + [['value', '💰 打到幾層最划算'], ['calc', '🧮 停層計算器'], ['floors', '📋 樓層表'], ['boss', '👹 BOSS 招式'], ['recs', '🏅 職業紀錄'], ['shop', '🪙 硬幣商店'], ['rules', '📌 規則'], ['cmtCard', '💬 留言']]
         .map(function (x) { return '<a href="#" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></section>' +
 
-      progHtml(D) +
+      valueHtml(D) +
 
       // calculator
       '<section class="card" id="calc"><h2>🧮 停層計算器 <span class="muted">打到第幾層就重來最快？</span></h2>' +
@@ -75,11 +75,10 @@
       // floors
       '<section class="card" id="floors"><h2>📋 47 層分數表 <span class="muted">官方公告分數；★ = 分數比前後層高很多的樓層</span>' +
       (admin ? '<button type="button" class="btn edit-btn" id="dojoEdit">✏️ 編輯 BOSS／血量／紀錄</button>' : '') + '</h2>' +
-      '<ul class="tips small"><li><b>單刷打到這層</b>／<b>組隊打到這層</b>：第 2 季排行榜上的人，從進場到打完這層的時間（取中間值）。組隊括號是有幾隊打到這層。</li>' +
-      '<li><b>個人分</b>：個人模式打完這層拿幾分；<b>個人累計</b>：從第 1 層一路打到這層總共幾分；<b>組隊分</b>：組隊模式這層拿幾分。</li>' +
+      '<ul class="tips small"><li><b>個人分</b>：個人模式打完這層拿幾分；<b>個人累計</b>：從第 1 層一路打到這層總共幾分；<b>組隊分</b>：組隊模式這層拿幾分。</li>' +
       '<li>等級、圖鑑血量、命中需求是遊戲圖鑑裡道場版的數字，血量只能用來比較哪隻比較硬。「要注意」是玩家實測的招式和傷害（大多是第 1 季的），有錯歡迎留言。</li></ul>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:900px"><thead><tr><th>層</th><th>BOSS</th><th>等級</th><th>圖鑑血量</th><th>命中需求</th><th>單刷打到這層</th><th>組隊打到這層</th><th>個人分</th><th>個人累計</th><th>組隊分</th><th>要注意</th></tr></thead><tbody>' +
-      floorRows(D.floors, D.progress) + '</tbody></table></div></section>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:760px"><thead><tr><th>層</th><th>BOSS</th><th>等級</th><th>圖鑑血量</th><th>命中需求</th><th>個人分</th><th>個人累計</th><th>組隊分</th><th>要注意</th></tr></thead><tbody>' +
+      floorRows(D.floors) + '</tbody></table></div></section>' +
 
       // bosses (season 1 player notes)
       bossHtml(D) +
@@ -116,61 +115,63 @@
       '<input class="cL" type="text" inputmode="numeric" placeholder="例 45:30" value="' + esc(r.left) + '"><button type="button" class="x" title="刪除這列" aria-label="刪除這列">✕</button></div>';
   }
 
-  function floorRows(floors, P) {
-    P = P || {}; var fs = P.floorSolo || {}, fp = P.floorParty || {};
+  function floorRows(floors) {
     var c = cumulative(floors, 'solo');
     return floors.map(function (x, i) {
       var prev = i ? floors[i - 1].solo : 0, next = floors[i + 1] ? floors[i + 1].solo : 0;
       var star = x.solo >= prev + 3 && x.solo > next;
       return '<tr' + (star ? ' class="star"' : '') + '><td>' + x.f + (star ? ' ★' : '') + '</td><td class="l">' + (x.boss ? esc(x.boss) : '<span class="faint">待補</span>') + '</td>' +
-        '<td>' + (x.lv ? 'Lv' + esc(x.lv) : '<span class="faint">—</span>') + '</td><td>' + (x.hp ? esc(x.hp) : '<span class="faint">—</span>') + '</td><td>' + (x.acc ? esc(x.acc) : '<span class="faint">—</span>') + '</td><td>' + (fs[x.f] != null ? sec(fs[x.f]) : '<span class="faint">—</span>') + '</td><td>' + (fp[x.f] ? sec(fp[x.f][1]) + ' <small class="muted">(' + fp[x.f][0] + ' 隊)</small>' : '<span class="faint">沒人打到</span>') + '</td><td><b>' + x.solo + '</b></td><td>' + c[x.f] + '</td><td>' + x.party + '</td>' +
+        '<td>' + (x.lv ? 'Lv' + esc(x.lv) : '<span class="faint">—</span>') + '</td><td>' + (x.hp ? esc(x.hp) : '<span class="faint">—</span>') + '</td><td>' + (x.acc ? esc(x.acc) : '<span class="faint">—</span>') + '</td><td><b>' + x.solo + '</b></td><td>' + c[x.f] + '</td><td>' + x.party + '</td>' +
         '<td class="l small">' + esc(x.note || '') + '</td></tr>';
     }).join('');
   }
 
-  function sec(t) { return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-  // ⏱️ 多久打到幾層：第 2 季排行榜（單刷／組隊）＋第 1 季巴哈玩家回報
-  function progHtml(D) {
-    var P = D.progress; if (!P) return '';
-    var S = P.solo, T = P.party, R = D.reports || [];
-    var tbl = function (head, rows, w) { return '<div class="tbl-wrap"><table class="dojo-tbl"' + (w ? ' style="min-width:' + w + 'px"' : '') + '><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i === r.length - 1 && typeof c === 'string' && c.length > 14 ? ' class="l small"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; };
-    var stopTxt = T.stop.slice().reverse().map(function (x) { return x[0] + ' 層 ' + x[1] + ' 隊'; }).join('、');
-    // 下面的文字都從資料算，每週更新排行榜後會自己跟著變
-    var fsS = P.floorSolo, fpT = P.floorParty;
-    var c47 = S.checks.filter(function (c) { return c[0] === 47; })[0], allClear = c47 && c47[1] === S.n;
-    var stops = []; T.stop.forEach(function (x) { for (var i = 0; i < x[1]; i++) stops.push(x[0]); });
-    var qs = function (x) { return stops[Math.min(stops.length - 1, Math.floor(x * (stops.length - 1) + 0.5))]; };
-    var lo = stops.length ? qs(0.25) : 0, hi = stops.length ? qs(0.75) : 0;
-    var pT = function (f) { return fpT[f] ? fpT[f][1] : null; };
-    var midTxt = stops.length ? '一半的隊伍停在 ' + (lo === hi ? lo : lo + '～' + hi) + ' 層' + (pT(lo) && pT(hi) ? '（' + Math.round(pT(lo) / 60) + (lo === hi ? '' : '～' + Math.round(pT(hi) / 60)) + ' 分）' : '') : '';
-    var cleared = T.stop.filter(function (x) { return x[0] >= 47; }).reduce(function (n, x) { return n + x[1]; }, 0);
-    var bossT = fsS[47] != null && fsS[46] != null ? fsS[47] - fsS[46] : null;
-    var cyg = ['聖魂劍士', '烈焰巫師', '破風使者', '暗夜行者', '閃雷悍將'].filter(function (k) { return S.jobs.some(function (j) { return j[0] === k; }); });
-    return '<section class="card" id="prog"><h2>⏱️ 多久打到幾層 <span class="muted">第 2 季排行榜（每週更新・' + P.updated.slice(5).replace('-', '/') + ' 更新）＋第 1 季玩家回報</span></h2>' +
-      '<div class="prog-sum">' +
-      '<div><b>🧍 單刷</b><span>排行榜前 ' + S.n + ' 名' + (allClear ? '全部打通 47 層' : '，最遠 ' + S.top + ' 層') + '<br>Lv' + S.lv[0] + '～200（中間 Lv' + S.lv[1] + '）<br>最快 ' + sec(S.clear[0]) + '・一般 ' + sec(S.clear[1]) + '・最慢 ' + sec(S.clear[2]) + '</span></div>' +
-      '<div><b>👥 組隊</b><span>排行榜 ' + T.n + ' 隊，' + (cleared ? '<b>' + cleared + ' 隊打通</b>' : '<b>還沒有隊伍打通</b>') + '<br>最遠 ' + T.best[0][0] + ' 層（' + sec(T.best[0][1]) + '）<br>' + midTxt + '</span></div>' +
-      '<div><b>📌 怎麼看</b><span>排行榜只列前 500 名，都是 Lv' + S.lv[0] + ' 以上的高手。<br>等級更低的請看最下面第 1 季玩家回報。</span></div></div>' +
-
-      '<h3>🧍 單刷：打到第幾層大概花多久</h3>' +
-      tbl(['打完第', '一般高手', '慢一點的', '這層要打'], S.checks.map(function (c) {
-        return [c[0] + ' 層', sec(c[2]), sec(c[3]), (P.floorSolo[c[0] - 1] != null ? sec(c[2] - P.floorSolo[c[0] - 1]) : '—')];
-      })) +
-      '<p class="muted small">「一般高手」＝排行榜上一半的人比這快；「慢一點的」＝ 9 成的人比這快。越後面每層越久' + (bossT ? '，最後的武公自己就要 ' + sec(bossT) + ' 左右' : '') + '。</p>' +
-      '<div class="cols2">' +
-      '<div><h3>依等級</h3>' + tbl(['等級', '上榜人數', '通關（中間值）'], S.lvb.map(function (b) { return ['Lv' + b[0], b[1] + ' 人', sec(b[2])]; })) + '</div>' +
-      '<div><h3>依職業</h3>' + tbl(['職業', '上榜', '最低等級', '最快', '一般'], S.jobs.map(function (j) { return [esc(j[0]), j[1] + ' 人', 'Lv' + j[2], sec(j[3]), sec(j[4])]; })) + '</div></div>' +
-      '<p class="muted small">上榜人數多不代表比較強，也跟玩的人多不多有關。' + (cyg.length ? '' : '前 ' + S.n + ' 名裡還沒有皇家騎士團的職業。') + '</p>' +
-
-      '<h3>👥 組隊：打到第幾層大概花多久</h3>' +
-      tbl(['打完第', '打到的隊伍', '一般', '慢一點的'], T.checks.map(function (c) { return [c[0] + ' 層', c[1] + ' / ' + T.n + ' 隊', sec(c[2]), sec(c[3])]; })) +
-      '<p class="muted small">組隊的 BOSS 比個人模式強，後面幾層會明顯變慢。各隊打到哪：' + esc(stopTxt) + '。最強的幾隊：</p>' +
-      tbl(['最遠', '用時', '隊伍'], T.best.map(function (b) { return [b[0] + ' 層', sec(b[1]), esc(b[2].join('、'))]; })) +
-
-      (R.length ? '<h3>🙋 一般玩家參考（第 1 季巴哈玩家回報）</h3>' +
-        '<p class="muted small">第 1 季 22～39 層的 BOSS 跟第 2 季同一層（第 1 季 40 層拉圖斯＝現在 44 層，41 層蝴蝶王＝現在 45 層）。第 2 季只能喝場內掉的藥水，有玩家說比第 1 季難，時間請自己多抓一點。</p>' +
-        tbl(['職業', '等級', '血量', '打到', '用時', '心得'], R.map(function (r) { return [esc(r.cls), 'Lv' + esc(r.lv), esc(r.hp), esc(r.floor), esc(r.used), esc(r.note)]; }), 720) : '') +
-      '</section>';
+  // 💰 打到第幾層重來最划算：玩家回報（攻擊力＋打到幾層＋用時）→ 用第 2 季分數算每小時分數，依攻擊力分組挑最划算的
+  var TIERS = [
+    { t: '物', lo: 0, hi: 3000, name: '物理 3000 以下' }, { t: '物', lo: 3000, hi: 4000, name: '物理 3000～4000' },
+    { t: '物', lo: 4000, hi: 5000, name: '物理 4000～5000' }, { t: '物', lo: 5000, hi: 6000, name: '物理 5000～6000' },
+    { t: '物', lo: 6000, hi: 1e9, name: '物理 6000 以上' },
+    { t: '魔', lo: 0, hi: 1000, name: '魔攻 1000 以下' }, { t: '魔', lo: 1000, hi: 1e9, name: '魔攻 1000 以上' }
+  ];
+  function valueRows(D) {
+    var cum = cumulative(D.floors, 'solo');
+    return ((D.value || {}).rows || []).map(function (r) {
+      var pts = cum[r.floor] || 0, run = (+r.min || 0) + 1;   // 重新進場算 1 分鐘
+      return Object.assign({ pts: pts, rate: pts && r.min ? pts / run * 60 : 0 }, r);
+    });
+  }
+  function bestByTier(D) {
+    var rows = valueRows(D);
+    return TIERS.map(function (T) {
+      var g = rows.filter(function (r) { return r.type === T.t && r.atk >= T.lo && r.atk < T.hi && r.rate; });
+      if (!g.length) return null;
+      var best = g.reduce(function (a, r) { return r.rate > a.rate ? r : a; });
+      return { tier: T, n: g.length, best: best, lo: Math.min.apply(null, g.map(function (r) { return r.floor; })), hi: Math.max.apply(null, g.map(function (r) { return r.floor; })) };
+    }).filter(Boolean);
+  }
+  function valueHtml(D) {
+    var V = D.value; if (!V || !V.rows || !V.rows.length) return '';
+    var rows = valueRows(D), belt = D.belts[D.belts.length - 1];
+    var mm = function (m) { var x = Math.round(m * 60); return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); };
+    var bossOf = function (f) { var x = D.floors[f - 1]; return x && x.boss ? x.boss : ''; };
+    var sum = bestByTier(D).map(function (g) {
+      var b = g.best;
+      return '<tr><td class="l"><b>' + g.tier.name + '</b><br><small class="muted">' + g.n + ' 筆回報</small></td>' +
+        '<td><b>' + b.floor + ' 層</b><br><small class="muted">' + esc(bossOf(b.floor)) + '</small></td>' +
+        '<td>' + mm(b.min) + '</td><td>' + b.pts + ' 分</td><td><b>' + fmt(b.rate) + '</b></td>' +
+        '<td>' + (belt.pts / b.rate).toFixed(1) + ' 小時</td>' +
+        '<td class="l small">大家停在 ' + g.lo + (g.hi > g.lo ? '～' + g.hi : '') + ' 層</td></tr>';
+    }).join('');
+    return '<section class="card" id="value"><h2>💰 打到第幾層就重來最划算 <span class="muted">看你的攻擊力</span></h2>' +
+      '<p class="muted small">攻擊力：物理職業看「乾表」（沒吃藥的表攻），法師看魔攻。整理自巴哈玩家的單刷回報，挑每一組裡每小時拿最多分的打法；每小時分數用<b>第 2 季的分數</b>重新算（一場用時＋1 分鐘重新進場）。</p>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:640px"><thead><tr><th>你的攻擊力</th><th>建議打完</th><th>一場</th><th>拿</th><th>每小時</th><th>到藍腰帶（0→' + fmt(belt.pts) + '）</th><th>其他人</th></tr></thead><tbody>' + sum + '</tbody></table></div>' +
+      ((V.tips || []).length ? '<ul class="tips">' + V.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '<details class="more"><summary>看每一筆玩家回報（' + rows.length + ' 筆）</summary>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:680px"><thead><tr><th>職業</th><th>等級</th><th>攻擊力</th><th>打完</th><th>一場</th><th>每小時</th><th>賽季</th><th>心得</th></tr></thead><tbody>' +
+      rows.slice().sort(function (a, b) { return a.type === b.type ? a.atk - b.atk : (a.type === '物' ? -1 : 1); }).map(function (r) {
+        return '<tr><td>' + esc(r.cls) + '</td><td>' + (r.lv ? 'Lv' + r.lv : '—') + '</td><td>' + (r.type === '魔' ? '魔攻 ' : '') + fmt(r.atk) + '</td><td>' + r.floor + ' 層</td><td>' + mm(r.min) + '</td><td>' + (r.rate ? fmt(r.rate) : '—') + '</td><td>' + esc(r.season) + '</td><td class="l small">' + esc(r.note || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></details>' +
+      '<p class="muted small">想算自己的？用下面的 🧮 停層計算器，填你實際打完每層時的計時器。有新的回報歡迎在最下面留言（職業／等級／乾表或魔攻／打到幾層／用時）。</p></section>';
   }
 
   function bossHtml(D) {
@@ -307,6 +308,6 @@
       '<button type="button" class="x" title="刪除">✕</button></div>';
   }
 
-  window.Dojo = { render: render, cumulative: cumulative, parseLeft: parseLeft, plan: plan, nextBelt: nextBelt };
+  window.Dojo = { render: render, cumulative: cumulative, parseLeft: parseLeft, plan: plan, nextBelt: nextBelt, bestByTier: bestByTier };
   if (typeof module !== 'undefined') module.exports = window.Dojo;
 })();

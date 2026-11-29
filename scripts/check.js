@@ -58,13 +58,11 @@ ok(DM.nextBelt(DJ.belts, 5359).pts === 8500 && DM.nextBelt(DJ.belts, 9000) === n
 ok(DJ.bosses.length >= 10 && DJ.bosses.every(b => b.name && b.s1 > 0), '道場 BOSS 招式資料');
 ok(DJ.floors.every(x => x.boss) && DJ.floors[43].boss === '拉圖斯' && DJ.floors[46].boss === '武公', '道場 47 層都有 BOSS');
 ok(DJ.records.length === 0 || DJ.records.every(r => !/主教/.test(r.cls) || r.left !== '44:26'), '道場不放站長個人紀錄');
-const PG = DJ.progress;
-ok(PG && PG.solo.n > 0 && PG.solo.checks.length && PG.party.best.length && PG.floorSolo[47] > PG.floorSolo[1], '道場排行榜統計（progress）完整');
-const { build: rankBuild } = require('./dojo-rank.js');
-const rb = rankBuild({ updated: '2026-01-01', solo: { n: 2, top: 47, lv: [170, 180], clear: [700, 900], lvb: [], jobs: [], floors: { 1: [2, 6, 7], 47: [2, 800, 900] } },
-  party: { n: 2, list: [[43, 3000, ['黑騎士 190']], [35, 1000, ['主教 180']]], floors: { 1: [2, 7, 9], 35: [2, 900, 950], 43: [1, 3000, 3000] } } });
-ok(rb.party.stop.length === 2 && rb.floorParty[43][0] === 1 && rb.floorSolo[47] === 800 && rb.solo.checks.length === 1, '排行榜更新腳本的統計');
-console.log('✓ 武陵道場：47 層、累計 ' + dc[47] + ' 分、計算器、排行榜統計');
+ok(!DJ.progress && DJ.value && DJ.value.rows.every(r => /^[物魔]$/.test(r.type) && r.atk > 0 && r.floor >= 1 && r.floor <= 47 && r.min > 0), '道場性價比回報資料格式');
+const bt = DM.bestByTier(DJ);
+const t45 = bt.find(g => g.tier.name === '物理 4000～5000');
+ok(bt.length >= 6 && t45 && t45.best.floor === 38 && Math.round(t45.best.rate) === 1595, '性價比：每組挑每小時分數最高（4000～5000 → 38 層、約 1595 分/時）');
+console.log('✓ 武陵道場：47 層、累計 ' + dc[47] + ' 分、計算器、性價比 ' + bt.length + ' 組');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);
