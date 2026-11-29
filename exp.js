@@ -71,7 +71,7 @@
       '<section class="hero"><h1>📈 現在練等 <b>組隊還是刷圖？</b></h1>' +
       '<p>' + (left > 0 ? '活動還剩 <b>' + left + ' 天</b>（到 12/15 維護前）：' : '本次活動已結束（以下是 12/15 前的比較）：') +
       '<b>組隊任務 3 倍</b>（沒有等級上限）、<b>打怪 2 倍</b>（Lv 11～120）。全部換成「<b>1 小時大約升幾等</b>」來比。</p>' +
-      '<nav class="dojo-nav"><a href="#" data-jump="xp-sum">🏁 結論</a><a href="#" data-jump="xp-bands">📊 各等級排名</a><a href="#" data-jump="xp-pq">🎟️ 組隊怎麼算</a><a href="#" data-jump="xp-buff">✨ 加成</a><a href="#" data-jump="xp-quests">📜 經驗任務</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
+      '<nav class="dojo-nav"><a href="#" data-jump="xp-sum">🏁 結論</a><a href="#" data-jump="xp-bands">📊 各等級排名</a><a href="#" data-jump="xp-pq">🎟️ 組隊怎麼算</a><a href="#" data-jump="xp-lpq">🧱 101 打到哪</a><a href="#" data-jump="xp-buff">✨ 加成</a><a href="#" data-jump="xp-quests">📜 經驗任務</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 
       '<section class="card" id="xp-sum"><h2>🏁 結論：每個等級打什麼</h2><div class="xp-sum">' +
       best.map(function (x) {
@@ -94,6 +94,8 @@
       }).join('') + '</tbody></table></div>' +
       '<p class="muted small">時間用的是有大號帶、或熟手團的速度（含進出場）；第一次打、路人團會慢 1.5～2 倍。組隊裡打怪的經驗沒算進去，實際會再多一點。</p></section>' +
 
+      lpqHtml(G) +
+
       '<section class="card" id="xp-buff"><h2>✨ 刷圖的加成怎麼疊</h2><ul class="tips">' +
       G.buffs.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>：' + esc(x[1]) + '</li>'; }).join('') + '</ul>' +
       '<p class="notice">' + G.buffNote + '</p></section>' +
@@ -114,9 +116,53 @@
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
+    wireLpq(G);
     if (window.App) window.App.giscus('練等：組隊任務還是刷圖');
     window.scrollTo(0, 0);
   }
 
-  window.ExpGuide = { render: render, calc: calc };
+  // ---------- 101：打到泥人就出來 vs 打完王 ----------
+  // 依「跳箱子要幾分鐘」和「隊伍速度」算四種打法的每分鐘經驗
+  function lpqCalc(G, jumpMin, fast) {
+    var L = G.lpq, rate = G.pqRate;
+    return L.ways.map(function (w) {
+      var ss = L.stages.slice(0, w.to), exp = 0, sec = L.enter + (w.bonus ? L.bonus : 0);
+      ss.forEach(function (s) { exp += s.base * rate; sec += s.slow ? jumpMin * 60 : (fast ? s.rec : s.typ); });
+      return { w: w, exp: exp, min: sec / 60, perMin: exp / (sec / 60) };
+    });
+  }
+  function lpqHtml(G) {
+    var L = G.lpq; if (!L) return '';
+    var cum = 0;
+    return '<section class="card" id="xp-lpq"><h2>🧱 101：打到泥人就出來，還是打完王？</h2>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl xp-lpq-st"><thead><tr><th>關卡</th><th>這關經驗<br><small>（3 倍）</small></th><th>累計</th><th>高手團</th></tr></thead><tbody>' +
+      L.stages.map(function (s) { cum += s.base * G.pqRate; return '<tr' + (s.slow ? ' class="slow"' : '') + '><td class="l">' + esc(s.n) + '</td><td>' + (s.base * G.pqRate).toLocaleString('en-US') + '</td><td><b>' + cum.toLocaleString('en-US') + '</b></td><td>' + s.rec + ' 秒</td></tr>'; }).join('') +
+      '<tr><td class="l">獎勵關</td><td>沒有經驗</td><td>發條 ×1</td><td>約 1 分</td></tr></tbody></table></div>' +
+      '<p class="muted small">最後兩關（跳箱子＋王）一共 4.2 萬經驗，佔全部的三分之一。高手團秒數是 6 人紀錄團實測（全程 3 分 52 秒）。</p>' +
+      '<div class="xp-lpq-ctl"><label>你們跳箱子大概幾分鐘？<b id="lpqJumpV"></b><input id="lpqJump" type="range" min="0.5" max="5" step="0.5" value="2"></label>' +
+      '<div class="seg" id="lpqSpeed"><button type="button" data-f="0" class="on">一般熟手團</button><button type="button" data-f="1">高手團</button></div></div>' +
+      '<div id="lpqOut"></div></section>';
+  }
+  function wireLpq(G) {
+    var r = document.getElementById('lpqJump'); if (!r) return;
+    var fast = 0;
+    function draw() {
+      var j = +r.value, rows = lpqCalc(G, j, fast), best = Math.max.apply(null, rows.map(function (x) { return x.perMin; }));
+      document.getElementById('lpqJumpV').textContent = j + ' 分';
+      var need = 468450; // 以 45 等換算每小時幾等
+      var noBoss = rows[1].perMin, extra = (rows[2].exp - rows[1].exp) / noBoss; // 跳箱＋王 在幾分鐘內打完才划算
+      document.getElementById('lpqOut').innerHTML = '<div class="tbl-wrap"><table class="dojo-tbl xp-lpq-w"><thead><tr><th>打法</th><th>一場經驗</th><th>一場幾分鐘</th><th>每分鐘經驗</th><th>1 小時（45 等）</th></tr></thead><tbody>' +
+        rows.map(function (x) {
+          return '<tr' + (x.perMin === best ? ' class="best"' : '') + '><td class="l"><b>' + esc(x.w.n) + '</b>' + (x.perMin === best ? ' <span class="xp-tag pq">最划算</span>' : '') + '<small class="xp-sub">' + esc(x.w.note) + '</small></td><td>' + (x.exp / 10000).toFixed(2) + ' 萬</td><td>' + x.min.toFixed(1) + ' 分</td><td><b>' + Math.round(x.perMin).toLocaleString('en-US') + '</b></td><td>' + (x.perMin * 60 / need).toFixed(1) + ' 等</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="notice ok">👉 跳箱子＋打王加起來 <b>' + extra.toFixed(1) + ' 分鐘</b>內能打完，打完王就比「打完泥人出來」划算；超過就早點出來重開。要湊 15 個發條換眼鏡的，才需要進獎勵關。</p>';
+    }
+    r.oninput = draw;
+    document.querySelectorAll('#lpqSpeed button').forEach(function (b) {
+      b.onclick = function () { fast = +b.dataset.f; document.querySelectorAll('#lpqSpeed button').forEach(function (x) { x.classList.toggle('on', x === b); }); if (fast && +r.value > 1) { r.value = 0.5; } else if (!fast && +r.value < 1.5) { r.value = 2; } draw(); };
+    });
+    draw();
+  }
+
+  window.ExpGuide = { render: render, calc: calc, lpqCalc: lpqCalc };
 })();

@@ -707,3 +707,12 @@ img.zoomable { cursor: zoom-in; }
 .xp-scale-row .xp-scale { margin: 0; }
 .xp-r .xp-bar .xp-over { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.6); line-height: 1; }
 .xp-r .xp-bar:has(.xp-over) { height: 14px; }
+/* 101 打到哪 */
+.xp-lpq-st tr.slow td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.xp-lpq-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--accent-soft); }
+.xp-lpq-ctl label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 700; font-size: 14px; }
+.xp-lpq-ctl label b { color: var(--accent-ink); min-width: 3em; }
+.xp-lpq-ctl input[type=range] { width: 220px; accent-color: var(--accent); }
+.xp-lpq-w tr.best td { background: var(--accent-soft); }
+.xp-lpq-w td, .xp-lpq-w th { white-space: normal; }
+@media (max-width: 760px) { .xp-lpq-ctl input[type=range] { width: 100%; } .xp-lpq-ctl label { width: 100%; } }
