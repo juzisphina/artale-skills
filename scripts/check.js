@@ -59,9 +59,9 @@ ok(DJ.bosses.length >= 10 && DJ.bosses.every(b => b.name && b.s1 > 0), '道場 B
 ok(DJ.floors.every(x => x.boss) && DJ.floors[43].boss === '拉圖斯' && DJ.floors[46].boss === '武公', '道場 47 層都有 BOSS');
 ok(DJ.records.length === 0 || DJ.records.every(r => !/主教/.test(r.cls) || r.left !== '44:26'), '道場不放站長個人紀錄');
 ok(!DJ.progress && DJ.value && DJ.value.rows.every(r => /^[物魔]$/.test(r.type) && r.atk > 0 && r.floor >= 1 && r.floor <= 47 && r.min > 0), '道場性價比回報資料格式');
-const bt = DM.bestByTier(DJ);
+const bt = DM.avgByTier(DJ);
 const t45 = bt.find(g => g.tier.name === '物理 4000～5000');
-ok(bt.length >= 6 && t45 && t45.best.floor === 38 && Math.round(t45.best.rate) === 1595 && DJ.value.rows.every(r => r.season === "第1季") && DJ.value.s2.all.length === 47 && DJ.value.s2.jobs.every(j => j.t.length === 47 && j.t[46] > j.t[45]), '性價比：每組挑每小時分數最高（4000～5000 → 38 層、約 1595 分/時）');
+ok(bt.length >= 6 && t45 && t45.n === 6 && t45.floor === 37 && t45.rate > 1360 && t45.rate < 1370 && DJ.value.rows.every(r => r.season === '第1季' && !/^同一位/.test(r.note)) && !DJ.value.s2.jobs, '性價比：每組取平均（4000～5000：6 人、通常 37 層、平均約 1365 分/時），不放排行榜高手');
 console.log('✓ 武陵道場：47 層、累計 ' + dc[47] + ' 分、計算器、性價比 ' + bt.length + ' 組');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
