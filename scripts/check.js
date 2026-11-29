@@ -84,9 +84,9 @@ const xctx = vm.createContext({ window: {} });
 for (const f of ['data/exp.js', 'exp.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), xctx);
 const XG = xctx.window.EXPGUIDE;
 // 升級經驗表（升下一級所需），只放用得到的等級
-const NEED = { 10: 1716, 15: 7050, 20: 20216, 25: 47216, 30: 95700, 35: 174216, 36: 194832, 37: 216600, 45: 468450, 50: 709716, 55: 926689, 58: 1087536, 60: 1209994, 62: 1346242, 64: 1497832, 65: 1579913, 70: 2062925, 75: 2693603 };
+const NEED = { 10: 1716, 15: 7050, 20: 20216, 25: 47216, 30: 95700, 33: 138666, 35: 174216, 36: 194832, 37: 216600, 40: 294216, 45: 468450, 71: 2175973, 77: 2996910, 50: 709716, 55: 926689, 58: 1087536, 60: 1209994, 62: 1346242, 64: 1497832, 65: 1579913, 70: 2062925, 75: 2693603 };
 const CUM = { 21: 97841, 35: 1169783, 55: 10810993, 70: 31545355, 71: 33608280, 78: 51585850 };
-XG.quests.forEach(q => ok(NEED[q.lv] && Math.round(q.exp / NEED[q.lv] * 100) === q.pct, '經驗任務 ' + q.n + ' 的百分比'));
+XG.quests.forEach(q => ok(NEED[q.lv] && Math.round(q.exp / NEED[q.lv] * 100) === q.pct && /^(buy|talk|farm)$/.test(q.get) && (q.get !== 'buy' || q.cost > 0), '經驗任務 ' + q.n + ' 的百分比／取得方式'));
 const bandTotal = { '21～35': CUM[35] - CUM[21], '35～55': CUM[55] - CUM[35], '55～70': CUM[70] - CUM[55], '71～78': CUM[78] - CUM[71] };
 XG.bands.forEach(b => {
   ok(b.total === bandTotal[b.lv] && b.need === NEED[b.rep], 'Lv ' + b.lv + ' 總經驗／代表等級');

@@ -656,3 +656,19 @@ img.zoomable { cursor: zoom-in; }
   .xp-sum-i { grid-template-columns: 1fr; grid-template-areas: "lv" "pick" "why"; }
 }
 .xp-help { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px dashed var(--soft); color: var(--soft); font-weight: 400; }
+/* 經驗任務：買或打 */
+.xp-qsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.xp-qsum-i { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 13.5px; }
+.xp-qsum-i b { color: var(--accent-ink); }
+.xp-qsum-i em { font-style: normal; font-size: 20px; font-weight: 900; color: var(--accent-ink); }
+.xp-qsum-i small { color: var(--soft); font-size: 12px; }
+.xp-get { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.xp-get.buy { background: color-mix(in srgb, var(--ok) 20%, transparent); }
+.xp-get.talk { background: color-mix(in srgb, #3B7DD8 20%, transparent); }
+.xp-get.farm { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+@media (max-width: 760px) { .xp-qsum { grid-template-columns: 1fr; } }
+.xp-how-m { display: none; }
+@media (max-width: 760px) {
+  .xp-q th:nth-child(4), .xp-q td:nth-child(4) { display: none; }
+  .xp-how-m { display: block; margin-top: 2px; color: var(--ink); opacity: .8; }
+}

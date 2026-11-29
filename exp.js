@@ -33,6 +33,21 @@
       '<p class="notice ok">👉 ' + b.verdict + '</p>' + (b.extra ? '<p class="muted small">' + b.extra + '</p>' : '') + '</section>';
   }
 
+  // 經驗任務總結：每個等級段「用買的就能交」的任務加起來佔多少
+  function questSummary(G) {
+    var bands = [['21～35', 20, 37, 1071942], ['35～55', 35, 54, 9641210], ['55～78', 55, 78, 40774857]];
+    return '<div class="xp-qsum">' + bands.map(function (b) {
+      var easy = G.quests.filter(function (q) { return q.lv >= b[1] && q.lv <= b[2] && q.get !== 'farm'; });
+      var all = G.quests.filter(function (q) { return q.lv >= b[1] && q.lv <= b[2]; });
+      var e1 = easy.reduce(function (s, q) { return s + q.exp; }, 0), e2 = all.reduce(function (s, q) { return s + q.exp; }, 0);
+      var cost = easy.reduce(function (s, q) { return s + (q.cost || 0); }, 0);
+      return '<div class="xp-qsum-i"><b>Lv ' + b[0] + '</b>' +
+        (e1 ? '<span><em>' + Math.round(e1 / b[3] * 100) + '%</em> 的經驗用買的就能交（約 ' + Math.round(cost / 10000) + ' 萬楓幣）</span>'
+          : '<span>這段的任務都要<b>自己打</b>（打怪數量、打王），買不到</span>') +
+        '<small>連要自己打的算進去共 ' + Math.round(e2 / b[3] * 100) + '%</small></div>';
+    }).join('') + '</div>';
+  }
+
   function render(app) {
     var G = window.EXPGUIDE, E = G.event;
     var left = Math.ceil((Date.parse(E.to) - Date.now()) / 86400000);
@@ -73,11 +88,15 @@
       '<p class="notice">' + G.buffNote + '</p></section>' +
 
       '<section class="card" id="xp-quests"><h2>📜 經驗任務獎勵 <span class="muted">％＝在可以接的等級，等於 1 等的多少</span></h2>' +
+      questSummary(G) +
       '<p class="notice ok">' + esc(G.questNote) + '</p>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl xp-q"><thead><tr><th>任務</th><th>約 1 等的</th><th>值得嗎</th><th>要做什麼</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl xp-q"><thead><tr><th>任務</th><th>約 1 等的</th><th>怎麼解</th><th>要什麼</th></tr></thead><tbody>' +
       G.quests.map(function (q) {
-        return '<tr><td class="l"><b>' + esc(q.n) + '</b><small class="xp-sub">Lv ' + q.lv + '・' + q.exp.toLocaleString('en-US') + ' 經驗</small></td><td><span class="xp-pct" style="--p:' + Math.min(q.pct, 100) + '%">' + q.pct + '%</span></td><td>' + (q.ok === 1 ? '✅ 解' : q.ok === 2 ? '🟡 路過再解' : '❌ 先不要') + '</td><td class="l">' + esc(q.how) + '</td></tr>';
-      }).join('') + '</tbody></table></div></section>' +
+        var get = q.get === 'buy' ? '<span class="xp-get buy">🛒 拍賣買齊</span><small class="xp-sub">約 ' + (q.cost >= 10000 ? Math.round(q.cost / 10000) + ' 萬' : '不到 1 萬') + ' 楓幣</small>'
+          : q.get === 'talk' ? '<span class="xp-get talk">💬 跑腿就好</span>'
+          : '<span class="xp-get farm">⚔️ 自己打</span>';
+        return '<tr><td class="l"><b>' + esc(q.n) + '</b><small class="xp-sub">Lv ' + q.lv + '・' + q.exp.toLocaleString('en-US') + ' 經驗</small><small class="xp-sub xp-how-m">' + esc(q.how) + '</small></td><td><span class="xp-pct" style="--p:' + Math.min(q.pct, 100) + '%">' + q.pct + '%</span></td><td>' + get + '</td><td class="l">' + esc(q.how) + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="muted small">' + esc(G.priceNote) + '</p></section>' +
 
       '<section class="card" id="cmtCard"><h2>💬 你 1 小時升幾等？</h2><p class="muted small">留言寫：等級／職業／地圖或組隊任務／一場幾分鐘或 10 分鐘拿多少／有什麼 buff，數字會越來越準。</p><div id="giscusBox"></div></section>';
     app.innerHTML = html;
