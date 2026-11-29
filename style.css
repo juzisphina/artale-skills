@@ -716,3 +716,8 @@ img.zoomable { cursor: zoom-in; }
 .xp-lpq-w tr.best td { background: var(--accent-soft); }
 .xp-lpq-w td, .xp-lpq-w th { white-space: normal; }
 @media (max-width: 760px) { .xp-lpq-ctl input[type=range] { width: 100%; } .xp-lpq-ctl label { width: 100%; } }
+/* 排名徽章寫清楚：第1快／要人幫 */
+.xp-r { grid-template-columns: 44px 1fr 120px; }
+.xp-no { width: 40px; height: 40px; font-size: 12px; line-height: 1.15; text-align: center; font-weight: 900; }
+.xp-no.help { font-size: 11px; font-weight: 700; background: none; border: 1px dashed var(--soft); color: var(--soft); }
+@media (max-width: 760px) { .xp-r { grid-template-columns: 40px 1fr 86px; } .xp-no { width: 36px; height: 36px; font-size: 11px; } }

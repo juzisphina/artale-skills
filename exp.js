@@ -26,12 +26,12 @@
     return '<section class="card xp-band"><h2>Lv ' + esc(b.lv) + '　1 小時能升幾等？<span class="muted">以 ' + b.rep + ' 等計算</span></h2>' +
       '<div class="xp-legend"><span><i class="pq"></i>組隊</span><span><i class="field"></i>刷圖</span>' +
       '<span class="xp-lg-bar"><i class="solid"></i>一般都拿得到</span><span class="xp-lg-bar"><i class="light"></i>打得順可以到</span>' +
-      '<span class="muted">長條越長＝1 小時升越多等</span><span class="muted">左邊 1、2、3＝快慢排名；「＋」＝要有人幫忙，不排名</span></div>' +
+      '<span class="muted">長條越長＝1 小時升越多等</span><span class="muted">「第1快」＝1 小時升最多等；「要人幫」＝要有大號幫忙，不排名</span></div>' +
       '<div class="xp-r xp-scale-row" aria-hidden="true"><span></span><div class="xp-scale">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + (t === top ? ' 等' : '') + '</span>'; }).join('') + '</div><span></span></div>' +
       '<ol class="xp-rank">' + rows.map(function (r, i) {
         var o = r.o;
         return '<li class="xp-r' + (i === 0 ? ' first' : '') + '">' +
-          '<span class="xp-no">' + (o.help ? '＋' : i + 1) + '</span>' +
+          '<span class="xp-no' + (o.help ? ' help' : '') + '">' + (o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +
           '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + esc(o.n) + (o.help ? '<span class="xp-help">要有人幫</span>' : '') + '</div>' +
           '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
           '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
