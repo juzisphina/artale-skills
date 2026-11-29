@@ -90,6 +90,7 @@
     var c = classOf(r.cls);
     if (r.cls === 'dojo' && window.Dojo && window.DOJO) window.Dojo.render(app, window.App);
     else if (r.cls === 'quests' && window.Quests && window.QUESTS) window.Quests.render(app, window.App, r.ver);
+    else if (r.cls === 'exp' && window.ExpGuide && window.EXPGUIDE) window.ExpGuide.render(app);
     else if (!c) renderHome();
     else {
       var ver = c.vers.indexOf(r.ver) >= 0 ? r.ver : c.vers[0];
@@ -113,6 +114,7 @@
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
       '<div id="chipInfo"></div></section>' +
       '<a class="dojo-banner" href="#/dojo"><span class="emo">🥋</span><span><b>武陵道場 Season 2</b><small>47 層分數表・停層計算器（打到第幾層重來最快）・硬幣商店</small></span><span class="go">→</span></a>' +
+      '<a class="dojo-banner" href="#/exp"><span class="emo">📈</span><span><b>練等：組隊任務還是刷圖？</b><small>3 倍組隊 vs 2 倍打怪・21～78 等分段比較・經驗任務獎勵</small></span><span class="go">→</span></a>' +
       '<a class="dojo-banner" href="#/quests"><span class="emo">📜</span><span><b>特殊任務攻略</b><small>' + (window.QUESTS || []).map(function (q) { return esc(q.name); }).join('・') + '　一步一步附路線圖</small></span><span class="go">→</span></a>';
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });

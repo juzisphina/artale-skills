@@ -600,3 +600,32 @@ img.zoomable { cursor: zoom-in; }
 .q-mark.below::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid var(--c); }
 .q-mark.below.edge-l { transform: translate(-14px, 10px); }
 .q-mark.below.edge-r { transform: translate(calc(-100% + 14px), 10px); }
+
+/* 📈 練等比較 */
+.xp-sum { display: grid; gap: 8px; }
+.xp-sum-i { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
+.xp-sum-i b:first-child { color: var(--accent-ink); }
+.xp-rows { display: grid; gap: 10px; margin-bottom: 12px; }
+.xp-row { display: grid; grid-template-columns: 230px 1fr 150px; grid-template-areas: "name bar num" "note note note"; gap: 2px 12px; align-items: center; }
+.xp-name { grid-area: name; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.xp-bar { grid-area: bar; position: relative; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--line) 60%, transparent); }
+.xp-bar i { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
+.xp-bar i.pq { background: var(--accent); }
+.xp-bar i.field { background: #3B7DD8; }
+.xp-num { grid-area: num; display: flex; flex-direction: column; font-size: 14px; }
+.xp-num small { color: var(--soft); font-size: 12px; }
+.xp-note { grid-area: note; color: var(--soft); font-size: 12.5px; }
+.xp-tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; color: #fff; flex: none; }
+.xp-tag.pq { background: var(--accent); }
+.xp-tag.field { background: #3B7DD8; }
+.xp-how { margin: -6px 4px 16px; }
+.xp-q td, .xp-q th { white-space: normal; }
+.xp-pct { display: inline-block; min-width: 54px; padding: 1px 6px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 35%, transparent) var(--p), transparent var(--p)); border: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .xp-row { grid-template-columns: 1fr 110px; grid-template-areas: "name num" "bar bar" "note note"; }
+  .xp-sum-i { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (max-width: 760px) { .xp-row { grid-template-columns: 1fr 140px; } }
+.xp-sub { display: block; color: var(--soft); font-size: 12px; font-weight: 400; }
+.xp-q th { padding-top: 8px; padding-bottom: 8px; }
+.xp-q td:nth-child(3) { white-space: nowrap; }

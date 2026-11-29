@@ -79,5 +79,20 @@ for (const q of QS) {
 const gc = qctx.window.Quests.find('ghost-cape');
 ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').item === '蕎麥蒟蒻' && gc.items.every(i => i.need === 2) && gc.spots.every(s => s.x > 0 && s.x < 100 && s.y > 0 && s.y < 100), '鬼怪披風：蒟蒻叫綠鬼掉披風、供品各準備 2 個');
 
+// 練等比較：任務百分比、等級段總經驗要跟升級經驗表一致
+const xctx = vm.createContext({ window: {} });
+for (const f of ['data/exp.js', 'exp.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), xctx);
+const XG = xctx.window.EXPGUIDE;
+// 升級經驗表（升下一級所需），只放用得到的等級
+const NEED = { 10: 1716, 15: 7050, 20: 20216, 25: 47216, 30: 95700, 35: 174216, 36: 194832, 37: 216600, 45: 468450, 50: 709716, 55: 926689, 58: 1087536, 60: 1209994, 62: 1346242, 64: 1497832, 65: 1579913, 70: 2062925, 75: 2693603 };
+const CUM = { 21: 97841, 35: 1169783, 55: 10810993, 70: 31545355, 71: 33608280, 78: 51585850 };
+XG.quests.forEach(q => ok(NEED[q.lv] && Math.round(q.exp / NEED[q.lv] * 100) === q.pct, '經驗任務 ' + q.n + ' 的百分比'));
+const bandTotal = { '21～35': CUM[35] - CUM[21], '35～55': CUM[55] - CUM[35], '55～70': CUM[70] - CUM[55], '71～78': CUM[78] - CUM[71] };
+XG.bands.forEach(b => {
+  ok(b.total === bandTotal[b.lv] && b.need === NEED[b.rep], 'Lv ' + b.lv + ' 總經驗／代表等級');
+  ok(b.opts.length >= 3 && b.opts.every(o => /^(pq|field)$/.test(o.k) && o.min > 0 && o.max >= o.min && (!o.rep || o.need === ({ 52: 789631 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
+});
+console.log('✓ 練等比較：' + XG.bands.length + ' 段、' + XG.quests.length + ' 個經驗任務');
+
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);
