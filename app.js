@@ -113,7 +113,7 @@
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
       '<div id="chipInfo"></div></section>' +
       '<a class="dojo-banner" href="#/dojo"><span class="emo">🥋</span><span><b>武陵道場 Season 2</b><small>47 層分數表・停層計算器（打到第幾層重來最快）・硬幣商店</small></span><span class="go">→</span></a>' +
-      '<a class="dojo-banner" href="#/quests"><span class="emo">📜</span><span><b>特殊任務攻略</b><small>' + (window.QUESTS || []).map(function (q) { return esc(q.name); }).join('・') + '　一步一步附截圖</small></span><span class="go">→</span></a>';
+      '<a class="dojo-banner" href="#/quests"><span class="emo">📜</span><span><b>特殊任務攻略</b><small>' + (window.QUESTS || []).map(function (q) { return esc(q.name); }).join('・') + '　一步一步附路線圖</small></span><span class="go">→</span></a>';
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     groups.forEach(function (g) {

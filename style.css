@@ -594,3 +594,9 @@ img.zoomable { cursor: zoom-in; }
 .q-route-map .q-mark.small { font-size: 11.5px; padding: 2px 8px; opacity: .92; }
 .q-route-map + p, .q-map-wrap + .q-swipe + p { margin-top: 0; }
 @media (max-width: 760px) { .q-map-wrap > .q-route-map { min-width: 900px; } }
+.q-tbl tr.q-lock td:first-child b::after { content: ' 🔒'; }
+/* 標籤放在點的下面（箭頭朝上） */
+.q-mark.below { transform: translate(-50%, 10px); }
+.q-mark.below::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid var(--c); }
+.q-mark.below.edge-l { transform: translate(-14px, 10px); }
+.q-mark.below.edge-r { transform: translate(calc(-100% + 14px), 10px); }
