@@ -149,6 +149,31 @@
       return { tier: T, n: g.length, best: best, lo: Math.min.apply(null, g.map(function (r) { return r.floor; })), hi: Math.max.apply(null, g.map(function (r) { return r.floor; })) };
     }).filter(Boolean);
   }
+  // 第 2 季實測：每條紀錄是「打完第 1～47 層時的累計秒數」，算停在每層的每小時分數，挑最划算的
+  function s2Rates(D, s) {
+    var cum = cumulative(D.floors, 'solo');
+    return s.t.map(function (sec, i) { var f = i + 1; return { f: f, sec: sec, pts: cum[f], rate: cum[f] / (sec / 60 + 1) * 60 }; });
+  }
+  function s2Html(D, mm, bossOf) {
+    var S = (D.value || {}).s2; if (!S || !S.series || !S.series.length) return '';
+    var all = S.series.map(function (s) { var r = s2Rates(D, s); return { s: s, r: r, best: r.reduce(function (a, x) { return x.rate > a.rate ? x : a; }) }; });
+    var ss = function (x) { return mm(x / 60); };
+    var bestF = all.map(function (a) { return a.best.f; }), lo = Math.min.apply(null, bestF), hi = Math.max.apply(null, bestF);
+    var last = all[0].r[46], prev = all[0].r[45], lastPts = last.pts - prev.pts, lastMin = (last.sec - prev.sec) / 60;
+    return '<h3>🔥 第 2 季實測 <span class="muted small">打得通整場的人</span></h3>' +
+      '<div class="verdict"><b>👑 打完 ' + (lo === hi ? lo : lo + '～' + hi) + ' 層就重來最划算</b>' +
+      all.map(function (a) { return '<br>・' + esc(a.s.name) + '：打完 ' + a.best.f + ' 層（' + esc(bossOf(a.best.f)) + '）約 ' + ss(a.best.sec) + '，拿 ' + a.best.pts + ' 分，每小時約 <b>' + fmt(a.best.rate) + '</b> 分'; }).join('') +
+      '<br>・47 層武公一隻就要約 ' + mm(lastMin) + '，只給 ' + lastPts + ' 分，<b>刷分不要打</b>（第一次通關拿勳章例外）。' +
+      '<br>・第 2 季越後面分數越高，40～43 層四隻新 BOSS 對打得動的人不難，所以不要像第 1 季那樣 36～38 層就走。</div>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:560px"><thead><tr><th>打完第</th><th>拿</th>' +
+      all.map(function (a) { return '<th>' + esc(a.s.name) + '<br><small class="muted">' + esc(a.s.sub) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+      S.stops.map(function (f) {
+        return '<tr><td>' + f + ' 層<br><small class="muted">' + esc(bossOf(f)) + '</small></td><td>' + all[0].r[f - 1].pts + ' 分</td>' +
+          all.map(function (a) { var x = a.r[f - 1]; return '<td' + (x === a.best ? ' class="best"' : '') + '>' + ss(x.sec) + '・<b>' + fmt(x.rate) + '</b>/時' + (x === a.best ? ' 👑' : '') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>' +
+      ((S.says || []).length ? '<p class="small"><b>第 2 季玩家說：</b></p><ul class="tips small">' + S.says.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="muted small">第 2 季才開幾天，目前只找到打得通整場的人的計時；攻擊力比較低的人第 2 季打到哪、花多久，還沒有人回報（歡迎在最下面留言），可以先看下面第 1 季的資料估自己大概卡在哪。</p>';
+  }
   function valueHtml(D) {
     var V = D.value; if (!V || !V.rows || !V.rows.length) return '';
     var rows = valueRows(D), belt = D.belts[D.belts.length - 1];
@@ -162,8 +187,14 @@
         '<td>' + (belt.pts / b.rate).toFixed(1) + ' 小時</td>' +
         '<td class="l small">大家停在 ' + g.lo + (g.hi > g.lo ? '～' + g.hi : '') + ' 層</td></tr>';
     }).join('');
-    return '<section class="card" id="value"><h2>💰 打到第幾層就重來最划算 <span class="muted">看你的攻擊力</span></h2>' +
-      '<p class="muted small">攻擊力：物理職業看「乾表」（沒吃藥的表攻），法師看魔攻。整理自巴哈玩家的單刷回報，挑每一組裡每小時拿最多分的打法；每小時分數用<b>第 2 季的分數</b>重新算（一場用時＋1 分鐘重新進場）。</p>' +
+    return '<section class="card" id="value"><h2>💰 打到第幾層就重來最划算 <span class="muted">第 2 季實測＋第 1 季舊資料</span></h2>' +
+      s2Html(D, mm, bossOf) +
+      '<h3 class="s1-h">📦 第 1 季舊資料：看你的攻擊力 <span class="tag-old">第 2 季已經不一樣</span></h3>' +
+      '<div class="notice warn small"><b>⚠️ 這是第 1 季的資料，第 2 季樓層已經完全不同，只能參考「你的攻擊力大概打得到哪」：</b><br>' +
+      '・第 1 季的 40 層就是拉圖斯，所以大家打到 36～38 層就重來；第 2 季拉圖斯移到 <b>44 層</b>，前面多了 40～43 層四隻新 BOSS。<br>' +
+      '・第 2 季只能喝場內掉的藥水，最後還多了 46 層阿卡伊農、47 層武公。<br>' +
+      '・下面的「建議打完」是第 1 季的停法；每小時分數已經用第 2 季的分數重新算，但時間是第 1 季的。</div>' +
+      '<p class="muted small">攻擊力：物理職業看「乾表」（沒吃藥的表攻），法師看魔攻。整理自巴哈玩家第 1 季的單刷回報，挑每一組裡每小時拿最多分的打法（一場用時＋1 分鐘重新進場）。</p>' +
       '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:640px"><thead><tr><th>你的攻擊力</th><th>建議打完</th><th>一場</th><th>拿</th><th>每小時</th><th>到藍腰帶（0→' + fmt(belt.pts) + '）</th><th>其他人</th></tr></thead><tbody>' + sum + '</tbody></table></div>' +
       ((V.tips || []).length ? '<ul class="tips">' + V.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
       '<details class="more"><summary>看每一筆玩家回報（' + rows.length + ' 筆）</summary>' +
