@@ -582,3 +582,8 @@ img.zoomable { cursor: zoom-in; }
 .q-drop:first-of-type { }
 .q-sp img { min-height: 44px; }
 .q-sprites.big .q-sp img { height: 56px; min-height: 0; }
+/* 每步「怎麼走」 */
+.q-route { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 8px; font-size: 13px; }
+.q-route span { padding: 2px 8px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.q-route .q-route-k { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.q-route i { font-style: normal; color: var(--accent-ink); font-weight: 900; }

@@ -2,12 +2,23 @@
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function find(id) { return (window.QUESTS || []).filter(function (q) { return q.id === id; })[0]; }
-  function pic(q, f, alt) { return f ? '<img src="img/quests/' + q.id + '/' + f + '" alt="' + esc(alt) + '" loading="lazy">' : ''; }
+  function pic(q, f, alt) { return f ? '<img src="img/quests/' + q.id + '/' + f + '?v=' + (q.imgv || 1) + '" alt="' + esc(alt) + '" loading="lazy">' : ''; }
   // 遊戲裡的 NPC／怪物／道具圖，下面寫名字
   function sprites(q, list, cls) {
     return '<div class="q-sprites ' + (cls || '') + '">' + list.map(function (p) {
       return '<span class="q-sp">' + pic(q, p.f, p.n) + '<small>' + esc(p.n) + '</small></span>';
     }).join('') + '</div>';
+  }
+
+  // 怎麼走：一格一格用箭頭連起來；可以有兩條路（陣列裡放陣列）
+  function routeHtml(r) {
+    var ways = Array.isArray(r[0]) || (r[0] && r[0].w) ? r : [r];
+    return ways.map(function (w, k) {
+      var label = w.k || (ways.length > 1 ? '路線' + (k + 1) : '怎麼走');
+      w = w.w || w;
+      return '<div class="q-route"><span class="q-route-k">' + esc(label) + '</span>' +
+        w.map(function (x, i) { return (i ? '<i>→</i>' : '') + '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+    }).join('');
   }
 
   function render(app, A, id) {
@@ -60,7 +71,7 @@
       '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2><ol class="q-steps">' +
       q.steps.map(function (s, i) {
         return '<li class="q-step' + (s.pics ? '' : ' nopic') + '"><div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + esc(s.t) + '</h3>' +
-          '<p class="q-where">📍 ' + esc(s.map) + '</p><p>' + s.d + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + esc(s.tip) + '</p>' : '') + '</div>' +
+          '<p class="q-where">📍 ' + esc(s.map) + '</p>' + (s.route ? routeHtml(s.route) : '') + '<p>' + s.d + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + esc(s.tip) + '</p>' : '') + '</div>' +
           (s.pics ? sprites(q, s.pics, 'q-pic') : '') + '</li>';
       }).join('') + '</ol></section>' +
 
