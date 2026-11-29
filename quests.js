@@ -22,30 +22,13 @@
   }
 
   function mapSvg(q) {
-    // 深山凶宅示意圖：左→右 樹洞、大樹、鬼屋＋石燈、石堆
-    var s = q.spots;
-    function pin(x, i) {
-      return '<g><circle cx="' + x + '" cy="128" r="15" fill="' + s[i].color + '"/><text x="' + x + '" y="133" text-anchor="middle" class="n">' + (i + 1) + '</text>' +
-        '<text x="' + x + '" y="166" text-anchor="middle" class="l">' + esc(s[i].spot.replace(/（.*/, '')) + '</text></g>';
-    }
-    return '<svg class="q-map" viewBox="0 0 640 180" role="img" aria-label="深山凶宅放供品的位置">' +
-      '<rect x="0" y="0" width="640" height="180" rx="14" class="sky"/>' +
-      '<rect x="0" y="140" width="640" height="40" class="ground"/>' +
-      // 樹洞
-      '<path d="M70 140 v-46 q14 -14 28 0 v46 z" class="stump"/><ellipse cx="84" cy="114" rx="7" ry="10" class="hole"/>' +
-      // 大樹
-      '<rect x="222" y="70" width="16" height="70" class="trunk"/><circle cx="230" cy="58" r="40" class="leaf"/>' +
-      '<rect x="210" y="40" width="4" height="14" fill="#C2483F"/><rect x="246" y="46" width="4" height="14" fill="#3B7DD8"/><rect x="226" y="30" width="4" height="12" fill="#D9A21B"/>' +
-      '<text x="230" y="20" text-anchor="middle" class="t">大樹（綁布條）</text>' +
-      // 鬼屋
-      '<path d="M330 140 v-44 h110 v44 z" class="house"/><path d="M318 98 l67 -38 l67 38 z" class="roof"/><text x="385" y="124" text-anchor="middle" class="t">鬼屋</text>' +
-      // 石燈
-      '<rect x="476" y="108" width="12" height="32" class="stone"/><rect x="468" y="98" width="28" height="12" class="stone"/>' +
-      // 石堆
-      '<ellipse cx="588" cy="136" rx="26" ry="9" class="stone"/><ellipse cx="584" cy="126" rx="16" ry="7" class="stone"/>' +
-      pin(84, 0) + pin(482, 1) + pin(588, 2) +
-      '<text x="14" y="24" class="t">← 左</text><text x="626" y="24" text-anchor="end" class="t">右 →</text>' +
-      '</svg>';
+    // 遊戲裡的深山凶宅（乾淨背景，沒有角色），上面疊數字標記
+    var M = q.map;
+    return '<div class="q-map-wrap"><div class="q-map">' + pic(q, M.img, M.alt) +
+      M.marks.map(function (m) { return '<span class="q-land" style="left:' + m.x + '%;top:' + m.y + '%">' + esc(m.t) + '</span>'; }).join('') +
+      q.spots.map(function (p, i) {
+        return '<span class="q-mark' + (p.x < 10 ? ' edge-l' : p.x > 90 ? ' edge-r' : '') + '" style="left:' + p.x + '%;top:' + p.y + '%;--c:' + p.color + '"><b>' + (i + 1) + '</b>' + esc(p.spot.replace(/（.*/, '')) + '</span>';
+      }).join('') + '<span class="q-dir l">← 左邊</span><span class="q-dir r">右邊 →</span></div></div><p class="q-swipe muted small">👉 左右滑動看整張地圖，點圖可以放大</p>';
   }
 
   function detail(app, A, q) {
@@ -90,7 +73,7 @@
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     // 點圖放大，點任何地方或按 Esc 關閉
-    app.querySelectorAll('.q-hero-pic img, .q-pic img, .q-spot img').forEach(function (img) {
+    app.querySelectorAll('.q-hero-pic img, .q-pic img, .q-spot img, .q-map img').forEach(function (img) {
       img.classList.add('zoomable');
       img.onclick = function () { openZoom(img.src, img.alt); };
     });

@@ -52,10 +52,11 @@ window.QUESTS = [
         d: '3 樣道具都拿到後交給朴大爺，選<b>鬼怪披風</b>。另外還有 10 萬經驗和一本童話書。',
         tip: '三選一，選錯不能換。' }
     ],
+    map: { img: 'map.webp', alt: '深山凶宅全圖', marks: [{ t: '大樹（綁布條）', x: 24, y: 12 }, { t: '鬼屋', x: 66, y: 30 }] },
     spots: [
-      { spot: '樹洞（左邊）', item: '蕎麥蒟蒻', ghost: '綠色鬼怪', drop: '鬼怪披風', color: '#3D9A5B', img: 'green.webp' },
-      { spot: '石燈（鬼屋前）', item: '穀茶', ghost: '藍色鬼怪', drop: '鬼怪帽', color: '#3B7DD8', img: 'lantern.webp' },
-      { spot: '石堆（最右邊）', item: '豬肉串', ghost: '黃色鬼怪', drop: '鬼怪狼牙棒', color: '#D9A21B', img: 'yellow.webp' }
+      { spot: '樹洞（左邊）', item: '蕎麥蒟蒻', ghost: '綠色鬼怪', drop: '鬼怪披風', color: '#3D9A5B', img: 'ghost-green.png', x: 4, y: 40 },
+      { spot: '石燈（鬼屋前）', item: '穀茶', ghost: '藍色鬼怪', drop: '鬼怪帽', color: '#3B7DD8', img: 'ghost-blue.png', x: 77, y: 45 },
+      { spot: '石堆（最右邊）', item: '豬肉串', ghost: '黃色鬼怪', drop: '鬼怪狼牙棒', color: '#D9A21B', img: 'ghost-yellow.png', x: 94.8, y: 62 }
     ],
     stuck: [
       ['交了供品，朴大爺沒給後續任務', '正常，他先吃掉一組。再準備一組（豬肉串要等 2 小時，或跟人買），再找他就能接「消滅鬼怪」。'],

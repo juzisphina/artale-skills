@@ -72,12 +72,12 @@ try { new vm.Script(fs.readFileSync(path.join(root, 'quests.js'), 'utf8')); } ca
 ok(Array.isArray(QS) && QS.length >= 1 && new Set(QS.map(q => q.id)).size === QS.length, '任務 id 不重複');
 for (const q of QS) {
   ok(/^[a-z0-9-]+$/.test(q.id) && q.name && q.line && q.steps.length >= 3 && q.facts.length && q.who.length && q.stuck.length, q.id + '：任務欄位齊全');
-  const imgs = [q.img.split('/').pop()].concat(q.steps.map(s => s.img), (q.spots || []).map(s => s.img)).filter(Boolean);
+  const imgs = [q.img.split('/').pop(), q.map && q.map.img].concat(q.steps.map(s => s.img), (q.spots || []).map(s => s.img)).filter(Boolean);
   imgs.forEach(f => ok(fs.existsSync(path.join(root, 'img/quests', q.id, f)), q.id + '：缺圖片 ' + f));
   console.log('✓ 任務 ' + q.name + '：' + q.steps.length + ' 步、' + imgs.length + ' 張圖');
 }
 const gc = qctx.window.Quests.find('ghost-cape');
-ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').item === '蕎麥蒟蒻' && gc.items.every(i => i.need === 2), '鬼怪披風：蒟蒻叫綠鬼掉披風、供品各準備 2 個');
+ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').item === '蕎麥蒟蒻' && gc.items.every(i => i.need === 2) && gc.spots.every(s => s.x > 0 && s.x < 100 && s.y > 0 && s.y < 100), '鬼怪披風：蒟蒻叫綠鬼掉披風、供品各準備 2 個');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);
