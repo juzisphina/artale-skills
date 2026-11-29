@@ -61,7 +61,7 @@ ok(DJ.records.length === 0 || DJ.records.every(r => !/主教/.test(r.cls) || r.l
 ok(!DJ.progress && DJ.value && DJ.value.rows.every(r => /^[物魔]$/.test(r.type) && r.atk > 0 && r.floor >= 1 && r.floor <= 47 && r.min > 0), '道場性價比回報資料格式');
 const bt = DM.bestByTier(DJ);
 const t45 = bt.find(g => g.tier.name === '物理 4000～5000');
-ok(bt.length >= 6 && t45 && t45.best.floor === 38 && Math.round(t45.best.rate) === 1595 && DJ.value.rows.every(r => r.season === "第1季") && DJ.value.s2.series.every(s => s.t.length === 47 && s.t[46] > s.t[45]), '性價比：每組挑每小時分數最高（4000～5000 → 38 層、約 1595 分/時）');
+ok(bt.length >= 6 && t45 && t45.best.floor === 38 && Math.round(t45.best.rate) === 1595 && DJ.value.rows.every(r => r.season === "第1季") && DJ.value.s2.all.length === 47 && DJ.value.s2.jobs.every(j => j.t.length === 47 && j.t[46] > j.t[45]), '性價比：每組挑每小時分數最高（4000～5000 → 38 層、約 1595 分/時）');
 console.log('✓ 武陵道場：47 層、累計 ' + dc[47] + ' 分、計算器、性價比 ' + bt.length + ' 組');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');

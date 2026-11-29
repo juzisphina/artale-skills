@@ -149,35 +149,44 @@
       return { tier: T, n: g.length, best: best, lo: Math.min.apply(null, g.map(function (r) { return r.floor; })), hi: Math.max.apply(null, g.map(function (r) { return r.floor; })) };
     }).filter(Boolean);
   }
-  // 第 2 季實測：每條紀錄是「打完第 1～47 層時的累計秒數」，算停在每層的每小時分數，挑最划算的
-  function s2Rates(D, s) {
+  // 第 2 季實測：t = 打完第 1～47 層時的累計秒數（排行榜同職業的中間值）→ 停在每層的每小時分數，挑最划算的
+  function s2Rates(D, t) {
     var cum = cumulative(D.floors, 'solo');
-    return s.t.map(function (sec, i) { var f = i + 1; return { f: f, sec: sec, pts: cum[f], rate: cum[f] / (sec / 60 + 1) * 60 }; });
+    return t.map(function (sec, i) { var f = i + 1; return { f: f, sec: sec, pts: cum[f], rate: sec ? cum[f] / (sec / 60 + 1) * 60 : 0 }; });
   }
+  function s2Best(D, t) { return s2Rates(D, t).reduce(function (a, x) { return x.rate > a.rate ? x : a; }); }
   function s2Html(D, mm, bossOf) {
-    var S = (D.value || {}).s2; if (!S || !S.series || !S.series.length) return '';
-    var all = S.series.map(function (s) { var r = s2Rates(D, s); return { s: s, r: r, best: r.reduce(function (a, x) { return x.rate > a.rate ? x : a; }) }; });
-    var ss = function (x) { return mm(x / 60); };
-    var bestF = all.map(function (a) { return a.best.f; }), lo = Math.min.apply(null, bestF), hi = Math.max.apply(null, bestF);
-    var last = all[0].r[46], prev = all[0].r[45], lastPts = last.pts - prev.pts, lastMin = (last.sec - prev.sec) / 60;
-    return '<h3>🔥 第 2 季實測 <span class="muted small">打得通整場的人</span></h3>' +
-      '<div class="verdict"><b>👑 打完 ' + (lo === hi ? lo : lo + '～' + hi) + ' 層就重來最划算</b>' +
-      all.map(function (a) { return '<br>・' + esc(a.s.name) + '：打完 ' + a.best.f + ' 層（' + esc(bossOf(a.best.f)) + '）約 ' + ss(a.best.sec) + '，拿 ' + a.best.pts + ' 分，每小時約 <b>' + fmt(a.best.rate) + '</b> 分'; }).join('') +
-      '<br>・47 層武公一隻就要約 ' + mm(lastMin) + '，只給 ' + lastPts + ' 分，<b>刷分不要打</b>（第一次通關拿勳章例外）。' +
-      '<br>・第 2 季越後面分數越高，40～43 層四隻新 BOSS 對打得動的人不難，所以不要像第 1 季那樣 36～38 層就走。</div>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:560px"><thead><tr><th>打完第</th><th>拿</th>' +
-      all.map(function (a) { return '<th>' + esc(a.s.name) + '<br><small class="muted">' + esc(a.s.sub) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+    var S = (D.value || {}).s2; if (!S || !S.all) return '';
+    var ms = function (sec) { return Math.floor(sec / 60) + ' 分 ' + ('0' + Math.round(sec % 60)).slice(-2) + ' 秒'; };
+    var all = s2Rates(D, S.all), best = s2Best(D, S.all);
+    var jobs = S.jobs.filter(function (j) { return j.n >= S.minN; }), few = S.jobs.filter(function (j) { return j.n < S.minN; });
+    var bestF = jobs.map(function (j) { return s2Best(D, j.t).f; }), lo = Math.min.apply(null, bestF), hi = Math.max.apply(null, bestF);
+    var bossMin = (S.all[46] - S.all[45]) / 60, bossPts = all[46].pts - all[45].pts;
+    return '<h3>🔥 第 2 季實測：各職業打到第幾層重來最划算</h3>' +
+      '<p class="muted small">用第 2 季單人排行榜 ' + S.n + ' 位玩家（Lv' + Math.min.apply(null, S.jobs.map(function (j) { return j.lv[0]; })) + '～200，都打得通 47 層）每一層的實際用時，每個職業取中間值，算停在每一層每小時能拿幾分（一場用時＋1 分鐘重新進場）。' + S.updated.slice(5).replace('-', '/') + ' 的資料。</p>' +
+      '<div class="verdict"><b>👑 ' + (lo === hi ? '每個職業都是打完 ' + lo : '大部分職業打完 ' + lo + '～' + hi) + ' 層（' + esc(bossOf(hi)) + '）就重來最划算</b>' +
+      '<br>・47 層武公一隻就要約 ' + ms(bossMin * 60) + '，只給 ' + bossPts + ' 分，<b>刷分不要打</b>（第一次通關拿勳章例外）。' +
+      '<br>・第 2 季 40～43 層的新 BOSS 打得動的人都不難，越後面分數越高，不要像第 1 季那樣 36～38 層就走。</div>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:760px"><thead><tr><th>職業</th><th>建議打完</th><th>一場用時</th><th>每小時拿幾分</th><th>0 分到藍腰帶</th><th>拿幾分</th><th>整場 47 層要多久</th><th>上榜人數</th><th>等級</th></tr></thead><tbody>' +
+      jobs.map(function (j) {
+        var b = s2Best(D, j.t);
+        return '<tr><td><b>' + esc(j.job) + '</b></td><td><b>' + b.f + ' 層</b><br><small class="muted">' + esc(bossOf(b.f)) + '</small></td><td>' + ms(b.sec) + '</td><td><b>' + fmt(b.rate) + ' 分</b></td><td>' + (D.belts[D.belts.length - 1].pts / b.rate).toFixed(1) + ' 小時</td>' +
+          '<td>' + b.pts + ' 分</td><td>' + ms(j.t[46]) + '</td><td>' + j.n + ' 人</td><td>Lv' + j.lv[0] + ' 起</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      (few.length ? '<p class="muted small">' + few.map(function (j) { return esc(j.job) + ' ' + j.n + ' 人'; }).join('、') + '上榜人數太少，不列。前 ' + S.n + ' 名裡還沒有皇家騎士團的職業。</p>' : '') +
+      '<h3>所有職業一起看：停在每一層的效率</h3>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:340px"><thead><tr><th>打完第</th><th>用時</th><th>每小時拿幾分</th><th>拿幾分</th></tr></thead><tbody>' +
       S.stops.map(function (f) {
-        return '<tr><td>' + f + ' 層<br><small class="muted">' + esc(bossOf(f)) + '</small></td><td>' + all[0].r[f - 1].pts + ' 分</td>' +
-          all.map(function (a) { var x = a.r[f - 1]; return '<td' + (x === a.best ? ' class="best"' : '') + '>' + ss(x.sec) + '・<b>' + fmt(x.rate) + '</b>/時' + (x === a.best ? ' 👑' : '') + '</td>'; }).join('') + '</tr>';
+        var x = all[f - 1], on = x === best;
+        return '<tr' + (on ? ' class="best"' : '') + '><td>' + f + ' 層' + (on ? ' 👑' : '') + '<br><small class="muted">' + esc(bossOf(f)) + '</small></td><td>' + ms(x.sec) + '</td><td><b>' + fmt(x.rate) + ' 分</b></td><td>' + x.pts + ' 分</td></tr>';
       }).join('') + '</tbody></table></div>' +
       ((S.says || []).length ? '<p class="small"><b>第 2 季玩家說：</b></p><ul class="tips small">' + S.says.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="muted small">第 2 季才開幾天，目前只找到打得通整場的人的計時；攻擊力比較低的人第 2 季打到哪、花多久，還沒有人回報（歡迎在最下面留言），可以先看下面第 1 季的資料估自己大概卡在哪。</p>';
+      '<p class="muted small">排行榜只有打得通整場的高手；攻擊力比較低的人第 2 季打到哪、花多久，還沒有人回報（歡迎在最下面留言），可以先看下面第 1 季的資料估自己大概卡在哪。</p>';
   }
   function valueHtml(D) {
     var V = D.value; if (!V || !V.rows || !V.rows.length) return '';
     var rows = valueRows(D), belt = D.belts[D.belts.length - 1];
-    var mm = function (m) { var x = Math.round(m * 60); return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); };
+    var mm = function (m) { var x = Math.round(m * 60); return Math.floor(x / 60) + ' 分' + (x % 60 ? ' ' + ('0' + x % 60).slice(-2) + ' 秒' : ''); };
     var bossOf = function (f) { var x = D.floors[f - 1]; return x && x.boss ? x.boss : ''; };
     var sum = bestByTier(D).map(function (g) {
       var b = g.best;
