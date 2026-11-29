@@ -49,6 +49,20 @@
       }).join('') + '</div></div><p class="q-swipe muted small">👉 左右滑動看整張地圖，點圖可以放大</p>';
   }
 
+  // 整趟路線圖：遊戲世界地圖＋路線線條＋標籤
+  function routeMapHtml(q) {
+    var M = q.routeMap;
+    if (!M) return '';
+    return '<div class="q-map-wrap"><div class="q-map q-route-map">' + pic(q, M.img, M.alt) +
+      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + M.lines.map(function (l) {
+        return '<polyline points="' + l.p.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" style="stroke:' + l.c + '"/>';
+      }).join('') + '</svg>' +
+      M.marks.map(function (m) {
+        return '<span class="q-mark' + (m.small ? ' small' : '') + (m.x < 10 ? ' edge-l' : (m.x > 90 || m.a === 'r') ? ' edge-r' : '') + '" style="left:' + m.x + '%;top:' + m.y + '%;--c:' + m.c + '">' + esc(m.t) + '</span>';
+      }).join('') + '</div></div><p class="q-swipe muted small">👉 左右滑動看整張路線圖，點圖可以放大</p>' +
+      '<p class="muted small">左邊是水世界，右邊是童話村一帶（從水世界右下角一直往右走就到）。標籤上的數字＝下面第幾步。</p>';
+  }
+
   function detail(app, A, q) {
     document.title = q.name + '任務｜Artale 技能加點站';
     var html = '<p class="crumb"><a href="#/">← 回首頁</a>　<a href="#/quests">📜 全部任務</a></p>' +
@@ -68,7 +82,7 @@
       q.items.map(function (it) { return '<tr><td class="l"><span class="q-ic">' + pic(q, it.icon, it.name) + '</span><b>' + esc(it.name) + '</b> ×' + it.need + '</td><td class="l">' + esc(it.npc) + '</td><td class="l"><span class="q-ic">' + pic(q, it.mob, '') + pic(q, it.mat, '') + '</span>' + esc(it.trade) + '</td><td>' + esc(it.cd) + '</td></tr>'; }).join('') +
       '</tbody></table></div><p class="muted small">這三個 NPC 要先解完下面的步驟 3、4、6 才會出現換供品的選項。</p></section>' +
 
-      '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2><ol class="q-steps">' +
+      '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2>' + routeMapHtml(q) + '<ol class="q-steps">' +
       q.steps.map(function (s, i) {
         return '<li class="q-step' + (s.pics ? '' : ' nopic') + '"><div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + esc(s.t) + '</h3>' +
           '<p class="q-where">📍 ' + esc(s.map) + '</p>' + (s.route ? routeHtml(s.route) : '') + '<p>' + s.d + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + esc(s.tip) + '</p>' : '') + '</div>' +
@@ -91,9 +105,10 @@
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     // 點圖放大，點任何地方或按 Esc 關閉
-    var mp = app.querySelector('.q-map');
-    mp.classList.add('zoomable');
-    mp.onclick = function () { openZoom(mp.outerHTML, '深山凶宅全圖'); };
+    app.querySelectorAll('.q-map').forEach(function (mp) {
+      mp.classList.add('zoomable');
+      mp.onclick = function () { openZoom(mp.outerHTML, mp.querySelector('img').alt); };
+    });
     A.giscus('任務：' + q.name);
   }
 
