@@ -135,25 +135,36 @@
     var S = P.solo, T = P.party, R = D.reports || [];
     var tbl = function (head, rows, w) { return '<div class="tbl-wrap"><table class="dojo-tbl"' + (w ? ' style="min-width:' + w + 'px"' : '') + '><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i === r.length - 1 && typeof c === 'string' && c.length > 14 ? ' class="l small"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; };
     var stopTxt = T.stop.slice().reverse().map(function (x) { return x[0] + ' 層 ' + x[1] + ' 隊'; }).join('、');
-    return '<section class="card" id="prog"><h2>⏱️ 多久打到幾層 <span class="muted">第 2 季排行榜（' + P.updated.slice(5).replace('-', '/') + ' 更新）＋第 1 季玩家回報</span></h2>' +
+    // 下面的文字都從資料算，每週更新排行榜後會自己跟著變
+    var fsS = P.floorSolo, fpT = P.floorParty;
+    var c47 = S.checks.filter(function (c) { return c[0] === 47; })[0], allClear = c47 && c47[1] === S.n;
+    var stops = []; T.stop.forEach(function (x) { for (var i = 0; i < x[1]; i++) stops.push(x[0]); });
+    var qs = function (x) { return stops[Math.min(stops.length - 1, Math.floor(x * (stops.length - 1) + 0.5))]; };
+    var lo = stops.length ? qs(0.25) : 0, hi = stops.length ? qs(0.75) : 0;
+    var pT = function (f) { return fpT[f] ? fpT[f][1] : null; };
+    var midTxt = stops.length ? '一半的隊伍停在 ' + (lo === hi ? lo : lo + '～' + hi) + ' 層' + (pT(lo) && pT(hi) ? '（' + Math.round(pT(lo) / 60) + (lo === hi ? '' : '～' + Math.round(pT(hi) / 60)) + ' 分）' : '') : '';
+    var cleared = T.stop.filter(function (x) { return x[0] >= 47; }).reduce(function (n, x) { return n + x[1]; }, 0);
+    var bossT = fsS[47] != null && fsS[46] != null ? fsS[47] - fsS[46] : null;
+    var cyg = ['聖魂劍士', '烈焰巫師', '破風使者', '暗夜行者', '閃雷悍將'].filter(function (k) { return S.jobs.some(function (j) { return j[0] === k; }); });
+    return '<section class="card" id="prog"><h2>⏱️ 多久打到幾層 <span class="muted">第 2 季排行榜（每週更新・' + P.updated.slice(5).replace('-', '/') + ' 更新）＋第 1 季玩家回報</span></h2>' +
       '<div class="prog-sum">' +
-      '<div><b>🧍 單刷</b><span>排行榜前 ' + S.n + ' 名全部打通 47 層<br>Lv' + S.lv[0] + '～200（中間 Lv' + S.lv[1] + '）<br>最快 ' + sec(S.clear[0]) + '・一般 ' + sec(S.clear[1]) + '・最慢 ' + sec(S.clear[2]) + '</span></div>' +
-      '<div><b>👥 組隊</b><span>排行榜 ' + T.n + ' 隊，<b>還沒有隊伍打通</b><br>最遠 ' + T.best[0][0] + ' 層（' + sec(T.best[0][1]) + '）<br>大多停在 34～37 層（15～25 分）</span></div>' +
-      '<div><b>📌 怎麼看</b><span>排行榜只列前 500 名，都是 Lv168 以上的高手。<br>Lv170 以下請看最下面第 1 季玩家回報。</span></div></div>' +
+      '<div><b>🧍 單刷</b><span>排行榜前 ' + S.n + ' 名' + (allClear ? '全部打通 47 層' : '，最遠 ' + S.top + ' 層') + '<br>Lv' + S.lv[0] + '～200（中間 Lv' + S.lv[1] + '）<br>最快 ' + sec(S.clear[0]) + '・一般 ' + sec(S.clear[1]) + '・最慢 ' + sec(S.clear[2]) + '</span></div>' +
+      '<div><b>👥 組隊</b><span>排行榜 ' + T.n + ' 隊，' + (cleared ? '<b>' + cleared + ' 隊打通</b>' : '<b>還沒有隊伍打通</b>') + '<br>最遠 ' + T.best[0][0] + ' 層（' + sec(T.best[0][1]) + '）<br>' + midTxt + '</span></div>' +
+      '<div><b>📌 怎麼看</b><span>排行榜只列前 500 名，都是 Lv' + S.lv[0] + ' 以上的高手。<br>等級更低的請看最下面第 1 季玩家回報。</span></div></div>' +
 
       '<h3>🧍 單刷：打到第幾層大概花多久</h3>' +
       tbl(['打完第', '一般高手', '慢一點的', '這層要打'], S.checks.map(function (c) {
         return [c[0] + ' 層', sec(c[2]), sec(c[3]), (P.floorSolo[c[0] - 1] != null ? sec(c[2] - P.floorSolo[c[0] - 1]) : '—')];
       })) +
-      '<p class="muted small">「一般高手」＝排行榜上一半的人比這快；「慢一點的」＝ 9 成的人比這快。1～30 層每層約 10～25 秒，33 層後每層 35～50 秒，最後的武公自己就要 4 分鐘左右。</p>' +
+      '<p class="muted small">「一般高手」＝排行榜上一半的人比這快；「慢一點的」＝ 9 成的人比這快。越後面每層越久' + (bossT ? '，最後的武公自己就要 ' + sec(bossT) + ' 左右' : '') + '。</p>' +
       '<div class="cols2">' +
       '<div><h3>依等級</h3>' + tbl(['等級', '上榜人數', '通關（中間值）'], S.lvb.map(function (b) { return ['Lv' + b[0], b[1] + ' 人', sec(b[2])]; })) + '</div>' +
       '<div><h3>依職業</h3>' + tbl(['職業', '上榜', '最低等級', '最快', '一般'], S.jobs.map(function (j) { return [esc(j[0]), j[1] + ' 人', 'Lv' + j[2], sec(j[3]), sec(j[4])]; })) + '</div></div>' +
-      '<p class="muted small">上榜人數多不代表比較強，也跟玩的人多不多有關。前 500 名裡還沒有皇家騎士團的職業。</p>' +
+      '<p class="muted small">上榜人數多不代表比較強，也跟玩的人多不多有關。' + (cyg.length ? '' : '前 ' + S.n + ' 名裡還沒有皇家騎士團的職業。') + '</p>' +
 
       '<h3>👥 組隊：打到第幾層大概花多久</h3>' +
       tbl(['打完第', '打到的隊伍', '一般', '慢一點的'], T.checks.map(function (c) { return [c[0] + ' 層', c[1] + ' / ' + T.n + ' 隊', sec(c[2]), sec(c[3])]; })) +
-      '<p class="muted small">組隊的 BOSS 比個人模式強，34 層之後每層要 1～5 分鐘，很多隊伍在 35、36 層結束（' + esc(stopTxt) + '）。上榜隊伍幾乎都是<b>黑騎士＋主教＋夜使者／箭神</b>，最強的幾隊：</p>' +
+      '<p class="muted small">組隊的 BOSS 比個人模式強，後面幾層會明顯變慢。各隊打到哪：' + esc(stopTxt) + '。最強的幾隊：</p>' +
       tbl(['最遠', '用時', '隊伍'], T.best.map(function (b) { return [b[0] + ' 層', sec(b[1]), esc(b[2].join('、'))]; })) +
 
       (R.length ? '<h3>🙋 一般玩家參考（第 1 季巴哈玩家回報）</h3>' +
