@@ -90,8 +90,10 @@ XG.quests.forEach(q => ok(NEED[q.lv] && Math.round(q.exp / NEED[q.lv] * 100) ===
 const bandTotal = { '21～35': CUM[35] - CUM[21], '35～55': CUM[55] - CUM[35], '55～70': CUM[70] - CUM[55], '71～78': CUM[78] - CUM[71] };
 XG.bands.forEach(b => {
   ok(b.total === bandTotal[b.lv] && b.need === NEED[b.rep], 'Lv ' + b.lv + ' 總經驗／代表等級');
-  ok(b.opts.length >= 3 && b.opts.every(o => /^(pq|field)$/.test(o.k) && o.min > 0 && o.max >= o.min && (!o.rep || o.need === ({ 52: 789631 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
+  const ids = XG.pqs.map(p => p.id);
+  ok(b.opts.length >= 3 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && o.min > 0 && o.max >= o.min) && (!o.rep || o.need === ({ 52: 789631 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
 });
+ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.find(p => p.id === 'ppq70').t[1] <= 5 && XG.pqs.find(p => p.id === 'rjpq').base === 201000, '組隊任務一場經驗與時間（金勾大帶小 5 分內、羅朱 20.1 萬）');
 console.log('✓ 練等比較：' + XG.bands.length + ' 段、' + XG.quests.length + ' 個經驗任務');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');

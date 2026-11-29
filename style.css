@@ -629,3 +629,30 @@ img.zoomable { cursor: zoom-in; }
 .xp-sub { display: block; color: var(--soft); font-size: 12px; font-weight: 400; }
 .xp-q th { padding-top: 8px; padding-bottom: 8px; }
 .xp-q td:nth-child(3) { white-space: nowrap; }
+/* 練等 v2：排名 */
+.xp-rank { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.xp-r { display: grid; grid-template-columns: 30px 1fr 120px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+.xp-r.first { border-color: var(--accent); background: var(--accent-soft); }
+.xp-no { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: var(--line); }
+.xp-r.first .xp-no { background: var(--accent); color: #fff; }
+.xp-main { display: grid; gap: 5px; min-width: 0; }
+.xp-r .xp-note { grid-area: auto; }
+.xp-r .xp-bar { grid-area: auto; height: 10px; }
+.xp-r .xp-name { grid-area: auto; }
+.xp-lv { text-align: right; }
+.xp-lv b { display: block; font-size: 20px; font-weight: 900; color: var(--accent-ink); line-height: 1.1; }
+.xp-lv small { color: var(--soft); font-size: 12px; }
+.xp-sum-i { grid-template-columns: 80px 1fr; grid-template-areas: "lv pick" "lv why"; }
+.xp-sum-lv { grid-area: lv; font-weight: 900; color: var(--accent-ink); }
+.xp-sum-pick { grid-area: pick; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.xp-sum-pick b { font-size: 16px; }
+.xp-sum-pick em { font-style: normal; font-weight: 900; color: var(--accent-ink); }
+.xp-sum-pick small { flex-basis: 100%; color: var(--soft); font-size: 12.5px; }
+.xp-sum-why { grid-area: why; color: var(--soft); font-size: 13px; }
+.xp-pqt td, .xp-pqt th { white-space: normal; }
+@media (max-width: 760px) {
+  .xp-r { grid-template-columns: 26px 1fr 86px; padding: 8px 10px; gap: 8px; }
+  .xp-lv b { font-size: 16px; }
+  .xp-sum-i { grid-template-columns: 1fr; grid-template-areas: "lv" "pick" "why"; }
+}
+.xp-help { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px dashed var(--soft); color: var(--soft); font-weight: 400; }
