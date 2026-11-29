@@ -89,7 +89,23 @@
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
+    // 點圖放大，點任何地方或按 Esc 關閉
+    app.querySelectorAll('.q-hero-pic img, .q-pic img, .q-spot img').forEach(function (img) {
+      img.classList.add('zoomable');
+      img.onclick = function () { openZoom(img.src, img.alt); };
+    });
     A.giscus('任務：' + q.name);
+  }
+
+  function openZoom(src, alt) {
+    var box = document.createElement('div');
+    box.className = 'q-zoom';
+    box.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(alt) + '"><p>' + esc(alt) + '　（點一下關閉）</p>';
+    function close() { box.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    box.onclick = close;
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
   }
 
   window.Quests = { render: render, find: find };
