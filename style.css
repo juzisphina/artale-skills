@@ -535,3 +535,50 @@ img.zoomable { cursor: zoom-in; }
   .q-spot figure { flex: none; width: 96px; height: 96px; margin: 0; }
   .q-spot figure img { max-height: 88px; max-width: 88px; }
 }
+/* 任務：遊戲圖示（NPC／怪物／道具） */
+.q-sprites { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; justify-content: center; padding: 10px; border-radius: 14px; background: var(--accent-soft); }
+.q-sp { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; }
+.q-sp img { display: block; max-height: 96px; max-width: 120px; image-rendering: pixelated; }
+.q-sp small { font-size: 12px; font-weight: 700; color: var(--ink); text-align: center; }
+.q-sprites.big .q-sp img { height: 64px; width: auto; max-width: none; }
+.q-hero-pic .muted { margin: 0 0 6px; text-align: center; }
+.q-card .pic .q-sprites { border-radius: 0; height: 130px; }
+.q-card .pic .q-sp img { height: 56px; width: auto; aspect-ratio: auto; object-fit: contain; }
+.q-step .q-sprites { align-self: start; }
+.q-ic { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 6px; }
+.q-ic img { height: 26px; width: auto; image-rendering: pixelated; }
+.q-mark img { height: 22px; width: auto; image-rendering: pixelated; background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px; }
+.q-mark img:last-of-type { height: 30px; background: none; padding: 0; }
+.q-mark i { font-style: normal; }
+.q-map.zoomable { cursor: zoom-in; }
+.q-zoom-in { width: 100%; max-width: 1400px; }
+.q-zoom-in .q-map { min-width: 0; }
+.q-zoom .q-mark { font-size: 15px; }
+.q-sprites.q-pic img, .q-spot .q-sprites img { width: auto; border: 0; border-radius: 0; }
+.q-sp img[src$="shrimpmeat.webp"], .q-sp img[src$="hoe.webp"], .q-sp img[src$="pawprint.webp"], .q-sp img[src$="skewer.webp"], .q-sp img[src$="konjac.webp"], .q-sp img[src$="tea.webp"] { height: 40px; }
+.q-mark { padding: 4px 10px 4px 4px; font-size: 13.5px; }
+.q-mark img { height: 30px; }
+.q-mark img:last-of-type { height: 40px; }
+.q-flow { display: flex !important; align-items: center; justify-content: center; gap: 6px; }
+.q-flow i { font-style: normal; font-weight: 900; color: var(--c); font-size: 18px; }
+.q-spot .q-flow img { width: auto; height: 36px; max-height: none; border: 0; image-rendering: pixelated; }
+.q-spot .q-flow img:nth-of-type(2) { height: 100px; }
+@media (max-width: 760px) {
+  .q-spot { flex-direction: column; align-items: stretch; }
+  .q-spot .q-flow { width: auto; height: 100px; }
+  .q-spot .q-flow img:nth-of-type(2) { height: 84px; max-width: none; }
+}
+@media (max-width: 760px) { .q-map-wrap > .q-map { min-width: 820px; } }
+/* 供品直接擺在地圖地面上 */
+.q-drop { position: absolute; bottom: 10%; width: 3.6%; transform: translateX(-50%); pointer-events: none; }
+.q-drop::before { content: ''; position: absolute; left: 50%; bottom: -6%; width: 170%; height: 40%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); opacity: .9; }
+.q-drop img { position: relative; display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--c)); animation: q-bob 1.6s ease-in-out infinite; }
+@keyframes q-bob { 50% { transform: translateY(-12%); } }
+@media (prefers-reduced-motion: reduce) { .q-drop img { animation: none; } }
+.q-mark img:first-of-type { height: 40px; background: none; padding: 0; }
+.q-zoom-in { overflow-x: auto; max-width: 100%; }
+.q-zoom-in .q-map { min-width: 900px; }
+.q-drop { width: 4.4%; bottom: 9%; }
+.q-drop:first-of-type { }
+.q-sp img { min-height: 44px; }
+.q-sprites.big .q-sp img { height: 56px; min-height: 0; }

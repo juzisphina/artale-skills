@@ -3,6 +3,12 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function find(id) { return (window.QUESTS || []).filter(function (q) { return q.id === id; })[0]; }
   function pic(q, f, alt) { return f ? '<img src="img/quests/' + q.id + '/' + f + '" alt="' + esc(alt) + '" loading="lazy">' : ''; }
+  // 遊戲裡的 NPC／怪物／道具圖，下面寫名字
+  function sprites(q, list, cls) {
+    return '<div class="q-sprites ' + (cls || '') + '">' + list.map(function (p) {
+      return '<span class="q-sp">' + pic(q, p.f, p.n) + '<small>' + esc(p.n) + '</small></span>';
+    }).join('') + '</div>';
+  }
 
   function render(app, A, id) {
     var q = find(id);
@@ -13,9 +19,9 @@
   function list(app) {
     document.title = '特殊任務｜Artale 技能加點站';
     app.innerHTML = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
-      '<section class="hero"><h1>📜 特殊任務 <b>一步一步帶你解</b></h1><p>只能解一次、獎勵很好、流程又長的任務。每一步都有截圖，照著做就好。</p></section>' +
+      '<section class="hero"><h1>📜 特殊任務 <b>一步一步帶你解</b></h1><p>只能解一次、獎勵很好、流程又長的任務。每一步都附上要找的 NPC、要打的怪和要收的道具。</p></section>' +
       '<div class="q-list">' + window.QUESTS.map(function (q) {
-        return '<a class="q-card" href="#/quests/' + q.id + '"><div class="pic">' + pic(q, q.img.split('/').pop(), '') + '</div>' +
+        return '<a class="q-card" href="#/quests/' + q.id + '"><div class="pic">' + sprites(q, q.rewards) + '</div>' +
           '<div class="body"><h3>' + q.emo + ' ' + esc(q.name) + '</h3><p class="muted small">' + esc(q.line) + '</p></div></a>';
       }).join('') + '</div>' +
       '<p class="muted small">想看哪個任務的攻略？到任務頁最下面留言告訴我們。</p>';
@@ -27,8 +33,9 @@
     return '<div class="q-map-wrap"><div class="q-map">' + pic(q, M.img, M.alt) +
       M.marks.map(function (m) { return '<span class="q-land" style="left:' + m.x + '%;top:' + m.y + '%">' + esc(m.t) + '</span>'; }).join('') +
       q.spots.map(function (p, i) {
-        return '<span class="q-mark' + (p.x < 10 ? ' edge-l' : p.x > 90 ? ' edge-r' : '') + '" style="left:' + p.x + '%;top:' + p.y + '%;--c:' + p.color + '"><b>' + (i + 1) + '</b>' + esc(p.spot.replace(/（.*/, '')) + '</span>';
-      }).join('') + '<span class="q-dir l">← 左邊</span><span class="q-dir r">右邊 →</span></div></div><p class="q-swipe muted small">👉 左右滑動看整張地圖，點圖可以放大</p>';
+        return '<span class="q-mark' + (p.x < 10 ? ' edge-l' : (p.x > 90 || p.a === 'r') ? ' edge-r' : '') + '" style="left:' + p.x + '%;top:' + p.y + '%;--c:' + p.color + '"><b>' + (i + 1) + '</b>' + esc(p.spot.replace(/（.*/, '')) + '：' + esc(p.item) + '<i>→</i>' + pic(q, p.img, p.ghost) + '</span>' +
+          '<span class="q-drop" style="left:' + p.x + '%;--c:' + p.color + '">' + pic(q, p.itemImg, p.item) + '</span>';
+      }).join('') + '</div></div><p class="q-swipe muted small">👉 左右滑動看整張地圖，點圖可以放大</p>';
   }
 
   function detail(app, A, q) {
@@ -36,7 +43,7 @@
     var html = '<p class="crumb"><a href="#/">← 回首頁</a>　<a href="#/quests">📜 全部任務</a></p>' +
       '<section class="hero q-hero"><div class="q-hero-txt"><h1>' + q.emo + ' <b>' + esc(q.name) + '</b> 怎麼拿</h1><p>' + esc(q.line) + '</p>' +
       '<dl class="q-facts">' + q.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl></div>' +
-      '<div class="q-hero-pic">' + pic(q, q.img.split('/').pop(), q.name + '任務獎勵三選一') + '</div>' +
+      '<div class="q-hero-pic"><p class="muted small">獎勵三選一</p>' + sprites(q, q.rewards, 'big') + '</div>' +
       '<nav class="dojo-nav">' + [['q-who', '🙋 要不要解'], ['q-items', '🍢 先準備'], ['q-steps', '🧭 步驟'], ['q-map', '📍 放供品位置'], ['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']]
         .map(function (x) { return '<a href="#" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></section>' +
 
@@ -47,20 +54,20 @@
       '<section class="card" id="q-items"><h2>🍢 先準備好三樣供品 <span class="muted">每樣 2 個</span></h2>' +
       '<p class="notice warn">⚠️ ' + q.warn + '</p>' +
       '<div class="tbl-wrap"><table class="dojo-tbl q-tbl"><thead><tr><th>供品</th><th>找誰換</th><th>拿什麼換</th><th>多久換一次</th></tr></thead><tbody>' +
-      q.items.map(function (it) { return '<tr><td class="l"><b>' + esc(it.name) + '</b> ×' + it.need + '</td><td class="l">' + esc(it.npc) + '</td><td class="l">' + esc(it.trade) + '</td><td>' + esc(it.cd) + '</td></tr>'; }).join('') +
+      q.items.map(function (it) { return '<tr><td class="l"><span class="q-ic">' + pic(q, it.icon, it.name) + '</span><b>' + esc(it.name) + '</b> ×' + it.need + '</td><td class="l">' + esc(it.npc) + '</td><td class="l"><span class="q-ic">' + pic(q, it.mob, '') + pic(q, it.mat, '') + '</span>' + esc(it.trade) + '</td><td>' + esc(it.cd) + '</td></tr>'; }).join('') +
       '</tbody></table></div><p class="muted small">這三個 NPC 要先解完下面的步驟 3、4、6 才會出現換供品的選項。</p></section>' +
 
       '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2><ol class="q-steps">' +
       q.steps.map(function (s, i) {
-        return '<li class="q-step' + (s.img ? '' : ' nopic') + '"><div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + esc(s.t) + '</h3>' +
+        return '<li class="q-step' + (s.pics ? '' : ' nopic') + '"><div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + esc(s.t) + '</h3>' +
           '<p class="q-where">📍 ' + esc(s.map) + '</p><p>' + s.d + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + esc(s.tip) + '</p>' : '') + '</div>' +
-          (s.img ? '<figure class="q-pic">' + pic(q, s.img, s.t) + '</figure>' : '') + '</li>';
+          (s.pics ? sprites(q, s.pics, 'q-pic') : '') + '</li>';
       }).join('') + '</ol></section>' +
 
       '<section class="card" id="q-map"><h2>📍 深山凶宅：供品放哪裡</h2>' +
       '<p class="muted small">放錯位置鬼怪不會出來。打開消耗欄，站在位置旁邊點兩下供品。</p>' + mapSvg(q) +
       '<div class="q-spots">' + q.spots.map(function (s, i) {
-        return '<div class="q-spot" style="--c:' + s.color + '"><figure>' + pic(q, s.img, s.ghost) + '</figure><div class="q-spot-t"><span class="q-dot">' + (i + 1) + '</span>' +
+        return '<div class="q-spot" style="--c:' + s.color + '"><figure class="q-flow">' + pic(q, s.itemImg, s.item) + '<i>→</i>' + pic(q, s.img, s.ghost) + '<i>→</i>' + pic(q, s.dropImg, s.drop) + '</figure><div class="q-spot-t"><span class="q-dot">' + (i + 1) + '</span>' +
           '<b>' + esc(s.spot) + '</b><span>放 <b>' + esc(s.item) + '</b> → ' + esc(s.ghost) + ' → 掉 <b>' + esc(s.drop) + '</b></span></div></div>';
       }).join('') + '</div></section>' +
 
@@ -73,17 +80,16 @@
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     // 點圖放大，點任何地方或按 Esc 關閉
-    app.querySelectorAll('.q-hero-pic img, .q-pic img, .q-spot img, .q-map img').forEach(function (img) {
-      img.classList.add('zoomable');
-      img.onclick = function () { openZoom(img.src, img.alt); };
-    });
+    var mp = app.querySelector('.q-map');
+    mp.classList.add('zoomable');
+    mp.onclick = function () { openZoom(mp.outerHTML, '深山凶宅全圖'); };
     A.giscus('任務：' + q.name);
   }
 
-  function openZoom(src, alt) {
+  function openZoom(src, alt) { // src = 要放大的 HTML
     var box = document.createElement('div');
     box.className = 'q-zoom';
-    box.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(alt) + '"><p>' + esc(alt) + '　（點一下關閉）</p>';
+    box.innerHTML = '<div class="q-zoom-in">' + src + '</div><p>' + esc(alt) + '　（點一下關閉）</p>';
     function close() { box.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') close(); }
     box.onclick = close;

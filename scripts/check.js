@@ -71,8 +71,8 @@ const QS = qctx.window.QUESTS;
 try { new vm.Script(fs.readFileSync(path.join(root, 'quests.js'), 'utf8')); } catch (e) { ok(false, 'quests.js 語法錯誤：' + e.message); }
 ok(Array.isArray(QS) && QS.length >= 1 && new Set(QS.map(q => q.id)).size === QS.length, '任務 id 不重複');
 for (const q of QS) {
-  ok(/^[a-z0-9-]+$/.test(q.id) && q.name && q.line && q.steps.length >= 3 && q.facts.length && q.who.length && q.stuck.length, q.id + '：任務欄位齊全');
-  const imgs = [q.img.split('/').pop(), q.map && q.map.img].concat(q.steps.map(s => s.img), (q.spots || []).map(s => s.img)).filter(Boolean);
+  ok(/^[a-z0-9-]+$/.test(q.id) && q.name && q.line && q.steps.length >= 3 && q.steps.every(s => !s.img) && q.facts.length && q.who.length && q.stuck.length, q.id + '：任務欄位齊全');
+  const imgs = [q.img.split('/').pop(), q.map && q.map.img].concat(...q.steps.map(s => (s.pics || []).map(p => p.f)), (q.rewards || []).map(p => p.f), ...(q.spots || []).map(s => [s.img, s.itemImg, s.dropImg]), ...(q.items || []).map(i => [i.icon, i.mat, i.mob])).filter(Boolean);
   imgs.forEach(f => ok(fs.existsSync(path.join(root, 'img/quests', q.id, f)), q.id + '：缺圖片 ' + f));
   console.log('✓ 任務 ' + q.name + '：' + q.steps.length + ' 步、' + imgs.length + ' 張圖');
 }
