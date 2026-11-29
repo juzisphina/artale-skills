@@ -459,3 +459,64 @@ a.pill { color: inherit; text-decoration: none; }
 #value .s1-h { margin-top: 26px; padding-top: 14px; border-top: 1px dashed var(--line); }
 #value .tag-old { font-size: 12px; font-weight: 700; color: var(--bad); border: 1px solid var(--bad); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
 #value .dojo-tbl tr.best td { background: var(--accent-soft); }
+
+/* 📜 特殊任務 */
+.q-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.q-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+.q-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.q-card .pic img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+.q-card .body { padding: 12px 14px; }
+.q-card h3 { margin: 0 0 4px; font-size: 17px; }
+.q-card p { margin: 0; }
+.q-hero { display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start; }
+.q-hero .dojo-nav { grid-column: 1 / -1; margin-top: 0; }
+.q-hero-pic img { display: block; width: 100%; border-radius: 14px; box-shadow: var(--shadow); }
+.q-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 14px 0 0; font-size: 14px; }
+.q-facts dt { color: var(--soft); white-space: nowrap; }
+.q-facts dd { margin: 0; font-weight: 700; }
+.q-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.q-who-i { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.q-who-i.yes { background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.q-who-i.no { background: var(--rose-soft); }
+.q-who-i span { color: var(--soft); }
+.q-tbl td, .q-tbl th { white-space: normal; }
+.q-steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.q-step { display: grid; grid-template-columns: 40px 1fr 340px; gap: 14px; padding: 14px 0; border-top: 1px dashed var(--line); align-items: start; }
+.q-step:first-child { border-top: 0; padding-top: 4px; }
+.q-step.nopic { grid-template-columns: 40px 1fr; }
+.q-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 17px; }
+.q-body h3 { margin: 4px 0 4px; font-size: 16px; }
+.q-body p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.65; }
+.q-where { color: var(--soft); font-size: 13px !important; }
+.q-tip { background: var(--accent-soft); border-radius: 10px; padding: 6px 10px; font-size: 13.5px !important; }
+.q-pic { margin: 0; }
+.q-pic img, .q-spot img { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.q-map { display: block; width: 100%; max-width: 720px; margin: 10px auto 14px; }
+.q-map .sky { fill: #2C3E6B; }
+.q-map .ground { fill: #6B4A2E; }
+.q-map .stump { fill: #5E7458; } .q-map .hole { fill: #1E2A1C; }
+.q-map .trunk { fill: #7A5A3A; } .q-map .leaf { fill: #2F7A4A; }
+.q-map .house { fill: #6B6255; } .q-map .roof { fill: #3E6A8E; }
+.q-map .stone { fill: #A8A59E; }
+.q-map .t { fill: #EAF0F7; font-size: 13px; font-weight: 700; }
+.q-map .l { fill: #fff; font-size: 14px; font-weight: 900; }
+.q-map .n { fill: #fff; font-size: 15px; font-weight: 900; }
+.q-spots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.q-spot { border: 2px solid var(--c); border-radius: 14px; padding: 8px; background: var(--card); }
+.q-spot figure { margin: 0 0 8px; }
+.q-spot-t { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.q-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 900; font-size: 13px; }
+.q-faq details { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+.q-faq summary { cursor: pointer; font-weight: 700; }
+.q-faq p { margin: 6px 0 0; color: var(--soft); font-size: 14px; }
+@media (max-width: 760px) {
+  .q-hero { grid-template-columns: 1fr; }
+  .q-step, .q-step.nopic { grid-template-columns: 36px 1fr; }
+  .q-step .q-pic { grid-column: 2; }
+  .q-spots { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .top .pill { padding: 4px 7px; font-size: 12.5px; }
+  .top .pill.lang { min-width: 0; }
+  .top-actions { gap: 4px; }
+}

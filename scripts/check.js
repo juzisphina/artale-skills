@@ -64,5 +64,20 @@ const t45 = bt.find(g => g.tier.name === '物理 4000～5000');
 ok(bt.length >= 6 && t45 && t45.n === 6 && t45.floor === 37 && t45.rate > 1360 && t45.rate < 1370 && DJ.value.rows.every(r => r.season === '第1季' && !/^同一位/.test(r.note)) && !DJ.value.s2.jobs, '性價比：每組取平均（4000～5000：6 人、通常 37 層、平均約 1365 分/時），不放排行榜高手');
 console.log('✓ 武陵道場：47 層、累計 ' + dc[47] + ' 分、計算器、性價比 ' + bt.length + ' 組');
 
+// 特殊任務資料：每個任務欄位齊全、圖片檔都存在
+const qctx = vm.createContext({ window: {} });
+for (const f of ['data/quests.js', 'quests.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), qctx);
+const QS = qctx.window.QUESTS;
+try { new vm.Script(fs.readFileSync(path.join(root, 'quests.js'), 'utf8')); } catch (e) { ok(false, 'quests.js 語法錯誤：' + e.message); }
+ok(Array.isArray(QS) && QS.length >= 1 && new Set(QS.map(q => q.id)).size === QS.length, '任務 id 不重複');
+for (const q of QS) {
+  ok(/^[a-z0-9-]+$/.test(q.id) && q.name && q.line && q.steps.length >= 3 && q.facts.length && q.who.length && q.stuck.length, q.id + '：任務欄位齊全');
+  const imgs = [q.img.split('/').pop()].concat(q.steps.map(s => s.img), (q.spots || []).map(s => s.img)).filter(Boolean);
+  imgs.forEach(f => ok(fs.existsSync(path.join(root, 'img/quests', q.id, f)), q.id + '：缺圖片 ' + f));
+  console.log('✓ 任務 ' + q.name + '：' + q.steps.length + ' 步、' + imgs.length + ' 張圖');
+}
+const gc = qctx.window.Quests.find('ghost-cape');
+ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').item === '蕎麥蒟蒻' && gc.items.every(i => i.need === 2), '鬼怪披風：蒟蒻叫綠鬼掉披風、供品各準備 2 個');
+
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);
