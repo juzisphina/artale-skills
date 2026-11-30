@@ -28,6 +28,7 @@
       if (!fits(G, s, key)) return out.skip.push(s);
       if (s.far && !(s.physLate && key && G.mage.indexOf(key) < 0)) out.far.push(s); else if (s.low) out.low.push(s); else if (s.lv <= 41) out.early.push(s); else out.late.push(s);
     });
+    out.key.sort(function (a, b) { return keyN.indexOf(a.n) - keyN.indexOf(b.n); });
     var alts = [];
     out.key.concat(out.early, out.late).forEach(function (s) {
       var a = alts.filter(function (x) { return x.id === s.alt; })[0];
@@ -98,10 +99,10 @@
       '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
       '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。法師本尊再加一隻<b>烈焰巫師</b>（精神強力＝精神強化，還有自然力重置）。冒險家物理本尊的速度激發改用<b>暗夜行者</b>練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
       '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
-      '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但<b>鏢賊</b>很吃會心之眼，所以鏢賊第一隻就練眼機（下面選職業會排好）。</span></div>' +
+      '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>' +
       '</div></section>' +
 
-      '<section class="card" id="bf-mine"><h2>🎯 依你的本尊職業</h2><p class="muted small">點你的職業，會排出「第幾隻練什麼、練到幾等」，自己就有的技能會自動跳過。</p>' +
+      '<section class="card" id="bf-mine"><h2>🎯 依你的本尊職業</h2><p class="muted small">點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。</p>' +
       '<div class="chips bf-cls"><button type="button" class="chip feat on" data-k="">通用</button>' +
       C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
       '<div id="bfOut">' + planHtml(G, null) + '</div></section>' +
