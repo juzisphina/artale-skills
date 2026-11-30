@@ -119,8 +119,8 @@
       '</div></section>' +
 
       '<section class="card" id="bf-mine"><h2>🎯 依你的本尊職業</h2><p class="muted small">點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。</p>' +
-      '<div class="chips bf-cls"><button type="button" class="chip feat on" data-k="">通用</button>' +
-      C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<div class="chips bf-cls"><button type="button" class="chip feat on" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
+      C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
       '<div id="bfOut">' + planHtml(G, null) + '</div></section>' +
 
       '<section class="card" id="bf-all"><h2>📋 全部 15 個祝福技能</h2><p class="muted small">精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。</p>' + tableHtml(G) +
