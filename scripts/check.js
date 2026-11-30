@@ -93,7 +93,7 @@ XG.bands.forEach(b => {
   const ids = XG.pqs.map(p => p.id);
   ok(b.opts.length >= 3 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && o.min > 0 && o.max >= o.min) && (!o.rep || o.need === ({ 52: 789631 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
 });
-ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.find(p => p.id === 'ppq70').t[1] <= 5 && XG.pqs.find(p => p.id === 'rjpq').base === 201000, '組隊任務一場經驗與時間（金勾大帶小 5 分內、羅朱 20.1 萬）');
+ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.find(p => p.id === 'ppq70').t[1] <= 5 && XG.pqs.find(p => p.id === 'rjpq').base === 210000, '組隊任務一場經驗與時間（金勾大帶小 5 分內、羅朱 21 萬＝1萬+2萬×3+12.5萬+1.5萬）');
 const L = XG.lpq, LS = L.stages;
 ok(LS.length === 9 && LS.reduce((s, x) => s + x.base, 0) === 41500 && LS.reduce((s, x) => s + x.rec, 0) === 232 && LS[6].base === 5800, '101 各關經驗合計 41500、紀錄團 3 分 52 秒、第 7 關泥人 5800');
 const lc = xctx.window.ExpGuide.lpqCalc(XG, 2, 0);
