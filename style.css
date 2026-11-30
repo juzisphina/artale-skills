@@ -759,3 +759,6 @@ img.zoomable { cursor: zoom-in; }
 }
 .bf-alts li.key { border-color: var(--accent); background: var(--accent-soft); }
 .notice.bf-key { background: var(--accent-soft); }
+.bf-cyg { display: block; color: var(--accent-ink); font-size: 12.5px; margin-top: 2px; }
+.bf-queen { margin-top: 12px; border: 1px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.bf-queen span { color: var(--soft); }

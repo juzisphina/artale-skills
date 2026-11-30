@@ -106,11 +106,11 @@ for (const f of ['data/buff.js', 'buff.js']) vm.runInContext(fs.readFileSync(pat
 for (const f of ['buff.js', 'app.js']) { try { new vm.Script(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { ok(false, f + ' 語法錯誤：' + e.message); } }
 const BG = bctx.window.BUFFGUIDE, BN = new Set(BG.skills.map(s => s.n));
 ok(BG.skills.length === 15 && BN.size === 15, 'Buff：15 個祝福技能不重複');
-const srcOf = { sin: 'NightLord', berserk: 'Hero', spear: 'DarkKnight', wiz: 'ArchMageFP', flame: 'FlameWizard', cleric: 'Bishop', knight: 'Paladin', buc: 'Buccaneer', bow: 'Bowmaster', pala: 'Paladin' };
+const srcOf = { sin: 'NightLord', berserk: 'Hero', spear: 'DarkKnight', flame: 'FlameWizard', nw: 'NightWalker', cleric: 'Bishop', knight: 'Paladin', buc: 'Buccaneer', bow: 'Bowmaster', pala: 'Paladin' };
 for (const s of BG.skills) {
   ok(BG.alts[s.alt] && fs.existsSync(path.join(root, 'img/skills', s.icon + '.png')) && FOR_OK(s.for), 'Buff：' + s.n + ' 分身／圖示／對象');
   const cl = SKILLS_BY[srcOf[s.alt]].new; let si = -1, sk;
-  cl.stages.forEach((st, i) => st.skills.forEach(x => { if (x.name === s.n) { si = i; sk = x; } }));
+  cl.stages.forEach((st, i) => st.skills.forEach(x => { if ((BG.alias[x.name] || x.name) === s.n) { si = i; sk = x; } }));
   if (!sk) { ok(false, 'Buff：' + s.n + ' 在 ' + srcOf[s.alt] + ' 找不到'); continue; }
   const byId = {}; cl.stages[si].skills.forEach(x => byId[x.id] = x); const need = {};
   (function add(x, lv) { need[x.id] = Math.max(need[x.id] || 0, lv); for (const p in (x.pre || {})) if (byId[p]) add(byId[p], x.pre[p]); })(sk, sk.max);
@@ -121,11 +121,11 @@ for (const s of BG.skills) {
 function FOR_OK(f) { return /^(all|mage|phys|elem|fpil|hp|boss)$/.test(f); }
 for (const k in SKILLS_BY) {
   const cl = SKILLS_BY[k].new || SKILLS_BY[k].old, has = [];
-  cl.stages.forEach(st => st.skills.forEach(x => { if (BN.has(x.name)) has.push(x.name); }));
+  cl.stages.forEach(st => st.skills.forEach(x => { const nm = BG.alias[x.name] || x.name; if (BN.has(nm)) has.push(nm); }));
   ok(JSON.stringify(has.sort()) === JSON.stringify((BG.own[k] || []).slice().sort()), 'Buff：' + k + ' 自己有的祝福技能 ' + has.join('、'));
 }
 const bp = bctx.window.BuffGuide.plan(BG, 'Bishop');
-ok(bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'wiz' && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻');
+ok(bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'flame' && bctx.window.BuffGuide.plan(BG, 'Hero').alts[0].id === 'nw' && bctx.window.BuffGuide.plan(BG, 'FlameWizard').own.length === 2 && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻');
 console.log('✓ Buff 機：' + BG.skills.length + ' 個祝福技能');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');

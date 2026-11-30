@@ -16,8 +16,10 @@
 
   // 依本尊職業排出：先練、之後、可有可無、要 4 轉；自己就有的另外列
   function plan(G, key) {
-    var own = (key && G.own[key]) || [], list = G.skills.slice();
-    if (key && G.mage.indexOf(key) >= 0) list.sort(function (a, b) { return (b.n === '精神強化') - (a.n === '精神強化'); });
+    var own = (key && G.own[key]) || [], exp = key && G.cyg.indexOf(key) < 0, mage = key && G.mage.indexOf(key) >= 0;
+    // 冒險家物理職：速度激發改用皇家暗夜行者練（同樣 37 等，還會加女皇的祝福）
+    var list = G.skills.map(function (s) { return exp && !mage && s.n === '速度激發' ? Object.assign({}, s, { alt: 'nw' }) : s; });
+    if (mage) list.sort(function (a, b) { return (b.n === '精神強化') - (a.n === '精神強化'); });
     var keys = (key && G.key[key]) || [], keyN = keys.map(function (k) { return k[0]; });
     var out = { key: [], keyWhy: keys, early: [], late: [], low: [], far: [], own: [], skip: [] };
     list.forEach(function (s) {
@@ -32,7 +34,7 @@
       if (!a) alts.push(a = { id: s.alt, sk: [] });
       a.sk.push(s);
     });
-    out.alts = alts;
+    out.alts = alts; out.exp = exp;
     return out;
   }
 
@@ -40,7 +42,7 @@
 
   function planHtml(G, key, name) {
     var p = plan(G, key);
-    var lateOnly = p.alts.filter(function (a) { return a.sk.every(function (s) { return s.lv <= 41; }); });
+    var lateOnly = p.alts.filter(function (a) { return !(G.alts[a.id].cyg && p.exp) && a.sk.every(function (s) { return s.lv <= 41; }); });
     var html = '<div class="bf-plan">' +
       '<h3>' + (name ? '本尊是<b>' + esc(name) + '</b>：' : '還沒選職業（通用順序）：') + '要練 <b>' + p.alts.length + ' 隻</b> Buff 機</h3>' +
       (p.keyWhy.length ? p.keyWhy.map(function (k) { return '<p class="notice bf-key">🎯 <b>你的職業重點：' + esc(k[0]) + '</b>　' + esc(k[1]) + '</p>'; }).join('') : '') +
@@ -48,12 +50,13 @@
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
         return '<li' + (isKey ? ' class="key"' : '') + '><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s) { return '<span><em>' + s.lv + ' 等</em>拿到 ' + esc(s.n) + '</span>'; }).join('<i>→</i>') + '</div>' +
-          '<small class="muted">練到 ' + top.lv + ' 等就可以停' + (top.lv <= 41 ? '，之後刪掉也不會失去祝福' : '') + '</small></div></li>';
+          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + esc(s.n) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
         ' 這種只要練到 41 等以下的，<b>解鎖後就可以刪角</b>（祝福技能永久保留），空出來的欄位再練下一隻。</p>'
         : '<p class="notice ok">👉 5 個角色欄（本尊＋4 隻）剛好夠用。</p>') +
+      (p.exp && !p.alts.some(function (a) { return G.alts[a.id].cyg; }) ? '<p class="notice bf-key">👑 你的 Buff 機都是冒險家，拿不到「女皇的祝福」。想要的話，另外練一隻皇家（最高等那隻算，每 20 等 +1 攻擊、+3 魔力，突襲也有效）。</p>' : '') +
       (p.own.length ? '<p class="small">✅ <b>你自己就有，不用練：</b>' + p.own.map(chip).join(' ') + '</p>' : '') +
       (p.low.length ? '<p class="small">🤏 <b>可有可無：</b>' + p.low.map(chip).join(' ') + '</p>' : '') +
       (p.far.length ? '<p class="small">🏔️ <b>要練到 4 轉（126～129 等）才有，最後再練：</b>' + p.far.map(chip).join(' ') + '</p>' : '') +
@@ -87,10 +90,13 @@
       '<div><b>刪角也不會消失</b><span>解鎖後重置技能、刪掉那隻角色都沒關係，所以角色欄可以重複用。</span></div>' +
       '<div><b>只加自己</b><span>祝福技能只對施放的角色有效，不能分給隊友。在「0 轉技能」裡設快捷鍵。</span></div>' +
       '<div><b>突襲、道場不能用</b><span>一般地圖、村莊可以用；進突襲、武陵道場會被取消。所以主要是<b>練等、賺錢</b>用。</span></div>' +
-      '</div><p class="muted small">另外：皇家騎士團角色每練 10 等，「女皇的祝福」+1 級（每 2 級 +1 攻擊、+3 魔攻），這個突襲也能用。</p></section>' +
+      '</div><div class="bf-queen"><b>👑 皇家騎士團的兩個被動（不用點，自動有）</b>' +
+      '<span><b>女皇的祝福</b>（冒險家才有）：看帳號裡<b>最高等的皇家角色</b>，每 10 等 +1 級，每 2 級 +1 攻擊、+3 魔力。例：皇家練到 80 等＝+4 攻擊、+12 魔力。<b>突襲、組隊任務、道場都有效</b>。</span>' +
+      '<span><b>精靈的祝福</b>（皇家才有）：反過來看最高等的冒險家角色。</span>' +
+      '<span>皇家的「精神強力」「速度激發」點滿，一樣解鎖祝福的精神強化、速度激發。所以 Buff 機選皇家，<b>一隻抵兩用</b>。</span></div></section>' +
 
       '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
-      '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。法師本尊再加一隻巫師（精神強化）。3 倍活動中一兩天就練完。</span></div>' +
+      '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。法師本尊再加一隻<b>烈焰巫師</b>（精神強力＝精神強化，還有自然力重置）。冒險家物理本尊的速度激發改用<b>暗夜行者</b>練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
       '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
       '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但<b>鏢賊</b>很吃會心之眼，所以鏢賊第一隻就練眼機（下面選職業會排好）。</span></div>' +
       '</div></section>' +

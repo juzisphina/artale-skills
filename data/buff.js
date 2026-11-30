@@ -8,8 +8,8 @@ window.BUFFGUIDE = {
     sin: { n: '刺客 → 暗殺者', job: '盜賊（飛鏢）', icon: 'booster' },
     berserk: { n: '狂戰士 → 十字軍', job: '劍士（英雄線）', icon: 'rage' },
     spear: { n: '槍騎兵 → 龍騎士', job: '劍士（黑騎線）', icon: 'holyFire' },
-    wiz: { n: '巫師（火毒或冰雷）', job: '法師', icon: 'mentalClarity' },
-    flame: { n: '烈焰巫師', job: '皇家騎士團', icon: 'c_12101002' },
+    flame: { n: '烈焰巫師', job: '皇家騎士團（法師）', icon: 'mentalClarity', cyg: 1, combo: 45 },
+    nw: { n: '暗夜行者', job: '皇家騎士團（盜賊）', icon: 'booster', cyg: 1 },
     cleric: { n: '僧侶 → 祭司', job: '法師（主教線）', icon: 'holySymbol' },
     knight: { n: '騎士', job: '劍士（聖騎線）', icon: 'magicCrash' },
     buc: { n: '拳霸', job: '海盜（打手）', icon: 'finalAttackS' },
@@ -21,10 +21,10 @@ window.BUFFGUIDE = {
     { n: '速度激發', icon: 'booster', alt: 'sin', lv: 37, eff: '移動速度 +40、跳躍 +20', for: 'all', why: '跑圖、找怪都快，人人都用得到；37 等就拿到' },
     { n: '激勵', icon: 'rage', alt: 'berserk', lv: 37, eff: '攻擊 +8、魔力 +10（物防、魔防 −100）', for: 'all', why: 'V3 後法師也加；直接多打傷害' },
     { n: '神聖之火', icon: 'holyFire', alt: 'spear', lv: 41, eff: 'HP、MP 上限 +60%', for: 'all', why: '更耐打、少喝水；血少的法師最有感' },
-    { n: '精神強化', icon: 'mentalClarity', alt: 'wiz', lv: 37, eff: '魔法攻擊 +20', for: 'mage', why: '法師最便宜的加傷害' },
+    { n: '精神強化', icon: 'mentalClarity', alt: 'flame', lv: 37, eff: '魔法攻擊 +20', for: 'mage', why: '法師最便宜的加傷害；烈焰巫師的「精神強力」點滿也算（巫師也行）' },
     { n: '禦魔陣', icon: 'hyperBody', alt: 'spear', lv: 37, eff: '物防、魔防 +20', for: 'all', why: '加得不多；槍騎兵練到 47 等順便點滿就好', low: 1 },
     { n: '天使祝福', icon: 'angelBlessing', alt: 'cleric', lv: 40, eff: '物防、魔防、命中、迴避 +20', for: 'all', why: '命中不夠打不到怪時才需要；不能和其他同類 buff、藥水一起用', low: 1 },
-    { n: '自然力重置', icon: 'c_12101002', alt: 'flame', lv: 38, eff: '屬性魔法變成無屬性', for: 'fpil', why: '火毒、冰雷打「抗你屬性」的怪才用', low: 1 },
+    { n: '自然力重置', icon: 'c_12101002', alt: 'flame', lv: 38, eff: '屬性魔法變成無屬性', for: 'fpil', why: '火毒、冰雷打「抗你屬性」的怪不會被抗；烈焰巫師順便拿' },
     { n: '幸運術', icon: 'luckyCharm', alt: 'sin', lv: 77, eff: '打怪掉的楓幣 +60%', for: 'all', why: '賺錢；刺客那隻繼續練到 77 等就拿到' },
     { n: '神聖祈禱', icon: 'holySymbol', alt: 'cleric', lv: 81, eff: '打怪經驗 +50%（單人或隊裡沒有祭司／主教：+25%）', for: 'all', why: '練等最有感，但祭司很難練，81 等才拿到' },
     { n: '魔防消除', icon: 'magicCrash', alt: 'knight', lv: 77, eff: '屬性傷害 +10%（法師屬性魔法 ×1.1）', for: 'elem', why: '法師、聖騎這種用屬性打的才有效' },
@@ -35,6 +35,9 @@ window.BUFFGUIDE = {
     { n: '聖騎士防禦', icon: 'patch_1221005', alt: 'pala', lv: 129, eff: '受到的所有傷害 −20%', for: 'boss', why: '要 4 轉＋30 級技能書（困難拉圖斯），不建議專門練', far: 1 }
   ],
   // 職業分類（key 對應 data/classes.js）
+  cyg: ['SoulMaster', 'FlameWizard', 'WindBreaker', 'NightWalker', 'Striker'],
+  // 皇家的技能名稱不同但解鎖同一個祝福（官方 11/24 公告）
+  alias: { '精神強力': '精神強化' },
   mage: ['Bishop', 'ArchMageFP', 'ArchMageIL', 'FlameWizard'],
   fpil: ['ArchMageFP', 'ArchMageIL'],
   elem: ['Bishop', 'ArchMageFP', 'ArchMageIL', 'FlameWizard', 'Paladin'],
@@ -50,7 +53,7 @@ window.BUFFGUIDE = {
   // 各職業自己就有的祝福來源技能（npm run check 會跟技能資料核對）
   own: {
     ArchMageFP: ['精神強化'], ArchMageIL: ['精神強化'], Bishop: ['天使祝福', '神聖祈禱'], Bowmaster: ['會心之眼'], Marksman: ['會心之眼'],
-    Buccaneer: ['最終極速'], DarkKnight: ['禦魔陣', '神聖之火', '力量消除'], FlameWizard: ['自然力重置'], Hero: ['激勵', '防禦消除'],
+    Buccaneer: ['最終極速'], DarkKnight: ['禦魔陣', '神聖之火', '力量消除'], FlameWizard: ['精神強化', '自然力重置'], Hero: ['激勵', '防禦消除'],
     NightLord: ['速度激發', '幸運術'], NightWalker: ['速度激發'], Shadower: ['速度激發'], Paladin: ['魔防消除', '聖騎士防禦']
   }
 };
