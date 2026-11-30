@@ -68,14 +68,17 @@
 
   // 誰練：一般只有一隻；有兩種練法（如精神強化）就分開列，各寫自己的技能名稱與圖示
   function whoHtml(G, s) {
-    var altN = esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop());
-    if (!s.also) return '<b>' + altN + '</b><br><em class="bf-lv">' + s.lv + ' 等拿到</em>';
+    var altN = esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop()), A = G.alts[s.alt];
+    var both = A.combo ? G.skills.filter(function (x) { return x.alt === s.alt; }).map(function (x) { return '「' + esc(x.nameIn && x.nameIn[s.alt] ? x.nameIn[s.alt][0] : x.n) + '」'; }) : [];
+    var comboTip = both.length > 1 ? '<small class="bf-combo">⚠️ 同一隻' + altN + '要' + both.join('和') + '兩個都點滿：<b>' + A.combo + ' 等</b>（不是 ' + s.lv + ' 等）</small>' : '';
+    var lvTxt = (comboTip ? '只點這個：' : '') + s.lv + ' 等拿到';
+    if (!s.also) return '<b>' + altN + '</b><br><em class="bf-lv">' + lvTxt + '</em>' + comboTip;
     var main = s.nameIn && s.nameIn[s.alt] ? s.nameIn[s.alt] : [s.n, s.icon];
     function way(i, ic, who, sk, lv, tip) {
       return '<div class="bf-way"><span class="bf-tag ' + (i ? 'low' : 'go') + '">' + (i ? '方法 2' : '方法 1（建議）') + '</span><br>' + icon(ic) +
         '練 <b>' + who + '</b>，點滿「<b>' + esc(sk) + '</b>」<br><em class="bf-lv">' + lv + ' 等拿到</em>' + (tip ? '<small class="muted">' + tip + '</small>' : '') + '</div>';
     }
-    return way(0, main[1], altN, main[0], s.lv, G.alts[s.alt].cyg ? '皇家角色，還會加女皇的祝福' : '') +
+    return way(0, main[1], altN, main[0], (comboTip ? '只點這個：' : '') + s.lv, G.alts[s.alt].cyg ? '皇家角色，還會加女皇的祝福' : '') + comboTip +
       s.also.map(function (o) { return way(1, o.icon, esc(o.n), o.sk, o.lv, ''); }).join('') +
       '<small class="muted">👉 ' + esc(s.pick) + '</small>';
   }

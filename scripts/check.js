@@ -118,6 +118,16 @@ for (const s of BG.skills) {
   let L = sk.req; while (E.mainSp(cl, L) < before + P && L < 200) L++;
   ok(L === s.lv, 'Buff：' + s.n + ' 最低 ' + L + ' 等點滿（資料寫 ' + s.lv + '）');
 }
+// 同一隻分身點滿兩個祝福（烈焰巫師：精神強力＋自然力重置）＝最低幾等
+for (const id in BG.alts) if (BG.alts[id].combo) {
+  const cl = SKILLS_BY[srcOf[id]].new, need = {}, byId = {}; let maxSi = 0;
+  cl.stages.forEach(st => st.skills.forEach(x => byId[x.id] = x));
+  const names = BG.skills.filter(s => s.alt === id).map(s => s.n);
+  cl.stages.forEach((st, i) => st.skills.forEach(x => { if (names.includes(BG.alias[x.name] || x.name)) { maxSi = Math.max(maxSi, i); (function add(y, lv) { need[y.id] = Math.max(need[y.id] || 0, lv); for (const p in (y.pre || {})) if (byId[p]) add(byId[p], y.pre[p]); })(x, x.max); } }));
+  const P = Object.values(need).reduce((a, b) => a + b, 0), before = maxSi >= 2 ? cl.req[maxSi - 2] : 0;
+  let L = 10; while (E.mainSp(cl, L) < before + P && L < 200) L++;
+  ok(names.length === 2 && L === BG.alts[id].combo, 'Buff：' + id + ' 兩個都點滿最低 ' + L + ' 等（資料寫 ' + BG.alts[id].combo + '）');
+}
 function BuffKeysAll() { const P = bctx.window.BuffGuide.plan; return CLASSES.every(cl => BG.key[cl.key] && BG.key[cl.key].length) && P(BG, 'NightLord').alts[0].id === 'bow' && P(BG, 'SoulMaster').alts[0].id === 'knight' && P(BG, 'Striker').alts[0].id === 'knight' && P(BG, 'Bishop').alts.length <= 6; }
 for (const a in BG.alts) ok(fs.existsSync(path.join(root, 'img/skills', BG.alts[a].icon + '.png')), 'Buff：分身圖示 ' + a);
 for (const s of BG.skills) for (const a in (s.nameIn || {})) ok(fs.existsSync(path.join(root, 'img/skills', s.nameIn[a][1] + '.png')) && SKILLS_BY[{ flame: 'FlameWizard', nw: 'NightWalker' }[a]].new.stages.some(st => st.skills.some(x => x.name === s.nameIn[a][0] && x.img === 'img/skills/' + s.nameIn[a][1] + '.png')), 'Buff：' + s.n + ' 在 ' + a + ' 的技能名稱與圖示');

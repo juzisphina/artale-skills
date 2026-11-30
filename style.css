@@ -746,6 +746,7 @@ img.zoomable { cursor: zoom-in; }
 .bf-tbl td { vertical-align: top; }
 .bf-way { padding: 4px 0 6px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
 .bf-way small { display: block; }
+.bf-combo { display: block; margin-top: 4px; color: var(--accent-ink); }
 .bf-tbl td:first-child { white-space: nowrap; }
 .bf-how { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 760px) { .bf-tbl td:first-child { white-space: normal; } .bf-tbl { font-size: 13px; } }
