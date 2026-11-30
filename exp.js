@@ -46,7 +46,7 @@
 
   // 經驗任務總結：每個等級段「用買的就能交」的任務加起來佔多少
   function questSummary(G) {
-    var bands = [['21～35', 20, 37, 1071942], ['35～55', 35, 54, 9641210], ['55～78', 55, 78, 40774857]];
+    var bands = [['10～21', 10, 19, 94494], ['21～35', 20, 37, 1071942], ['35～55', 35, 54, 9641210], ['55～78', 55, 78, 40774857]];
     return '<div class="xp-qsum">' + bands.map(function (b) {
       var easy = G.quests.filter(function (q) { return q.lv >= b[1] && q.lv <= b[2] && q.get !== 'farm'; });
       var all = G.quests.filter(function (q) { return q.lv >= b[1] && q.lv <= b[2]; });
