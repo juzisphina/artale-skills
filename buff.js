@@ -2,7 +2,7 @@
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(f) { return '<img class="bf-ic" src="img/skills/' + f + '.png" alt="" loading="lazy">'; }
-  var FOR = { all: '所有人', mage: '法師', phys: '物理職', elem: '用屬性打的（法師、聖騎）', fpil: '火毒、冰雷', hp: '血多的近戰', boss: '打王的人' };
+  var FOR = { all: '所有人', mage: '法師', phys: '物理職', elem: '用屬性打的（法師、聖騎、聖魂劍士、閃雷悍將）', fpil: '火毒、冰雷', hp: '血多的近戰', boss: '打王的人' };
   var SLOTS = 4; // 5 個角色欄 − 本尊
 
   function fits(G, s, key) {
@@ -111,7 +111,7 @@
       '</div><div class="bf-queen"><b>👑 皇家騎士團的兩個被動（不用點，自動有）</b>' +
       '<span><b>女皇的祝福</b>（冒險家才有）：看帳號裡<b>最高等的皇家角色</b>，每 10 等 +1 級，每 2 級 +1 攻擊、+3 魔力。例：皇家練到 80 等＝+4 攻擊、+12 魔力。<b>突襲、組隊任務、道場都有效</b>。</span>' +
       '<span><b>精靈的祝福</b>（皇家才有）：反過來看最高等的冒險家角色。</span>' +
-      '<span>皇家的「精神強力」「速度激發」點滿，一樣解鎖祝福的精神強化、速度激發。所以 Buff 機選皇家，<b>一隻抵兩用</b>。</span></div></section>' +
+      '<span>皇家的「精神強力」（烈焰巫師）、「速度激發」（暗夜行者）點滿，一樣解鎖祝福的精神強化、速度激發，<b>還會加女皇的祝福</b>。所以主教的葉子機選烈焰巫師；速度激發則用刺客拿，因為刺客之後還要練到 77 等拿幸運術，一隻就夠。</span></div></section>' +
 
       '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
       '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
