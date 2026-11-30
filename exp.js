@@ -41,7 +41,28 @@
           '<div class="xp-note">每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬・' + esc(o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
           '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
       }).join('') + '</ol>' +
-      '<p class="notice ok">👉 ' + b.verdict + '</p>' + (b.extra ? '<p class="muted small">' + b.extra + '</p>' : '') + '</section>';
+      '<p class="notice ok">👉 ' + b.verdict + '</p>' + (b.extra ? '<p class="muted small">' + b.extra + '</p>' : '') + mapsHtml(b) + '</section>';
+  }
+
+  // 📍 這個等級段的刷圖地點：遊戲區域地圖＋路線線條＋標籤，下面寫一步一步怎麼走
+  function mapsHtml(b) {
+    var R = window.EXPROUTES || {}, ids = [];
+    b.opts.forEach(function (o) { if (o.map && R[o.map] && ids.indexOf(o.map) < 0) ids.push(o.map); });
+    if (!ids.length) return '';
+    return '<h3 class="xp-maps-h">📍 刷圖地點怎麼去</h3><div class="xp-maps">' + ids.map(function (id) {
+      var M = R[id];
+      return '<figure class="xp-map"><figcaption>' + esc(M.title) + '</figcaption>' +
+        '<div class="q-map q-route-map xp-map-pic" style="max-width:' + Math.round(M.w * 1.35) + 'px"><img src="img/exp/' + M.img + '" alt="' + esc(M.title) + '路線圖" width="' + M.w + '" height="' + M.h + '" loading="lazy">' +
+        '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + M.lines.map(function (l) {
+          return '<polyline points="' + l.p.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" style="stroke:' + l.c + '"/>';
+        }).join('') + '</svg>' +
+        M.marks.map(function (m) {
+          return '<span class="q-mark' + (m.small ? ' small' : '') + (m.below ? ' below' : '') + (m.x < 25 ? ' edge-l' : m.x > 75 ? ' edge-r' : '') + '" style="left:' + m.x + '%;top:' + m.y + '%;--c:' + m.c + '">' + esc(m.t) + '</span>';
+        }).join('') + '</div>' +
+        M.ways.map(function (w) {
+          return '<div class="q-route"><span class="q-route-k">' + esc(w[0]) + '</span>' + w.slice(1).map(function (x, i) { return (i ? '<i>→</i>' : '') + '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+        }).join('') + '</figure>';
+    }).join('') + '</div>';
   }
 
   // 經驗任務總結：每個等級段「用買的就能交」的任務加起來佔多少

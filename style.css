@@ -601,6 +601,15 @@ img.zoomable { cursor: zoom-in; }
 .q-route .q-route-k { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .q-route i { font-style: normal; color: var(--accent-ink); font-weight: 900; }
 /* 整趟路線圖 */
+/* 練等頁：刷圖地點路線圖 */
+.xp-maps-h { margin: 18px 0 8px; font-size: 16px; }
+.xp-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.xp-map { margin: 0; min-width: 0; }
+.xp-map figcaption { font-weight: 700; margin-bottom: 6px; }
+.xp-map .xp-map-pic { min-width: 0; margin-bottom: 8px; }
+.xp-map .xp-map-pic img { height: auto; }
+.xp-map .q-mark { font-size: 12px; padding: 3px 8px; }
+.xp-map .q-mark.small { font-size: 10.5px; padding: 2px 6px; }
 .q-route-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .q-route-map polyline { fill: none; stroke-width: 4; stroke-dasharray: 8 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px #fff); }
 .q-route-map .q-mark { font-size: 13px; padding: 4px 10px; }

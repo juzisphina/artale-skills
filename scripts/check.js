@@ -98,7 +98,24 @@ const L = XG.lpq, LS = L.stages;
 ok(LS.length === 9 && LS.reduce((s, x) => s + x.base, 0) === 41500 && LS.reduce((s, x) => s + x.rec, 0) === 232 && LS[6].base === 5800, '101 各關經驗合計 41500、紀錄團 3 分 52 秒、第 7 關泥人 5800');
 const lc = xctx.window.ExpGuide.lpqCalc(XG, 2, 0);
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
-console.log('✓ 練等比較：' + XG.bands.length + ' 段、' + XG.quests.length + ' 個經驗任務');
+// 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
+const MOB = { '菇菇寶貝': 15, '耳罩蜥蜴': 45, '圍巾蜥蜴': 50, '黑肥肥': 42, '火肥肥': 60, '藍菇菇': 32 };
+XG.bands.forEach(b => b.opts.forEach(o => {
+  const mob = Object.keys(MOB).find(m => o.n.includes(m)), k = (o.note || '').match(/每分鐘打 (\d+)～(\d+) 隻/);
+  if (!mob || !k) return;
+  const f = n => Math.round(MOB[mob] * 2 * n * 10 / 1000) / 10;
+  ok(Math.abs(o.min - f(+k[1])) < 0.06 && Math.abs(o.max - f(+k[2])) < 0.06, 'Lv ' + b.lv + ' ' + o.n + ' 估算＝' + f(+k[1]) + '～' + f(+k[2]) + ' 萬');
+}));
+// 刷圖地點都要有路線圖：圖檔存在、線和標籤都在圖內
+const rctx = vm.createContext({ window: {} });
+vm.runInContext(fs.readFileSync(path.join(root, 'data/exproutes.js'), 'utf8'), rctx);
+const XR = rctx.window.EXPROUTES, inside = p => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
+XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(o.map && XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 有路線圖')));
+Object.keys(XR).forEach(id => {
+  const M = XR[id];
+  ok(fs.existsSync(path.join(root, 'img/exp', M.img)) && M.lines.every(l => l.p.every(inside)) && M.marks.every(m => inside([m.x, m.y])) && M.ways.length && M.ways.every(w => w.length >= 2), '路線圖 ' + id + '：圖檔、座標、走法');
+});
+console.log('✓ 練等比較：' + XG.bands.length + ' 段、' + XG.quests.length + ' 個經驗任務、' + Object.keys(XR).length + ' 張路線圖');
 
 // Buff 機：自己就有的技能要跟技能資料一致、圖示存在、解鎖等級＝照點數規則最低幾等點滿
 const bctx = vm.createContext({ window: {} });
