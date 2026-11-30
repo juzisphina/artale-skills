@@ -119,6 +119,8 @@ for (const s of BG.skills) {
   ok(L === s.lv, 'Buff：' + s.n + ' 最低 ' + L + ' 等點滿（資料寫 ' + s.lv + '）');
 }
 function BuffKeysAll() { const P = bctx.window.BuffGuide.plan; return CLASSES.every(cl => BG.key[cl.key] && BG.key[cl.key].length) && P(BG, 'NightLord').alts[0].id === 'bow' && P(BG, 'SoulMaster').alts[0].id === 'knight' && P(BG, 'Striker').alts[0].id === 'knight' && P(BG, 'Bishop').alts.length <= 6; }
+for (const a in BG.alts) ok(fs.existsSync(path.join(root, 'img/skills', BG.alts[a].icon + '.png')), 'Buff：分身圖示 ' + a);
+for (const s of BG.skills) for (const a in (s.nameIn || {})) ok(fs.existsSync(path.join(root, 'img/skills', s.nameIn[a][1] + '.png')) && SKILLS_BY[{ flame: 'FlameWizard', nw: 'NightWalker' }[a]].new.stages.some(st => st.skills.some(x => x.name === s.nameIn[a][0] && x.img === 'img/skills/' + s.nameIn[a][1] + '.png')), 'Buff：' + s.n + ' 在 ' + a + ' 的技能名稱與圖示');
 function FOR_OK(f) { return /^(all|mage|phys|elem|fpil|hp|boss)$/.test(f); }
 for (const k in SKILLS_BY) {
   const cl = SKILLS_BY[k].new || SKILLS_BY[k].old, has = [];

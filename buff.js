@@ -51,7 +51,7 @@
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
         return '<li' + (isKey ? ' class="key"' : '') + '><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + esc(s.n) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
@@ -73,7 +73,7 @@
         var t = tagOf(s);
         return '<tr><td class="l">' + icon(s.icon) + '<b>' + esc(s.n) + '</b><br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span></td>' +
           '<td class="l">' + esc(s.eff) + '</td>' +
-          '<td class="l"><b>' + esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop()) + '</b><br><em class="bf-lv">' + s.lv + ' 等拿到</em></td>' +
+          '<td class="l">' + (s.nameIn && s.nameIn[s.alt] ? icon(s.nameIn[s.alt][1]) : '') + '<b>' + esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop()) + '</b><br><em class="bf-lv">' + s.lv + ' 等拿到</em></td>' +
           '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + esc(s.why) + '</small></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
