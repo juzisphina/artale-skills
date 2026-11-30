@@ -744,8 +744,6 @@ img.zoomable { cursor: zoom-in; }
 .bf-chip { display: inline-flex; align-items: center; padding: 2px 8px 2px 4px; border: 1px solid var(--line); border-radius: 999px; margin: 2px 2px; font-size: 13px; }
 .bf-chip .bf-ic { width: 20px; height: 20px; margin-right: 4px; }
 .bf-tbl td { vertical-align: top; }
-.bf-way { padding: 4px 0 6px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
-.bf-way small { display: block; }
 .bf-combo { display: block; margin-top: 4px; color: var(--accent-ink); }
 .bf-tbl td:first-child { white-space: nowrap; }
 .bf-how { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }

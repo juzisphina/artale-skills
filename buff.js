@@ -66,32 +66,31 @@
     return html;
   }
 
-  // 誰練：一般只有一隻；有兩種練法（如精神強化）就分開列，各寫自己的技能名稱與圖示
-  function whoHtml(G, s) {
-    var altN = esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop()), A = G.alts[s.alt];
-    var both = A.combo ? G.skills.filter(function (x) { return x.alt === s.alt; }).map(function (x) { return '「' + esc(x.nameIn && x.nameIn[s.alt] ? x.nameIn[s.alt][0] : x.n) + '」'; }) : [];
-    var comboTip = both.length > 1 ? '<small class="bf-combo">⚠️ 同一隻' + altN + '要' + both.join('和') + '兩個都點滿：<b>' + A.combo + ' 等</b>（不是 ' + s.lv + ' 等）</small>' : '';
-    var lvTxt = (comboTip ? '只點這個：' : '') + s.lv + ' 等拿到';
-    if (!s.also) return '<b>' + altN + '</b><br><em class="bf-lv">' + lvTxt + '</em>' + comboTip;
-    var main = s.nameIn && s.nameIn[s.alt] ? s.nameIn[s.alt] : [s.n, s.icon];
-    function way(i, ic, who, sk, lv, tip) {
-      return '<div class="bf-way"><span class="bf-tag ' + (i ? 'low' : 'go') + '">' + (i ? '方法 2' : '方法 1（建議）') + '</span><br>' + icon(ic) +
-        '練 <b>' + who + '</b>，點滿「<b>' + esc(sk) + '</b>」<br><em class="bf-lv">' + lv + ' 等拿到</em>' + (tip ? '<small class="muted">' + tip + '</small>' : '') + '</div>';
-    }
-    return way(0, main[1], altN, main[0], (comboTip ? '只點這個：' : '') + s.lv, G.alts[s.alt].cyg ? '皇家角色，還會加女皇的祝福' : '') + comboTip +
-      s.also.map(function (o) { return way(1, o.icon, esc(o.n), o.sk, o.lv, ''); }).join('') +
-      '<small class="muted">👉 ' + esc(s.pick) + '</small>';
+  // 誰練：哪隻分身、幾等拿到；同一隻要點滿兩個祝福技能時，提醒兩個都點滿要幾等
+  function whoHtml(G, altId, lv) {
+    var A = G.alts[altId], altN = esc(lv < 70 ? A.n.split(' → ')[0] : A.n.split(' → ').pop());
+    var both = A.combo ? G.skills.filter(function (x) { return x.alt === altId; }).map(function (x) { return '「' + esc(x.nameIn && x.nameIn[altId] ? x.nameIn[altId][0] : x.n) + '」'; }) : [];
+    var comboTip = both.length > 1 ? '<small class="bf-combo">⚠️ 同一隻' + altN + '要' + both.join('和') + '兩個都點滿：<b>' + A.combo + ' 等</b>（不是 ' + lv + ' 等）</small>' : '';
+    return '<b>' + altN + '</b><br><em class="bf-lv">' + (comboTip ? '只點這個：' : '') + lv + ' 等拿到</em>' + comboTip;
   }
 
+  // 表格一行＝一個技能。精神強化有兩個職業的技能能解鎖（烈焰巫師紅色「精神強力」、巫師綠色「精神強化」），分成兩行
   function tableHtml(G) {
     function tagOf(s) { return s.far ? ['要 4 轉', 'far'] : s.low ? ['可有可無', 'low'] : s.lv <= 41 ? ['先練', 'go'] : ['之後', 'later']; }
+    var rows = [];
+    G.skills.forEach(function (s) {
+      var nm = s.nameIn && s.nameIn[s.alt];
+      rows.push({ s: s, n: nm ? nm[0] : s.n, ic: nm ? nm[1] : s.icon, who: whoHtml(G, s.alt, s.lv), why: s.why, other: s.also && s.also[0].sk });
+      (s.also || []).forEach(function (o) { rows.push({ s: s, n: o.sk, ic: o.icon, who: '<b>' + esc(o.n) + '</b><br><em class="bf-lv">' + o.lv + ' 等拿到</em>', why: o.why, other: nm ? nm[0] : s.n }); });
+    });
     return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody>' +
-      G.skills.map(function (s) {
-        var t = tagOf(s);
-        return '<tr><td class="l">' + icon(s.icon) + '<b>' + esc(s.n) + '</b><br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span></td>' +
+      rows.map(function (r) {
+        var s = r.s, t = tagOf(s);
+        return '<tr><td class="l">' + icon(r.ic) + '<b>' + esc(r.n) + '</b>' + (r.n !== s.n ? '<small class="muted">（解鎖祝福的' + esc(s.n) + '）</small>' : '') + '<br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span>' +
+          (r.other ? '<small class="bf-combo">和「' + esc(r.other) + '」解鎖同一個祝福，兩個練一個就好</small>' : '') + '</td>' +
           '<td class="l">' + esc(s.eff) + '</td>' +
-          '<td class="l">' + whoHtml(G, s) + '</td>' +
-          '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + esc(s.why) + '</small></td></tr>';
+          '<td class="l">' + r.who + '</td>' +
+          '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + esc(r.why) + '</small></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -124,7 +123,7 @@
       C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
       '<div id="bfOut">' + planHtml(G, null) + '</div></section>' +
 
-      '<section class="card" id="bf-all"><h2>📋 全部 15 個祝福技能</h2>' + tableHtml(G) +
+      '<section class="card" id="bf-all"><h2>📋 全部 15 個祝福技能</h2><p class="muted small">精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。</p>' + tableHtml(G) +
       '<p class="muted small">「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。</p></section>' +
 
       '<section class="card" id="bf-how"><h2>🏃 Buff 機怎麼練最快</h2><ul class="bf-how">' +

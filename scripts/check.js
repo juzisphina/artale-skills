@@ -146,7 +146,7 @@ for (const id in BG.alts) if (BG.alts[id].combo) {
 function BuffKeysAll() { const P = bctx.window.BuffGuide.plan; return CLASSES.every(cl => BG.key[cl.key] && BG.key[cl.key].length) && P(BG, 'NightLord').alts[0].id === 'bow' && P(BG, 'SoulMaster').alts[0].id === 'knight' && P(BG, 'Striker').alts[0].id === 'knight' && P(BG, 'Bishop').alts.length <= 6; }
 for (const a in BG.alts) ok(fs.existsSync(path.join(root, 'img/skills', BG.alts[a].icon + '.png')), 'Buff：分身圖示 ' + a);
 for (const s of BG.skills) for (const a in (s.nameIn || {})) ok(fs.existsSync(path.join(root, 'img/skills', s.nameIn[a][1] + '.png')) && SKILLS_BY[{ flame: 'FlameWizard', nw: 'NightWalker' }[a]].new.stages.some(st => st.skills.some(x => x.name === s.nameIn[a][0] && x.img === 'img/skills/' + s.nameIn[a][1] + '.png')), 'Buff：' + s.n + ' 在 ' + a + ' 的技能名稱與圖示');
-for (const s of BG.skills) for (const o of (s.also || [])) { const st = SKILLS_BY[o.cls].old || SKILLS_BY[o.cls].new; ok(s.pick && fs.existsSync(path.join(root, 'img/skills', o.icon + '.png')) && st.stages.some(g => g.skills.some(x => x.name === o.sk && x.img === 'img/skills/' + o.icon + '.png')), 'Buff：' + s.n + ' 的方法 2（' + o.n + '）技能名稱與圖示'); }
+for (const s of BG.skills) for (const o of (s.also || [])) { const st = SKILLS_BY[o.cls].old || SKILLS_BY[o.cls].new; ok(o.why && fs.existsSync(path.join(root, 'img/skills', o.icon + '.png')) && st.stages.some(g => g.skills.some(x => x.name === o.sk && x.img === 'img/skills/' + o.icon + '.png')), 'Buff：' + s.n + ' 的方法 2（' + o.n + '）技能名稱與圖示'); }
 function FOR_OK(f) { return /^(all|mage|phys|elem|fpil|hp|boss)$/.test(f); }
 for (const k in SKILLS_BY) {
   const cl = SKILLS_BY[k].new || SKILLS_BY[k].old, has = [];
