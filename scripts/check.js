@@ -131,9 +131,9 @@ for (const id in BG.alts) if (BG.alts[id].combo) {
 // 效果欄的數字要跟技能資料最高級一致（神聖祈禱寫 +50%＝資料 150%；精神強力資料空白，對冒險家的精神強化）
 {
   const lvTxt = {}; for (const k in SKILLS_BY) for (const v of ['old', 'new']) if (SKILLS_BY[k][v]) SKILLS_BY[k][v].stages.forEach(st => st.skills.forEach(x => { if (x.lv && x.lv.length && x.lv[x.lv.length - 1]) lvTxt[x.name] = x.lv[x.lv.length - 1]; }));
-  const nums = { '速度激發': [40, 20], '激勵': [8, 10, 100], '神聖之火': [60], '精神強化': [20], '禦魔陣': [20], '天使祝福': [20], '幸運術': [60], '神聖祈禱': [150, 125], '魔防消除': [10], '防禦消除': [20], '會心之眼': [15, 40], '聖騎士防禦': [20] };
+  const nums = { '速度激發': [40, 20], '激勵': [8, 10, 100], '神聖之火': [60], '精神強化': [20], '禦魔陣': [20], '天使祝福': [20], '幸運術': [60], '神聖祈禱': [150, 125], '魔防消除': [10], '防禦消除': [20], '會心之眼': [15, 40], '聖騎士防禦': [20], '最終極速': [300] };
   for (const s of BG.skills) {
-    const effN = (s.eff.replace(/（法師屬性魔法 ×1\.1）/, '').match(/\d+/g) || []).map(Number).map(n => s.n === '神聖祈禱' ? n + 100 : n).filter(n => !(s.n === '最終極速' && n === 1));
+    const effN = (s.eff.replace(/（法師屬性魔法 ×1\.1）/, '').match(/\d+/g) || []).map(Number).map(n => s.n === '神聖祈禱' ? n + 100 : n).filter(n => !(s.n === '最終極速' && [1, 2, 20].includes(n)));
     const want = nums[s.n] || [];
     ok(JSON.stringify(effN.slice().sort()) === JSON.stringify(want.slice().sort()) && want.filter(n => !(s.n === '神聖祈禱' && n === 125)).every(n => new RegExp('(^|[^0-9])' + n + '([^0-9]|$)').test(' ' + (lvTxt[s.n] || ''))), 'Buff：' + s.n + ' 效果數字 ' + effN + ' 對技能資料「' + (lvTxt[s.n] || '') + '」');
   }

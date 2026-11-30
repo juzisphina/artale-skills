@@ -940,7 +940,7 @@ window.BUILDS = {
           "攻擊技能等級高、每發比較耗 MP",
           "輔助 / 防禦技能比較晚"
         ],
-        "steps": "b_nimbleFeet:3 b_recovery:3 somersaultKick:20 straightPunch:20 dash:1 nimbleBody:20 knuckleMastery:5 knuckleBooster:20 corkscrewBlow:20 knuckleMastery:20 backspinBlow:20 screwPunch:20 hpIncrease:10 mpRecovery:10 oakBarrel:1 transformation:1 energyCharge:40 energyBlast:30 shockwave:30 transformation:20 energyDrain:20 demolition:11 dragonLord:30 energyBlastPlus:30 finalAttack:1 flashBlast:30 flashAssault:30 mapleWarrior:30 timeLeap:30 finalAttack:20 flashAssaultS:30 finalAttackS:20 patch_5121009:20 heroesWill:1 demolition:20 oakBarrel:10 doubleShotPirate:20 dash:10",
+        "steps": "b_nimbleFeet:3 b_recovery:3 somersaultKick:20 straightPunch:20 dash:1 nimbleBody:20 knuckleMastery:5 knuckleBooster:20 corkscrewBlow:20 knuckleMastery:20 backspinBlow:20 screwPunch:20 hpIncrease:10 mpRecovery:10 oakBarrel:1 transformation:1 energyCharge:40 energyBlast:30 shockwave:30 transformation:20 energyDrain:20 demolition:11 dragonLord:30 energyBlastPlus:30 finalAttack:1 flashBlast:30 flashAssault:30 mapleWarrior:30 timeLeap:30 finalAttack:20 flashAssaultS:30 finalAttackS:20 heroesWill:1 demolition:20 oakBarrel:10 doubleShotPirate:20 dash:10",
         "notes": {}
       },
       "save": {
@@ -954,7 +954,7 @@ window.BUILDS = {
         "cons": [
           "前期打怪比燒錢版慢一點"
         ],
-        "steps": "b_nimbleFeet:3 b_recovery:3 nimbleBody:10 somersaultKick:20 straightPunch:20 dash:1 nimbleBody:20 hpIncrease:10 mpRecovery:10 knuckleMastery:5 knuckleBooster:20 corkscrewBlow:20 knuckleMastery:20 backspinBlow:20 screwPunch:20 oakBarrel:1 energyCharge:1 energyDrain:20 transformation:1 energyCharge:40 energyBlast:30 shockwave:30 transformation:20 demolition:11 energyBlastPlus:30 dragonLord:30 mapleWarrior:10 finalAttack:1 flashBlast:30 timeLeap:30 flashAssault:30 mapleWarrior:30 finalAttack:20 flashAssaultS:30 finalAttackS:20 patch_5121009:20 heroesWill:1 demolition:20 oakBarrel:10 doubleShotPirate:20 dash:10",
+        "steps": "b_nimbleFeet:3 b_recovery:3 nimbleBody:10 somersaultKick:20 straightPunch:20 dash:1 nimbleBody:20 hpIncrease:10 mpRecovery:10 knuckleMastery:5 knuckleBooster:20 corkscrewBlow:20 knuckleMastery:20 backspinBlow:20 screwPunch:20 oakBarrel:1 energyCharge:1 energyDrain:20 transformation:1 energyCharge:40 energyBlast:30 shockwave:30 transformation:20 demolition:11 energyBlastPlus:30 dragonLord:30 mapleWarrior:10 finalAttack:1 flashBlast:30 timeLeap:30 flashAssault:30 mapleWarrior:30 finalAttack:20 flashAssaultS:30 finalAttackS:20 heroesWill:1 demolition:20 oakBarrel:10 doubleShotPirate:20 dash:10",
         "notes": {}
       }
     },
