@@ -18,14 +18,16 @@
   function plan(G, key) {
     var own = (key && G.own[key]) || [], list = G.skills.slice();
     if (key && G.mage.indexOf(key) >= 0) list.sort(function (a, b) { return (b.n === '精神強化') - (a.n === '精神強化'); });
-    var out = { early: [], late: [], low: [], far: [], own: [], skip: [] };
+    var keys = (key && G.key[key]) || [], keyN = keys.map(function (k) { return k[0]; });
+    var out = { key: [], keyWhy: keys, early: [], late: [], low: [], far: [], own: [], skip: [] };
     list.forEach(function (s) {
       if (own.indexOf(s.n) >= 0) return out.own.push(s);
+      if (keyN.indexOf(s.n) >= 0) return out.key.push(s);
       if (!fits(G, s, key)) return out.skip.push(s);
-      if (s.far) out.far.push(s); else if (s.low) out.low.push(s); else if (s.lv <= 41) out.early.push(s); else out.late.push(s);
+      if (s.far && !(s.physLate && key && G.mage.indexOf(key) < 0)) out.far.push(s); else if (s.low) out.low.push(s); else if (s.lv <= 41) out.early.push(s); else out.late.push(s);
     });
     var alts = [];
-    out.early.concat(out.late).forEach(function (s) {
+    out.key.concat(out.early, out.late).forEach(function (s) {
       var a = alts.filter(function (x) { return x.id === s.alt; })[0];
       if (!a) alts.push(a = { id: s.alt, sk: [] });
       a.sk.push(s);
@@ -41,11 +43,12 @@
     var lateOnly = p.alts.filter(function (a) { return a.sk.every(function (s) { return s.lv <= 41; }); });
     var html = '<div class="bf-plan">' +
       '<h3>' + (name ? '本尊是<b>' + esc(name) + '</b>：' : '還沒選職業（通用順序）：') + '要練 <b>' + p.alts.length + ' 隻</b> Buff 機</h3>' +
+      (p.keyWhy.length ? p.keyWhy.map(function (k) { return '<p class="notice bf-key">🎯 <b>你的職業重點：' + esc(k[0]) + '</b>　' + esc(k[1]) + '</p>'; }).join('') : '') +
       '<ol class="bf-alts">' + p.alts.map(function (a, i) {
-        var A = G.alts[a.id], top = a.sk[a.sk.length - 1];
-        return '<li><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
+        var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
+        return '<li' + (isKey ? ' class="key"' : '') + '><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          '<div class="bf-steps">' + a.sk.map(function (s) { return '<span><em>' + s.lv + ' 等</em>拿到 ' + esc(s.n) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s) { return '<span><em>' + s.lv + ' 等</em>拿到 ' + esc(s.n) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + top.lv + ' 等就可以停' + (top.lv <= 41 ? '，之後刪掉也不會失去祝福' : '') + '</small></div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
@@ -53,7 +56,7 @@
         : '<p class="notice ok">👉 5 個角色欄（本尊＋4 隻）剛好夠用。</p>') +
       (p.own.length ? '<p class="small">✅ <b>你自己就有，不用練：</b>' + p.own.map(chip).join(' ') + '</p>' : '') +
       (p.low.length ? '<p class="small">🤏 <b>可有可無：</b>' + p.low.map(chip).join(' ') + '</p>' : '') +
-      (p.far.length ? '<p class="small">🏔️ <b>要練到 4 轉（126～129 等）才有，不建議專門練：</b>' + p.far.map(chip).join(' ') + '</p>' : '') +
+      (p.far.length ? '<p class="small">🏔️ <b>要練到 4 轉（126～129 等）才有，最後再練：</b>' + p.far.map(chip).join(' ') + '</p>' : '') +
       (key && p.skip.length ? '<p class="small muted">❌ 對你沒用：' + p.skip.map(function (s) { return esc(s.n); }).join('、') + '</p>' : '') +
       '</div>';
     return html;
@@ -89,7 +92,7 @@
       '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
       '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。法師本尊再加一隻巫師（精神強化）。3 倍活動中一兩天就練完。</span></div>' +
       '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
-      '<div><span class="bf-tag far">不建議</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力，突襲還不能用。</span></div>' +
+      '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但<b>鏢賊</b>很吃會心之眼，所以鏢賊第一隻就練眼機（下面選職業會排好）。</span></div>' +
       '</div></section>' +
 
       '<section class="card" id="bf-mine"><h2>🎯 依你的本尊職業</h2><p class="muted small">點你的職業，會排出「第幾隻練什麼、練到幾等」，自己就有的技能會自動跳過。</p>' +

@@ -13,7 +13,7 @@ window.BUFFGUIDE = {
     cleric: { n: '僧侶 → 祭司', job: '法師（主教線）', icon: 'holySymbol' },
     knight: { n: '騎士', job: '劍士（聖騎線）', icon: 'magicCrash' },
     buc: { n: '拳霸', job: '海盜（打手）', icon: 'finalAttackS' },
-    bow: { n: '箭神', job: '弓箭手（弓）', icon: 'sharpEyes' },
+    bow: { n: '箭神（或神射手）', job: '弓箭手', icon: 'sharpEyes' },
     pala: { n: '聖騎士', job: '劍士（聖騎線）', icon: 'patch_1221005' }
   },
   // for：誰用得到。all＝所有人；phys＝物理職；mage＝法師；elem＝用屬性打的；hp＝血多的近戰；boss＝打王
@@ -31,7 +31,7 @@ window.BUFFGUIDE = {
     { n: '防禦消除', icon: 'guardCancel', alt: 'berserk', lv: 78, eff: '無視怪物防禦 20%', for: 'boss', why: '打王才明顯，打小怪差很少；狂戰士那隻練到 78 等拿' },
     { n: '力量消除', icon: 'powerCrash', alt: 'spear', lv: 78, eff: '撞到怪的傷害減少（看自己 HP：每 1,000 HP 減 1%，最多 20%）', for: 'hp', why: '看自己的血量，血少的法師幾乎沒用' },
     { n: '最終極速', icon: 'finalAttackS', alt: 'buc', lv: 126, eff: '攻擊速度 +1 級', for: 'phys', why: '要練到 4 轉，等於再練一隻主力', far: 1 },
-    { n: '會心之眼', icon: 'sharpEyes', alt: 'bow', lv: 129, eff: '爆擊率 +15%、爆擊傷害提高', for: 'phys', why: '很強，但要練到 4 轉', far: 1 },
+    { n: '會心之眼', icon: 'sharpEyes', alt: 'bow', lv: 129, eff: '爆擊率 +15%、爆擊傷害 140%', for: 'phys', why: '物理職加最多的祝福，但要練到 4 轉；鏢賊最需要', far: 1, physLate: 1 },
     { n: '聖騎士防禦', icon: 'patch_1221005', alt: 'pala', lv: 129, eff: '受到的所有傷害 −20%', for: 'boss', why: '要 4 轉＋30 級技能書（困難拉圖斯），不建議專門練', far: 1 }
   ],
   // 職業分類（key 對應 data/classes.js）
@@ -39,6 +39,14 @@ window.BUFFGUIDE = {
   fpil: ['ArchMageFP', 'ArchMageIL'],
   elem: ['Bishop', 'ArchMageFP', 'ArchMageIL', 'FlameWizard', 'Paladin'],
   hp: ['Hero', 'Paladin', 'DarkKnight', 'SoulMaster', 'Buccaneer', 'Striker'],
+  // 職業重點：這個職業最吃的祝福，不管幾等都排第一
+  key: {
+    NightLord: [['會心之眼', '鏢賊的傷害大多靠爆擊，爆擊傷害 140%＋爆擊率 15% 是加最多的；雖然要 129 等，還是第一隻就練眼機。']],
+    Bishop: [['魔防消除', '主教的攻擊是聖屬性魔法，魔消直接讓屬性魔法傷害 ×1.1（乘算），77 等就拿到。']],
+    ArchMageFP: [['魔防消除', '火、毒都是屬性魔法，魔消直接 ×1.1（乘算），77 等就拿到。']],
+    ArchMageIL: [['魔防消除', '冰、雷都是屬性魔法，魔消直接 ×1.1（乘算），77 等就拿到。']],
+    FlameWizard: [['魔防消除', '火屬性魔法，魔消直接 ×1.1（乘算），77 等就拿到。']]
+  },
   // 各職業自己就有的祝福來源技能（npm run check 會跟技能資料核對）
   own: {
     ArchMageFP: ['精神強化'], ArchMageIL: ['精神強化'], Bishop: ['天使祝福', '神聖祈禱'], Bowmaster: ['會心之眼'], Marksman: ['會心之眼'],

@@ -125,7 +125,7 @@ for (const k in SKILLS_BY) {
   ok(JSON.stringify(has.sort()) === JSON.stringify((BG.own[k] || []).slice().sort()), 'Buff：' + k + ' 自己有的祝福技能 ' + has.join('、'));
 }
 const bp = bctx.window.BuffGuide.plan(BG, 'Bishop');
-ok(bp.own.length === 2 && bp.alts[0].id === 'wiz' && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練巫師、不用練祭司；通用 4 隻');
+ok(bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'wiz' && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻');
 console.log('✓ Buff 機：' + BG.skills.length + ' 個祝福技能');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');

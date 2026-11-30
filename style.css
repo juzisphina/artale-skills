@@ -757,3 +757,5 @@ img.zoomable { cursor: zoom-in; }
   .bf-tbl td:first-child .bf-tag { margin-left: 6px; }
   .bf-tbl td:last-child { grid-column: 1 / -1; }
 }
+.bf-alts li.key { border-color: var(--accent); background: var(--accent-soft); }
+.notice.bf-key { background: var(--accent-soft); }
