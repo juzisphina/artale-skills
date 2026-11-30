@@ -66,6 +66,20 @@
     return html;
   }
 
+  // 誰練：一般只有一隻；有兩種練法（如精神強化）就分開列，各寫自己的技能名稱與圖示
+  function whoHtml(G, s) {
+    var altN = esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop());
+    if (!s.also) return '<b>' + altN + '</b><br><em class="bf-lv">' + s.lv + ' 等拿到</em>';
+    var main = s.nameIn && s.nameIn[s.alt] ? s.nameIn[s.alt] : [s.n, s.icon];
+    function way(i, ic, who, sk, lv, tip) {
+      return '<div class="bf-way"><span class="bf-tag ' + (i ? 'low' : 'go') + '">' + (i ? '方法 2' : '方法 1（建議）') + '</span><br>' + icon(ic) +
+        '練 <b>' + who + '</b>，點滿「<b>' + esc(sk) + '</b>」<br><em class="bf-lv">' + lv + ' 等拿到</em>' + (tip ? '<small class="muted">' + tip + '</small>' : '') + '</div>';
+    }
+    return way(0, main[1], altN, main[0], s.lv, G.alts[s.alt].cyg ? '皇家角色，還會加女皇的祝福' : '') +
+      s.also.map(function (o) { return way(1, o.icon, esc(o.n), o.sk, o.lv, ''); }).join('') +
+      '<small class="muted">👉 ' + esc(s.pick) + '</small>';
+  }
+
   function tableHtml(G) {
     function tagOf(s) { return s.far ? ['要 4 轉', 'far'] : s.low ? ['可有可無', 'low'] : s.lv <= 41 ? ['先練', 'go'] : ['之後', 'later']; }
     return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody>' +
@@ -73,7 +87,7 @@
         var t = tagOf(s);
         return '<tr><td class="l">' + icon(s.icon) + '<b>' + esc(s.n) + '</b><br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span></td>' +
           '<td class="l">' + esc(s.eff) + '</td>' +
-          '<td class="l">' + (s.nameIn && s.nameIn[s.alt] ? icon(s.nameIn[s.alt][1]) : '') + '<b>' + esc(s.lv < 70 ? G.alts[s.alt].n.split(' → ')[0] : G.alts[s.alt].n.split(' → ').pop()) + '</b><br><em class="bf-lv">' + s.lv + ' 等拿到</em></td>' +
+          '<td class="l">' + whoHtml(G, s) + '</td>' +
           '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + esc(s.why) + '</small></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
