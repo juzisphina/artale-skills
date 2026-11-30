@@ -9,7 +9,6 @@ window.BUFFGUIDE = {
     berserk: { n: '狂戰士 → 十字軍', job: '劍士（英雄線）', icon: 'rage' },
     spear: { n: '槍騎兵 → 龍騎士', job: '劍士（黑騎線）', icon: 'holyFire' },
     flame: { n: '烈焰巫師', job: '皇家騎士團（法師）', icon: 'c_12101001', cyg: 1, combo: 45 },
-    nw: { n: '暗夜行者', job: '皇家騎士團（盜賊）', icon: 'c_14101003', cyg: 1 },
     cleric: { n: '僧侶 → 祭司', job: '法師（主教線）', icon: 'holySymbol' },
     knight: { n: '騎士', job: '劍士（聖騎線）', icon: 'magicCrash' },
     buc: { n: '拳霸', job: '海盜（打手）', icon: 'finalAttackS' },
@@ -18,7 +17,7 @@ window.BUFFGUIDE = {
   },
   // for：誰用得到。all＝所有人；phys＝物理職；mage＝法師；elem＝用屬性打的；hp＝血多的近戰；boss＝打王
   skills: [
-    { n: '速度激發', icon: 'booster', nameIn: { nw: ['速度激發', 'c_14101003'] }, alt: 'sin', lv: 37, eff: '移動速度 +40、跳躍 +20', for: 'all', why: '跑圖、找怪都快，人人都用得到；37 等就拿到' },
+    { n: '速度激發', icon: 'booster', alt: 'sin', lv: 37, eff: '移動速度 +40、跳躍 +20', for: 'all', why: '跑圖、找怪都快，人人都用得到；37 等就拿到' },
     { n: '激勵', icon: 'rage', alt: 'berserk', lv: 37, eff: '攻擊 +8、魔力 +10（物防、魔防 −100）', for: 'all', why: 'V3 後法師也加；直接多打傷害' },
     { n: '神聖之火', icon: 'holyFire', alt: 'spear', lv: 41, eff: 'HP、MP 上限 +60%', for: 'all', why: '更耐打、少喝水；血少的法師最有感' },
     { n: '精神強化', icon: 'mentalClarity', nameIn: { flame: ['精神強力', 'c_12101001'] }, alt: 'flame', lv: 37, eff: '魔法攻擊 +20', for: 'mage', why: '烈焰巫師的「精神強力」（紅色圖示，20 級魔力 +20、300 秒）點滿就解鎖，效果一樣；巫師的精神強化也行' },

@@ -128,7 +128,7 @@ for (const k in SKILLS_BY) {
   ok(JSON.stringify(has.sort()) === JSON.stringify((BG.own[k] || []).slice().sort()), 'Buff：' + k + ' 自己有的祝福技能 ' + has.join('、'));
 }
 const bp = bctx.window.BuffGuide.plan(BG, 'Bishop');
-ok(BuffKeysAll() && bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'flame' && bctx.window.BuffGuide.plan(BG, 'Hero').alts.some(a => a.id === 'nw') && bctx.window.BuffGuide.plan(BG, 'FlameWizard').own.length === 2 && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻');
+ok(BuffKeysAll() && bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'flame' && CLASSES.every(cl => { const ns = bctx.window.BuffGuide.plan(BG, cl.key).alts.map(a => a.sk.map(s => s.n).join()).join(); return !/速度激發.*速度激發/.test(ns) && !bctx.window.BuffGuide.plan(BG, cl.key).alts.some(a => a.id === 'sin' && a.sk.some(s => s.n === '幸運術') && !a.sk.some(s => s.n === '速度激發') && !(BG.own[cl.key] || []).includes('速度激發')); }) && bctx.window.BuffGuide.plan(BG, 'FlameWizard').own.length === 2 && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻；速度激發不重複（刺客順便拿）');
 console.log('✓ Buff 機：' + BG.skills.length + ' 個祝福技能');
 
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');

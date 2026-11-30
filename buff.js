@@ -17,8 +17,8 @@
   // 依本尊職業排出：先練、之後、可有可無、要 4 轉；自己就有的另外列
   function plan(G, key) {
     var own = (key && G.own[key]) || [], exp = key && G.cyg.indexOf(key) < 0, mage = key && G.mage.indexOf(key) >= 0;
-    // 冒險家物理職：速度激發改用皇家暗夜行者練（同樣 37 等，還會加女皇的祝福）
-    var list = G.skills.map(function (s) { return exp && !mage && s.n === '速度激發' ? Object.assign({}, s, { alt: 'nw' }) : s; });
+    // 速度激發一律由刺客拿：刺客練到 77 等拿幸運術的途中 37 等就有，不用另外練暗夜行者
+    var list = G.skills.slice();
     if (mage) list.sort(function (a, b) { return (b.n === '精神強化') - (a.n === '精神強化'); });
     var keys = (key && G.key[key]) || [], keyN = keys.map(function (k) { return k[0]; });
     var out = { key: [], keyWhy: keys, early: [], late: [], low: [], far: [], own: [], skip: [] };
@@ -97,7 +97,7 @@
       '<span>皇家的「精神強力」「速度激發」點滿，一樣解鎖祝福的精神強化、速度激發。所以 Buff 機選皇家，<b>一隻抵兩用</b>。</span></div></section>' +
 
       '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
-      '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。冒險家物理本尊的速度激發改用<b>暗夜行者</b>練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
+      '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
       '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
       '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>' +
       '</div></section>' +
