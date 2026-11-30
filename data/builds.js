@@ -416,7 +416,7 @@ window.BUILDS = {
         "cons": [
           "祝福護甲、魔力恢復很晚才點，喝水多"
         ],
-        "steps": "b_snailThrow:3 b_nimbleFeet:3 slashBlast:1 hpRecovery:5 hpBoost:10 hpRestore:3 ironBody:20 hpRecovery:16 hpRestore:8 slashBlast:7 swordMastery:20 swordBooster:20 threaten:20 powerReflection:30 finalAttackSword:30 slashBlast:8 magicCrash:20 patch_1210016:1 elementalCharge:1 iceChargeBluntWeapon:1 flameChargeBluntWeapon:1 lightningChargeBluntWeapon:1 patch_1210016:20 mpRecoveryKnight:20 elementalCharge:30 iceChargeBluntWeapon:30 flameChargeBluntWeapon:30 ultimateSpear:1 holyChargeBlunt:1 elementalReinforcement:1",
+        "steps": "b_snailThrow:3 b_nimbleFeet:3 slashBlast:1 hpRecovery:5 hpBoost:10 hpRestore:3 ironBody:20 hpRecovery:16 hpRestore:8 slashBlast:7 swordMastery:5 swordBooster:1 swordMastery:20 swordBooster:20 threaten:20 powerReflection:30 bluntWeaponMastery:20 bluntWeaponBooster:11 magicCrash:20 elementalCharge:1 iceChargeBluntWeapon:1 flameChargeBluntWeapon:1 elementalCharge:30 shieldMastery:1 mpRecoveryKnight:20 patch_1210016:20 iceChargeBluntWeapon:30 flameChargeBluntWeapon:30 ultimateSpear:1 holyChargeBlunt:1 elementalReinforcement:1",
         "notes": {
           "3": "技改版屬性衝擊劍棍共用，一次只能開一種。",
           "4": "聖靈之棍技改後劍騎也能用（屬性衝擊系列）。"
