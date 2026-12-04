@@ -174,10 +174,10 @@
     sec.querySelectorAll('[data-tk]').forEach(function (el) { el.dataset.tkv = clean(el); el.contentEditable = 'true'; });
     sec.querySelectorAll('[data-er]').forEach(function (row) {
       var c = document.createElement('span'); c.className = 'pe-ui pe-rowctl'; c.contentEditable = 'false';
+      if (row.hasAttribute('data-erv')) c = null;   // 只是順序（例 Buff 機各職業的分身先後）：只能拖，沒有 ⚙️／✕
       var list = row.closest('[data-el]'), canDrag = list && !list.hasAttribute('data-nosort') && new RegExp('^' + list.dataset.el.replace(/[.:]/g, '\\$&') + '\\.\\d+$').test(row.dataset.er);
-      c.innerHTML = '<button type="button" data-pe="gear" title="改這一項看不到的欄位（數字、圖示…）">⚙️</button>' + (row.hasAttribute('data-nodel') ? '' : '<button type="button" data-pe="del" title="刪掉這一項">✕</button>');
-      c.dataset.er = row.dataset.er;
-      (row.tagName === 'TR' ? row.lastElementChild : row).appendChild(c);
+      if (c) c.innerHTML = '<button type="button" data-pe="gear" title="改這一項看不到的欄位（數字、圖示…）">⚙️</button>' + (row.hasAttribute('data-nodel') ? '' : '<button type="button" data-pe="del" title="刪掉這一項">✕</button>');
+      if (c) { c.dataset.er = row.dataset.er; (row.tagName === 'TR' ? row.lastElementChild : row).appendChild(c); }
       if (canDrag) {   // ⠿ 拖 放在這一項的最前面
         var g = document.createElement('span'); g.className = 'pe-ui pe-rowctl pe-grip'; g.contentEditable = 'false';
         g.innerHTML = '<button type="button" class="pe-drag" data-pe="drag" title="按住拖動，改順序">⠿ 拖</button>';
@@ -186,6 +186,7 @@
       }
     });
     sec.querySelectorAll('[data-el]').forEach(function (list) {
+      if (list.querySelector('[data-erv]')) return;   // 只能排順序的列表，不給加
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pe-ui pe-add ghost'; b.dataset.pe = 'add'; b.dataset.el = list.dataset.el;
       b.textContent = '＋ 加一個（複製最後一個再改）';
       var after = list.closest('.tbl-wrap') || (list.tagName === 'TBODY' ? list.closest('table') : list);
@@ -230,6 +231,12 @@
       var order = items().map(function (x) { return x.dataset.er; });
       if (order.join() === start) return rerender();
       collect(sec);
+      if (row.hasAttribute('data-erv')) {   // 存成「值的順序」，路徑不存在就建立
+        var vals = items().map(function (x) { return x.dataset.erv; }), r = ref(lp), o = window[r.g];
+        r.k.slice(0, -1).forEach(function (k) { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+        o[r.k[r.k.length - 1]] = vals;
+        return rerender();
+      }
       var arr = getR(ref(lp)), next = order.map(function (er) { return arr[+er.match(re)[1]]; });
       arr.splice.apply(arr, [0, arr.length].concat(next));
       rerender();
@@ -350,5 +357,6 @@
     d.showModal();
   }
 
-  window.PageEdit = { mount: mount, _ref: ref, _clean: clean, _state: function () { return ed; } };
+  function refresh() { var s = ed && document.getElementById(ed.id); if (s) collect(s); rerender(); }
+  window.PageEdit = { mount: mount, refresh: refresh, _ref: ref, _clean: clean, _state: function () { return ed; } };
 })();

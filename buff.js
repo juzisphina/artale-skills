@@ -4,7 +4,8 @@
   function icon(f) { return '<img class="bf-ic" src="img/skills/' + f + '.png" alt="" loading="lazy">'; }
   var FOR = { all: '所有人', mage: '法師', phys: '物理職', elem: '用屬性打的（法師、聖騎、聖魂劍士、閃雷悍將）', fpil: '火毒、冰雷', hp: '血多的近戰', boss: '打王的人' };
   var P = window.PEH;
-  var SLOTS = 4; // 5 個角色欄 − 本尊
+  var SLOTS = 4;
+  var cur = '';   // 「依你的本尊職業」目前選的職業（重畫頁面時保留） // 5 個角色欄 − 本尊
 
   function fits(G, s, key) {
     if (!key) return s.for === 'all' || s.for === 'boss';
@@ -36,6 +37,12 @@
       if (!a) alts.push(a = { id: s.alt, sk: [] });
       a.sk.push(s);
     });
+    // 管理員在網站上拖過的順序：order[職業 key 或 all] = 分身 id 的先後
+    var ord = G.order && G.order[key || 'all'];
+    if (ord) {
+      var pos = function (a, i) { var j = ord.indexOf(a.id); return j < 0 ? 1000 + i : j; };
+      alts = alts.map(function (a, i) { return [pos(a, i), a]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; });
+    }
     out.alts = alts; out.exp = exp;
     return out;
   }
@@ -48,9 +55,9 @@
     var html = '<div class="bf-plan">' +
       '<h3>' + (name ? '本尊是<b>' + esc(name) + '</b>：' : '還沒選職業（通用順序）：') + '要練 <b>' + p.alts.length + ' 隻</b> Buff 機</h3>' +
       (p.keyWhy.length ? p.keyWhy.map(function (k) { return '<p class="notice bf-key">🎯 <b>你的職業重點：' + esc(k[0]) + '</b>　' + esc(k[1]) + '</p>'; }).join('') : '') +
-      '<ol class="bf-alts">' + p.alts.map(function (a, i) {
+      '<ol class="bf-alts" data-el="order.' + (key || 'all') + '">' + p.alts.map(function (a, i) {
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
-        return '<li' + (isKey ? ' class="key"' : '') + '><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
+        return '<li' + (isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '"><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
           (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
@@ -122,9 +129,9 @@
 
       '<section class="card" id="bf-mine" data-ed="alts,key,own">' + P.TX('h2', 'buff.mine.h', '🎯 依你的本尊職業') +
       P.TX('p', 'buff.mine.p', '點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。', 'class="muted small"') +
-      '<div class="chips bf-cls"><button type="button" class="chip feat on" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
-      C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
-      '<div id="bfOut">' + planHtml(G, null) + '</div></section>' +
+      '<div class="chips bf-cls"><button type="button" class="chip feat' + (cur ? '' : ' on') + '" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
+      C.map(function (c) { return '<button type="button" class="chip feat' + (cur === c.key ? ' on' : '') + '" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<div id="bfOut">' + planHtml(G, cur || null, cur ? (C.filter(function (c) { return c.key === cur; })[0] || {}).name : '') + '</div></section>' +
 
       '<section class="card" id="bf-all">' + P.TX('h2', 'buff.all.h', '📋 全部 15 個祝福技能') +
       P.TX('p', 'buff.all.p', '精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。', 'class="muted small"') + tableHtml(G) +
@@ -145,6 +152,8 @@
     });
     app.querySelectorAll('.bf-cls [data-k]').forEach(function (b) {
       b.onclick = function () {
+        cur = b.dataset.k || '';
+        if (document.querySelector('#bf-mine.pe-on') && window.PageEdit) return window.PageEdit.refresh();   // 編輯中換職業：重畫並保留編輯狀態
         app.querySelectorAll('.bf-cls [data-k]').forEach(function (x) { x.classList.toggle('on', x === b); });
         document.getElementById('bfOut').innerHTML = planHtml(G, b.dataset.k || null, b.dataset.k ? b.textContent : '');
       };
