@@ -82,8 +82,11 @@
     return L.length ? 0 : -1;
   }
   function guideLink(G, alt) {
-    var g = (G.guides || []).filter(function (x) { return x.alt === alt; })[0];
-    return g ? ' <a href="#" class="bf-glink" data-guide="' + esc(g.id) + '">📘 怎麼練</a>' : '';
+    var L = (G.guides || []).filter(function (x) { return x.alt === alt; });
+    return L.map(function (g) {   // 同一隻有兩份（會心機：弓／弩）就各放一個
+      var tag = L.length > 1 ? (g.title.split('｜')[0].match(/[（(]([^）)]+)[）)]/) || [])[1] : '';
+      return ' <a href="#" class="bf-glink" data-guide="' + esc(g.id) + '">📘 怎麼練' + (tag ? '（' + esc(tag) + '）' : '') + '</a>';
+    }).join('');
   }
   function guidesHtml(G) {
     var L = G.guides || [], gi = guideOf(G);
