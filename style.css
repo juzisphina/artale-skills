@@ -823,3 +823,24 @@ dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32
 .pe-f input:not([type=checkbox]), .pe-f textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .pe-ck { display: flex; gap: 6px; align-items: center; }
 .pe-ck > span { display: inline; margin: 0; }
+/* 📘 各 Buff 機怎麼練 */
+.bf-glink { font-size: 12.5px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.bf-gpick { margin: 8px 0 4px; }
+.bf-gpick .bf-ic { width: 20px; height: 20px; margin-right: 4px; vertical-align: -4px; }
+.bf-g-title { display: flex; align-items: center; gap: 8px; font-size: 17px; margin: 12px 0 8px; }
+.bf-g-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 0; }
+.bf-g-facts > div { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.bf-g-facts dt { font-size: 12.5px; color: var(--faint); font-weight: 700; }
+.bf-g-facts dd { margin: 2px 0 0; font-size: 14px; }
+.bf-g-tbl tr.bf-grad td { background: rgba(232, 180, 60, .16); }
+.bf-g-tbl tr.bf-grad td:first-child { box-shadow: inset 4px 0 0 #E0A82E; }
+.bf-g-sk { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.bf-g-sk > li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.bf-g-job { display: block; margin-bottom: 4px; }
+.bf-g-sk .q-route { margin: 4px 0; }
+.bf-g-sk p { margin: 6px 0 0; }
+.bf-g-lv { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 3px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; }
+.bf-g-rt th:nth-child(1) { width: 84px; } .bf-g-rt th:nth-child(2) { width: 78px; } .bf-g-rt th:nth-child(3), .bf-g-rt th:nth-child(4) { width: 160px; } .bf-g-rt th:nth-child(5) { width: 100px; }
+.bf-g-rt td:last-child { min-width: 240px; }
+.bf-g-rt { table-layout: fixed; }
+.bf-g-rt td { white-space: normal; overflow-wrap: anywhere; } .bf-g-rt th:nth-child(2) { width: 90px; } .bf-g-rt th:nth-child(5) { width: 120px; }

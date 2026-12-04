@@ -49,6 +49,17 @@ const DJ = dctx.window.DOJO, DM = dctx.window.Dojo;
 for (const f of ['app.js', 'admin.js', 'dojo.js', 'engine.js', 'pageedit.js']) { try { new vm.Script(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { ok(false, f + ' 語法錯誤：' + e.message); } }
 { const tctx = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/text.js'), 'utf8'), tctx);
   const PT = tctx.window.PAGETEXT; ok(PT && typeof PT === 'object' && Object.values(PT).every(v => typeof v === 'string' && !/<script|on\w+=/i.test(v)), '網站上改過的說明文字（data/text.js）格式正確、沒有程式碼'); }
+{ // Buff 機攻略：分身代號存在、技能配點的技能名稱和等級對得上技能資料
+  const gc = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/buff.js'), 'utf8'), gc);
+  const BG2 = gc.window.BUFFGUIDE, bad = [];
+  (BG2.guides || []).forEach(g => {
+    if (!BG2.alts[g.alt]) bad.push(g.id + ' 分身代號 ' + g.alt);
+    const sc = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/skills/' + g.cls + '.js'), 'utf8'), sc);
+    const max = {}; (function walk(o) { if (!o || typeof o !== 'object') return; if (o.name && o.max) max[o.name] = Math.max(max[o.name] || 0, o.max); Object.values(o).forEach(walk); })(sc.window.SKILLS_BY[g.cls]);
+    g.skills.forEach(k => k.ways.forEach(w => w.w.forEach(t => { const m = t.match(/^(.+?)\((\d+)\)$/); if (m && !(max[m[1]] >= +m[2])) bad.push(g.id + '：' + t); })));
+    if (!g.route.length || !g.facts.length) bad.push(g.id + ' 沒有路線或重點');
+  });
+  ok(!bad.length, 'Buff 機攻略 ' + (BG2.guides || []).length + ' 隻：技能名稱、等級都對得上' + (bad.length ? '（' + bad.join('、') + '）' : '')); }
 ok(DJ.floors.length === 47 && DJ.floors.every((x, i) => x.f === i + 1 && x.solo > 0 && x.party > 0), '道場 47 層連號且都有分數');
 const dc = DM.cumulative(DJ.floors, 'solo');
 ok(dc[36] === 274 && dc[47] === 627, '道場個人累計分數（36 層 274、47 層 627）');

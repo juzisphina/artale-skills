@@ -5,7 +5,8 @@
   var FOR = { all: '所有人', mage: '法師', phys: '物理職', elem: '用屬性打的（法師、聖騎、聖魂劍士、閃雷悍將）', fpil: '火毒、冰雷', hp: '血多的近戰', boss: '打王的人' };
   var P = window.PEH;
   var SLOTS = 4;
-  var cur = '';   // 「依你的本尊職業」目前選的職業（重畫頁面時保留） // 5 個角色欄 − 本尊
+  var cur = '';
+  var gcur = '';  // 「各 Buff 機怎麼練」目前看哪一隻   // 「依你的本尊職業」目前選的職業（重畫頁面時保留） // 5 個角色欄 − 本尊
 
   function fits(G, s, key) {
     if (!key) return s.for === 'all' || s.for === 'boss';
@@ -59,7 +60,7 @@
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
         return '<li' + (isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '"><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
@@ -72,6 +73,58 @@
       (key && p.skip.length ? '<p class="small muted">❌ 對你沒用：' + p.skip.map(function (s) { return esc(s.n); }).join('、') + '</p>' : '') +
       '</div>';
     return html;
+  }
+
+  // ---------- 📘 各 Buff 機怎麼練（練功路線、裝備、技能配點）----------
+  function guideOf(G) {
+    var L = G.guides || [];
+    for (var i = 0; i < L.length; i++) if (L[i].id === gcur) return i;
+    return L.length ? 0 : -1;
+  }
+  function guideLink(G, alt) {
+    var g = (G.guides || []).filter(function (x) { return x.alt === alt; })[0];
+    return g ? ' <a href="#" class="bf-glink" data-guide="' + esc(g.id) + '">📘 怎麼練</a>' : '';
+  }
+  function guidesHtml(G) {
+    var L = G.guides || [], gi = guideOf(G);
+    if (gi < 0) return '';
+    var g = L[gi], gp = 'guides.' + gi, dash = '<span class="faint pe-hide">—</span>';
+    var picker = L.length > 1 ? '<div class="chips bf-gpick">' + L.map(function (x, i) {
+      return '<button type="button" class="chip' + (i === gi ? ' on' : '') + '" data-g="' + esc(x.id) + '">' + icon(G.alts[x.alt] ? G.alts[x.alt].icon : '') + esc(x.title.split('｜')[0]) + '</button>';
+    }).join('') + '</div>' : '';
+    return '<section class="card" id="bf-guide" data-ed="' + gp + '.alt,' + gp + '.cls">' + P.TX('h2', 'buff.guide.h', '📘 各 Buff 機怎麼練') +
+      P.TX('p', 'buff.guide.p', '每一隻 Buff 機自己的練功路線、裝備和技能怎麼點。<b>暖金色</b>的等級＝這隻可以畢業了。', 'class="muted small"') + picker +
+      '<h3 class="bf-g-title">' + icon(G.alts[g.alt] ? G.alts[g.alt].icon : '') + P.E(gp + '.title', g.title) + '</h3>' +
+      '<dl class="bf-g-facts"' + P.L(gp + '.facts') + '>' + g.facts.map(function (f, i) {
+        var fp = gp + '.facts.' + i;
+        return '<div' + P.R(fp) + '><dt>' + P.E(fp + '.0', f[0]) + '</dt><dd>' + P.E(fp + '.1', f[1]) + '</dd></div>';
+      }).join('') + '</dl></section>' +
+
+      '<section class="card" id="bf-g-route">' + P.TX('h2', 'buff.guide.route.h', '🗺️ 練功路線 <span class="muted">暖金色＝祝福技能畢業的等級</span>') +
+      '<div class="tbl-wrap"><table class="dojo-tbl bf-g-tbl bf-g-rt" style="min-width:860px"><thead><tr><th>等級</th><th>方式</th><th>地圖／組隊任務</th><th>打什麼</th><th>每 10 分鐘經驗</th><th>重點</th></tr></thead><tbody' + P.L(gp + '.route') + '>' +
+      g.route.map(function (r, i) {
+        var rp = gp + '.route.' + i;
+        return '<tr' + (r.grad ? ' class="bf-grad"' : '') + P.R(rp) + '><td><b>' + P.E(rp + '.lv', r.lv) + '</b>' + (r.grad ? '<br><span class="bf-tag go">畢業</span>' : '') + '</td><td>' + P.E(rp + '.how', r.how) + '</td><td class="l">' + P.E(rp + '.map', r.map) + '</td><td class="l small">' + P.E(rp + '.mob', r.mob) + '</td>' +
+          '<td class="small">' + P.E(rp + '.eff', r.eff || '') + (r.eff ? '' : dash) + '</td><td class="l small">' + P.E(rp + '.note', r.note) + '</td></tr>';
+      }).join('') + '</tbody></table></div></section>' +
+
+      '<section class="card" id="bf-g-gear">' + P.TX('h2', 'buff.guide.gear.h', '🛡️ 裝備和資源怎麼用') +
+      '<div class="tbl-wrap"><table class="dojo-tbl bf-g-tbl"><thead><tr><th>項目</th><th>推薦</th><th>怎麼拿、建議</th></tr></thead><tbody' + P.L(gp + '.gear') + '>' +
+      g.gear.map(function (x, i) {
+        var xp = gp + '.gear.' + i;
+        return '<tr' + P.R(xp) + '><td class="l"><b>' + P.E(xp + '.k', x.k) + '</b></td><td class="l">' + P.E(xp + '.item', x.item) + '</td><td class="l small">' + P.E(xp + '.how', x.how) + '</td></tr>';
+      }).join('') + '</tbody></table></div></section>' +
+
+      '<section class="card" id="bf-g-skills">' + P.TX('h2', 'buff.guide.skills.h', '📝 技能怎麼點 <span class="muted">照箭頭順序，括號＝點到幾級</span>') +
+      '<ol class="bf-g-sk"' + P.L(gp + '.skills') + '>' + g.skills.map(function (k, i) {
+        var kp = gp + '.skills.' + i;
+        return '<li' + P.R(kp) + '><b class="bf-g-job">' + P.E(kp + '.job', k.job) + '</b>' + k.ways.map(function (w, j) {
+          var wp = kp + '.ways.' + j;
+          return '<div class="q-route">' + (w.k ? '<span class="q-route-k">' + P.E(wp + '.k', w.k) + '</span>' : '') +
+            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span data-ep="' + wp + '.w.' + m + '">' + esc(t) + '</span>'; }).join('') + '</div>';
+        }).join('') + '<p class="small muted">' + P.E(kp + '.note', k.note) + '</p></li>';
+      }).join('') + '</ol>' +
+      (g.tip ? '<p class="notice ok">💡 ' + P.E(gp + '.tip', g.tip) + '</p>' : '') + '</section>';
   }
 
   // 誰練：哪隻分身、幾等拿到；同一隻要點滿兩個祝福技能時，提醒兩個都點滿要幾等
@@ -108,7 +161,7 @@
     var html = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
       '<section class="hero" id="bf-hero">' + P.TX('h1', 'buff.h1', '🧙 Buff 機：<b>先練哪隻？要練幾隻？</b>') +
       P.TX('p', 'buff.intro', '任何一隻角色把指定技能<b>點滿</b>，整個帳號的角色都能用「祝福的〇〇」。所以 Buff 機只要練到<b>點滿那個技能的等級</b>就好，不用練很高。') +
-      '<nav class="dojo-nav"><a href="#" data-jump="bf-rule">📏 規則</a><a href="#" data-jump="bf-sum">🏁 結論</a><a href="#" data-jump="bf-mine">🎯 依你的職業</a><a href="#" data-jump="bf-all">📋 全部祝福技</a><a href="#" data-jump="bf-how">🏃 怎麼練最快</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
+      '<nav class="dojo-nav"><a href="#" data-jump="bf-rule">📏 規則</a><a href="#" data-jump="bf-sum">🏁 結論</a><a href="#" data-jump="bf-mine">🎯 依你的職業</a><a href="#" data-jump="bf-all">📋 全部祝福技</a><a href="#" data-jump="bf-guide">📘 各機練法</a><a href="#" data-jump="bf-how">🏃 怎麼練最快</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 
       '<section class="card" id="bf-rule">' + P.TX('h2', 'buff.rule.h', '📏 先懂 4 條規則') +
       P.TX('div', 'buff.rules',
@@ -137,6 +190,8 @@
       P.TX('p', 'buff.all.p', '精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。', 'class="muted small"') + tableHtml(G) +
       P.TX('p', 'buff.all.foot', '「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。', 'class="muted small"') + '</section>' +
 
+      guidesHtml(G) +
+
       '<section class="card" id="bf-how">' + P.TX('h2', 'buff.how.h', '🏃 Buff 機怎麼練最快') +
       P.TX('ul', 'buff.how',
         '<li><b>先練刺客：</b>37 等拿到速度激發後，之後每隻分身一出生就有滿速，練起來都更快。</li>' +
@@ -149,6 +204,21 @@
     app.innerHTML = html;
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    });
+    // 📘 換看哪一隻的攻略；計畫裡的「📘 怎麼練」直接跳過去
+    function showGuide(id) {
+      gcur = id;
+      if (document.querySelector('#app .pe-on') && window.PageEdit) return window.PageEdit.refresh();
+      var y = window.scrollY; window.App.render(); window.scrollTo(0, y);
+      var t = document.getElementById('bf-guide'); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 70);
+    }
+    ['bf-mine', 'bf-guide'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
+      var sec = document.getElementById(id); if (!sec) return;
+      sec.addEventListener('click', function (e) {
+        var a = e.target.closest('[data-guide]'), b = e.target.closest('.bf-gpick [data-g]');
+        if (a && !a.closest('.pe-on')) { e.preventDefault(); showGuide(a.dataset.guide); }
+        else if (b) showGuide(b.dataset.g);
+      });
     });
     app.querySelectorAll('.bf-cls [data-k]').forEach(function (b) {
       b.onclick = function () {
