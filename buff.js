@@ -3,6 +3,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(f) { return '<img class="bf-ic" src="img/skills/' + f + '.png" alt="" loading="lazy">'; }
   var FOR = { all: '所有人', mage: '法師', phys: '物理職', elem: '用屬性打的（法師、聖騎、聖魂劍士、閃雷悍將）', fpil: '火毒、冰雷', hp: '血多的近戰', boss: '打王的人' };
+  var P = window.PEH;
   var SLOTS = 4; // 5 個角色欄 − 本尊
 
   function fits(G, s, key) {
@@ -78,19 +79,19 @@
   function tableHtml(G) {
     function tagOf(s) { return s.far ? ['要 4 轉', 'far'] : s.low ? ['可有可無', 'low'] : s.lv <= 41 ? ['先練', 'go'] : ['之後', 'later']; }
     var rows = [];
-    G.skills.forEach(function (s) {
-      var nm = s.nameIn && s.nameIn[s.alt];
-      rows.push({ s: s, n: nm ? nm[0] : s.n, ic: nm ? nm[1] : s.icon, who: whoHtml(G, s.alt, s.lv), why: s.why, other: s.also && s.also[0].sk });
-      (s.also || []).forEach(function (o) { rows.push({ s: s, n: o.sk, ic: o.icon, who: '<b>' + esc(o.n) + '</b><br><em class="bf-lv">' + o.lv + ' 等拿到</em>', why: o.why, other: nm ? nm[0] : s.n }); });
+    G.skills.forEach(function (s, i) {
+      var nm = s.nameIn && s.nameIn[s.alt], sp = 'skills.' + i;
+      rows.push({ s: s, p: sp, np: nm ? null : sp + '.n', n: nm ? nm[0] : s.n, ic: nm ? nm[1] : s.icon, who: whoHtml(G, s.alt, s.lv), why: s.why, wp: sp + '.why', other: s.also && s.also[0].sk });
+      (s.also || []).forEach(function (o, j) { var op = sp + '.also.' + j; rows.push({ s: s, p: op, np: op + '.sk', n: o.sk, ic: o.icon, who: '<b>' + P.E(op + '.n', o.n) + '</b><br><em class="bf-lv">' + o.lv + ' 等拿到</em>', why: o.why, wp: op + '.why', other: nm ? nm[0] : s.n }); });
     });
-    return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody>' +
+    return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody' + P.L('skills') + '>' +
       rows.map(function (r) {
         var s = r.s, t = tagOf(s);
-        return '<tr><td class="l">' + icon(r.ic) + '<b>' + esc(r.n) + '</b>' + (r.n !== s.n ? '<small class="muted">（解鎖祝福的' + esc(s.n) + '）</small>' : '') + '<br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span>' +
+        return '<tr' + P.R(r.p) + '><td class="l">' + icon(r.ic) + '<b>' + (r.np ? P.E(r.np, r.n) : esc(r.n)) + '</b>' + (r.n !== s.n ? '<small class="muted">（解鎖祝福的' + esc(s.n) + '）</small>' : '') + '<br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span>' +
           (r.other ? '<small class="bf-combo">和「' + esc(r.other) + '」解鎖同一個祝福，兩個練一個就好</small>' : '') + '</td>' +
-          '<td class="l">' + esc(s.eff) + '</td>' +
+          '<td class="l">' + P.E(r.p.indexOf('.also.') > 0 ? r.p.replace(/\.also\.\d+$/, '') + '.eff' : r.p + '.eff', s.eff) + '</td>' +
           '<td class="l">' + r.who + '</td>' +
-          '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + esc(r.why) + '</small></td></tr>';
+          '<td class="l">誰用得到：<b>' + esc(FOR[s.for]) + '</b>' + '<br><small class="muted">' + P.E(r.wp, r.why) + '</small></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -98,42 +99,46 @@
     var G = window.BUFFGUIDE, C = window.CLASSES || [];
     document.title = 'Buff 機：祝福技能先練哪隻｜Artale 技能加點站';
     var html = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
-      '<section class="hero"><h1>🧙 Buff 機：<b>先練哪隻？要練幾隻？</b></h1>' +
-      '<p>任何一隻角色把指定技能<b>點滿</b>，整個帳號的角色都能用「祝福的〇〇」。所以 Buff 機只要練到<b>點滿那個技能的等級</b>就好，不用練很高。</p>' +
+      '<section class="hero" id="bf-hero">' + P.TX('h1', 'buff.h1', '🧙 Buff 機：<b>先練哪隻？要練幾隻？</b>') +
+      P.TX('p', 'buff.intro', '任何一隻角色把指定技能<b>點滿</b>，整個帳號的角色都能用「祝福的〇〇」。所以 Buff 機只要練到<b>點滿那個技能的等級</b>就好，不用練很高。') +
       '<nav class="dojo-nav"><a href="#" data-jump="bf-rule">📏 規則</a><a href="#" data-jump="bf-sum">🏁 結論</a><a href="#" data-jump="bf-mine">🎯 依你的職業</a><a href="#" data-jump="bf-all">📋 全部祝福技</a><a href="#" data-jump="bf-how">🏃 怎麼練最快</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 
-      '<section class="card" id="bf-rule"><h2>📏 先懂 4 條規則</h2><div class="bf-rules">' +
-      '<div><b>點滿就解鎖</b><span>帳號內任一角色把技能點到最高級，全帳號永久解鎖。</span></div>' +
-      '<div><b>刪角也不會消失</b><span>解鎖後重置技能、刪掉那隻角色都沒關係，所以角色欄可以重複用。</span></div>' +
-      '<div><b>只加自己</b><span>祝福技能只對施放的角色有效，不能分給隊友。在「0 轉技能」裡設快捷鍵。</span></div>' +
-      '<div><b>突襲、道場不能用</b><span>一般地圖、村莊可以用；進突襲、武陵道場會被取消。所以主要是<b>練等、賺錢</b>用。</span></div>' +
-      '</div><div class="bf-queen"><b>👑 皇家騎士團的兩個被動（不用點，自動有）</b>' +
-      '<span><b>女皇的祝福</b>（冒險家才有）：看帳號裡<b>最高等的皇家角色</b>，每 10 等 +1 級，每 2 級 +1 攻擊、+3 魔力。例：皇家練到 80 等＝+4 攻擊、+12 魔力。<b>突襲、組隊任務、道場都有效</b>。</span>' +
-      '<span><b>精靈的祝福</b>（皇家才有）：反過來看最高等的冒險家角色。</span>' +
-      '<span>皇家的「精神強力」（烈焰巫師）、「速度激發」（暗夜行者）點滿，一樣解鎖祝福的精神強化、速度激發，<b>還會加女皇的祝福</b>。所以主教的葉子機選烈焰巫師；速度激發則用刺客拿，因為刺客之後還要練到 77 等拿幸運術，一隻就夠。</span></div></section>' +
+      '<section class="card" id="bf-rule">' + P.TX('h2', 'buff.rule.h', '📏 先懂 4 條規則') +
+      P.TX('div', 'buff.rules',
+        '<div><b>點滿就解鎖</b><span>帳號內任一角色把技能點到最高級，全帳號永久解鎖。</span></div>' +
+        '<div><b>刪角也不會消失</b><span>解鎖後重置技能、刪掉那隻角色都沒關係，所以角色欄可以重複用。</span></div>' +
+        '<div><b>只加自己</b><span>祝福技能只對施放的角色有效，不能分給隊友。在「0 轉技能」裡設快捷鍵。</span></div>' +
+        '<div><b>突襲、道場不能用</b><span>一般地圖、村莊可以用；進突襲、武陵道場會被取消。所以主要是<b>練等、賺錢</b>用。</span></div>', 'class="bf-rules"') +
+      P.TX('div', 'buff.queen', '<b>👑 皇家騎士團的兩個被動（不用點，自動有）</b>' +
+        '<span><b>女皇的祝福</b>（冒險家才有）：看帳號裡<b>最高等的皇家角色</b>，每 10 等 +1 級，每 2 級 +1 攻擊、+3 魔力。例：皇家練到 80 等＝+4 攻擊、+12 魔力。<b>突襲、組隊任務、道場都有效</b>。</span>' +
+        '<span><b>精靈的祝福</b>（皇家才有）：反過來看最高等的冒險家角色。</span>' +
+        '<span>皇家的「精神強力」（烈焰巫師）、「速度激發」（暗夜行者）點滿，一樣解鎖祝福的精神強化、速度激發，<b>還會加女皇的祝福</b>。所以主教的葉子機選烈焰巫師；速度激發則用刺客拿，因為刺客之後還要練到 77 等拿幸運術，一隻就夠。</span>', 'class="bf-queen"') + '</section>' +
 
-      '<section class="card" id="bf-sum"><h2>🏁 結論：大部分人這樣練</h2><div class="bf-sum">' +
-      '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
-      '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
-      '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>' +
-      '</div></section>' +
+      '<section class="card" id="bf-sum">' + P.TX('h2', 'buff.sum.h', '🏁 結論：大部分人這樣練') +
+      P.TX('div', 'buff.sum',
+        '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
+        '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
+        '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>', 'class="bf-sum"') + '</section>' +
 
-      '<section class="card" id="bf-mine"><h2>🎯 依你的本尊職業</h2><p class="muted small">點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。</p>' +
+      '<section class="card" id="bf-mine" data-ed="alts,key,own">' + P.TX('h2', 'buff.mine.h', '🎯 依你的本尊職業') +
+      P.TX('p', 'buff.mine.p', '點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。', 'class="muted small"') +
       '<div class="chips bf-cls"><button type="button" class="chip feat on" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
       C.map(function (c) { return '<button type="button" class="chip feat" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
       '<div id="bfOut">' + planHtml(G, null) + '</div></section>' +
 
-      '<section class="card" id="bf-all"><h2>📋 全部 15 個祝福技能</h2><p class="muted small">精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。</p>' + tableHtml(G) +
-      '<p class="muted small">「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。</p></section>' +
+      '<section class="card" id="bf-all">' + P.TX('h2', 'buff.all.h', '📋 全部 15 個祝福技能') +
+      P.TX('p', 'buff.all.p', '精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。', 'class="muted small"') + tableHtml(G) +
+      P.TX('p', 'buff.all.foot', '「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。', 'class="muted small"') + '</section>' +
 
-      '<section class="card" id="bf-how"><h2>🏃 Buff 機怎麼練最快</h2><ul class="bf-how">' +
-      '<li><b>先練刺客：</b>37 等拿到速度激發後，之後每隻分身一出生就有滿速，練起來都更快。</li>' +
-      '<li><b>點技能：</b>先點能打怪的技能，目標技能在剛好夠點的等級一次點滿；Buff 機不用管血量、不用洗點。</li>' +
-      '<li><b>趁 3 倍組隊活動（到 12/15）：</b>10～21 打月妙、21～35 打超綠、35 起打 101，37～41 等很快。77～81 等那隻可以找人金勾大帶小。<a href="#/exp">看練等比較 →</a></li>' +
-      '<li><b>錢和裝備：</b>倉庫可以把本尊的錢、裝備給分身；升級箱子送的裝備就夠用。</li>' +
-      '</ul></section>' +
+      '<section class="card" id="bf-how">' + P.TX('h2', 'buff.how.h', '🏃 Buff 機怎麼練最快') +
+      P.TX('ul', 'buff.how',
+        '<li><b>先練刺客：</b>37 等拿到速度激發後，之後每隻分身一出生就有滿速，練起來都更快。</li>' +
+        '<li><b>點技能：</b>先點能打怪的技能，目標技能在剛好夠點的等級一次點滿；Buff 機不用管血量、不用洗點。</li>' +
+        '<li><b>趁 3 倍組隊活動（到 12/15）：</b>10～21 打月妙、21～35 打超綠、35 起打 101，37～41 等很快。77～81 等那隻可以找人金勾大帶小。<a href="#/exp">看練等比較 →</a></li>' +
+        '<li><b>錢和裝備：</b>倉庫可以把本尊的錢、裝備給分身；升級箱子送的裝備就夠用。</li>', 'class="bf-how"') + '</section>' +
 
-      '<section class="card" id="cmtCard"><h2>💬 你練了哪些 Buff 機？</h2><p class="muted small">留言寫：本尊職業／練了哪幾隻／練到幾等／哪個祝福最有感。</p><div id="giscusBox"></div></section>';
+      '<section class="card" id="cmtCard">' + P.TX('h2', 'buff.cmt.h', '💬 你練了哪些 Buff 機？') +
+      P.TX('p', 'buff.cmt.p', '留言寫：本尊職業／練了哪幾隻／練到幾等／哪個祝福最有感。', 'class="muted small"') + '<div id="giscusBox"></div></section>';
     app.innerHTML = html;
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };

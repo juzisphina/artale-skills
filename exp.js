@@ -2,6 +2,7 @@
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function f1(n) { return n < 1 ? n.toFixed(2) : n.toFixed(1); }
+  var P = window.PEH;
   function wan(n) { return (Math.round(n * 10) / 10).toString(); }
 
   // 每個選項算出：每 10 分鐘經驗（萬）min/max、每小時幾等 min/max
@@ -16,32 +17,33 @@
     return { o: o, mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
   }
 
-  function bandHtml(G, b) {
+  function bandHtml(G, b, bi) {
+    var bp = 'bands.' + bi;
     var rows = b.opts.map(function (o) { return calc(G, b, o); })
       .sort(function (x, y) { return (x.o.help ? 1 : 0) - (y.o.help ? 1 : 0) || (y.lmn + y.lmx) - (x.lmn + x.lmx); });
     // 長條從 0 開始：刻度取整數，深色＝下限（一般拿得到），淺色＝到上限（打得順）
     var mx = Math.max.apply(null, rows.filter(function (r) { return !r.o.help; }).map(function (r) { return r.lmx; }));
     var step = mx > 4 ? 2 : (mx > 1.5 ? 1 : 0.5), top = Math.ceil(mx / step) * step, ticks = [];
     for (var t = 0; t <= top; t += step) ticks.push(t);
-    return '<section class="card xp-band"><h2>Lv ' + esc(b.lv) + '　1 小時能升幾等？<span class="muted">以 ' + b.rep + ' 等計算</span></h2>' +
+    return '<section class="card xp-band" id="xp-band-' + bi + '" data-ed="' + bp + '.rep,' + bp + '.need"><h2>Lv ' + P.E(bp + '.lv', b.lv) + '　1 小時能升幾等？<span class="muted">以 ' + b.rep + ' 等計算</span></h2>' +
       '<div class="xp-legend"><span><i class="pq"></i>組隊</span><span><i class="field"></i>刷圖</span>' +
       '<span class="xp-lg-bar"><i class="solid"></i>一般都拿得到</span><span class="xp-lg-bar"><i class="light"></i>打得順可以到</span>' +
       '<span class="muted">長條越長＝1 小時升越多等</span><span class="muted">「第1快」＝1 小時升最多等；「要人幫」＝要有大號幫忙，不排名</span></div>' +
       '<div class="xp-r xp-scale-row" aria-hidden="true"><span></span><div class="xp-scale">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + (t === top ? ' 等' : '') + '</span>'; }).join('') + '</div><span></span></div>' +
-      '<ol class="xp-rank">' + rows.map(function (r, i) {
-        var o = r.o;
-        return '<li class="xp-r' + (i === 0 ? ' first' : '') + '">' +
+      '<ol class="xp-rank"' + P.L(bp + '.opts') + '>' + rows.map(function (r, i) {
+        var o = r.o, op = bp + '.opts.' + b.opts.indexOf(o);
+        return '<li class="xp-r' + (i === 0 ? ' first' : '') + '"' + P.R(op) + '>' +
           '<span class="xp-no' + (o.help ? ' help' : '') + '">' + (o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +
-          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + esc(o.n) + (o.help ? '<span class="xp-help">要有人幫</span>' : '') + '</div>' +
+          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', o.n) + (o.help ? '<span class="xp-help">要有人幫</span>' : '') + '</div>' +
           '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
           '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
           '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
           (r.lmx > top ? '<em class="xp-over">超出 ➜</em>' : '') +
           ticks.slice(1, -1).map(function (t) { return '<b style="left:' + (t / top * 100) + '%"></b>'; }).join('') + '</div>' +
-          '<div class="xp-note">每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬・' + esc(o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
+          '<div class="xp-note">每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬・' + P.E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
           '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
       }).join('') + '</ol>' +
-      '<p class="notice ok">👉 ' + b.verdict + '</p>' + (b.extra ? '<p class="muted small">' + b.extra + '</p>' : '') + mapsHtml(b) + '</section>';
+      '<p class="notice ok">👉 ' + P.EH(bp + '.verdict', b.verdict) + '</p>' + (b.extra ? '<p class="muted small">' + P.EH(bp + '.extra', b.extra) + '</p>' : '') + mapsHtml(b) + '</section>';
   }
 
   // 📍 這個等級段的刷圖地點：遊戲區域地圖＋路線線條＋標籤，下面寫一步一步怎麼走
@@ -51,7 +53,8 @@
     if (!ids.length) return '';
     return '<h3 class="xp-maps-h">📍 刷圖地點怎麼去</h3><div class="xp-maps">' + ids.map(function (id) {
       var M = R[id];
-      return '<figure class="xp-map"><figcaption>' + esc(M.title) + '</figcaption>' +
+      var mp = 'EXPROUTES:' + id;
+      return '<figure class="xp-map"><figcaption>' + P.E(mp + '.title', M.title) + '</figcaption>' +
         '<div class="q-map q-route-map xp-map-pic" style="max-width:' + Math.round(M.w * 1.35) + 'px"><img src="img/exp/' + M.img + '" alt="' + esc(M.title) + '路線圖" width="' + M.w + '" height="' + M.h + '" loading="lazy">' +
         '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + M.lines.map(function (l) {
           return '<polyline points="' + l.p.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" style="stroke:' + l.c + '"/>';
@@ -59,8 +62,9 @@
         M.marks.map(function (m) {
           return '<span class="q-mark' + (m.small ? ' small' : '') + (m.below ? ' below' : '') + (m.x < 25 ? ' edge-l' : m.x > 75 ? ' edge-r' : '') + '" style="left:' + m.x + '%;top:' + m.y + '%;--c:' + m.c + '">' + esc(m.t) + '</span>';
         }).join('') + '</div>' +
-        M.ways.map(function (w) {
-          return '<div class="q-route"><span class="q-route-k">' + esc(w[0]) + '</span>' + w.slice(1).map(function (x, i) { return (i ? '<i>→</i>' : '') + '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+        M.ways.map(function (w, k) {
+          var wp = mp + '.ways.' + k;
+          return '<div class="q-route"><span class="q-route-k">' + P.E(wp + '.0', w[0]) + '</span>' + w.slice(1).map(function (x, i) { return (i ? '<i>→</i>' : '') + P.E(wp + '.' + (i + 1), x); }).join('') + '</div>';
         }).join('') + '</figure>';
     }).join('') + '</div>';
   }
@@ -89,50 +93,51 @@
       return { b: b, r: rows };
     });
     var html = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
-      '<section class="hero"><h1>📈 現在練等 <b>組隊還是刷圖？</b></h1>' +
+      '<section class="hero" id="xp-hero">' + P.TX('h1', 'exp.h1', '📈 現在練等 <b>組隊還是刷圖？</b>') +
       '<p>' + (left > 0 ? '活動還剩 <b>' + left + ' 天</b>（到 12/15 維護前）：' : '本次活動已結束（以下是 12/15 前的比較）：') +
-      '<b>組隊任務 3 倍</b>（沒有等級上限）、<b>打怪 2 倍</b>（Lv 11～120）。全部換成「<b>1 小時大約升幾等</b>」來比。</p>' +
+      P.TX('span', 'exp.intro', '<b>組隊任務 3 倍</b>（沒有等級上限）、<b>打怪 2 倍</b>（Lv 11～120）。全部換成「<b>1 小時大約升幾等</b>」來比。') + '</p>' +
       '<nav class="dojo-nav"><a href="#" data-jump="xp-sum">🏁 結論</a><a href="#" data-jump="xp-bands">📊 各等級排名</a><a href="#" data-jump="xp-pq">🎟️ 組隊怎麼算</a><a href="#" data-jump="xp-lpq">🧱 101 打到哪</a><a href="#" data-jump="xp-buff">✨ 加成</a><a href="#" data-jump="xp-quests">📜 經驗任務</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 
-      '<section class="card" id="xp-sum"><h2>🏁 結論：每個等級打什麼</h2><div class="xp-sum">' +
-      best.map(function (x) {
+      '<section class="card" id="xp-sum">' + P.TX('h2', 'exp.sum.h', '🏁 結論：每個等級打什麼') + '<div class="xp-sum">' +
+      best.map(function (x, bi) {
         var own = x.r.filter(function (r) { return !r.o.help; }), a = own[0], b2 = own[1];
         var hp = x.r.filter(function (r) { return r.o.help; })[0];
         return '<div class="xp-sum-i"><div class="xp-sum-lv">Lv ' + esc(x.b.lv) + '</div>' +
           '<div class="xp-sum-pick"><span class="xp-tag ' + a.o.k + '">' + (a.o.k === 'pq' ? '組隊' : '刷圖') + '</span><b>' + esc(a.o.n) + '</b> <em>' + f1(a.lmn) + '～' + f1(a.lmx) + ' 等/時</em>' +
           '<small>第 2：' + esc(b2.o.n) + '（' + f1(b2.lmn) + '～' + f1(b2.lmx) + ' 等/時）' + (hp ? '<br>有人幫忙拆屋：' + esc(hp.o.n) + '（' + f1(hp.lmn) + '～' + f1(hp.lmx) + ' 等/時）' : '') + '</small></div>' +
-          '<div class="xp-sum-why">' + x.b.verdict + '</div></div>';
+          '<div class="xp-sum-why">' + P.EH('bands.' + bi + '.verdict', x.b.verdict) + '</div></div>';
       }).join('') +
-      '</div><p class="muted small">上面挑的是「自己找隊伍就做得到」的最快選項。魚屋要有大號幫忙拆屋、還要祈禱／祝福，所以另外列。</p></section>' +
+      '</div>' + P.TX('p', 'exp.sum.foot', '上面挑的是「自己找隊伍就做得到」的最快選項。魚屋要有大號幫忙拆屋、還要祈禱／祝福，所以另外列。', 'class="muted small"') + '</section>' +
 
-      '<div id="xp-bands">' + G.bands.map(function (b) { return bandHtml(G, b); }).join('') + '</div>' +
+      '<div id="xp-bands">' + G.bands.map(function (b, i) { return bandHtml(G, b, i); }).join('') + '</div>' +
 
-      '<section class="card" id="xp-pq"><h2>🎟️ 組隊任務的經驗怎麼算 <span class="muted">一場經驗 × 1 小時能打幾場</span></h2>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl xp-pqt"><thead><tr><th>組隊任務</th><th>一場經驗<br><small>（3 倍）</small></th><th>一場幾分鐘</th><th>1 小時經驗</th><th>怎麼打</th></tr></thead><tbody>' +
-      G.pqs.map(function (p) {
-        var run = p.base * G.pqRate;
-        return '<tr><td class="l"><b>' + esc(p.n) + '</b><small class="xp-sub">' + esc(p.lv) + '・' + esc(p.p) + '</small></td><td>' + (run / 10000).toFixed(2).replace(/\.?0+$/, '') + ' 萬</td><td>' + p.t[0] + '～' + p.t[1] + ' 分</td><td><b>' + Math.round(run * 60 / p.t[1] / 10000) + '～' + Math.round(run * 60 / p.t[0] / 10000) + ' 萬</b></td><td class="l">' + esc(p.how) + '</td></tr>';
+      '<section class="card" id="xp-pq" data-ed="pqRate">' + P.TX('h2', 'exp.pq.h', '🎟️ 組隊任務的經驗怎麼算 <span class="muted">一場經驗 × 1 小時能打幾場</span>') +
+      '<div class="tbl-wrap"><table class="dojo-tbl xp-pqt"><thead><tr><th>組隊任務</th><th>一場經驗<br><small>（3 倍）</small></th><th>一場幾分鐘</th><th>1 小時經驗</th><th>怎麼打</th></tr></thead><tbody' + P.L('pqs') + '>' +
+      G.pqs.map(function (p, i) {
+        var run = p.base * G.pqRate, pp = 'pqs.' + i;
+        return '<tr' + P.R(pp) + '><td class="l"><b>' + P.E(pp + '.n', p.n) + '</b><small class="xp-sub">' + P.E(pp + '.lv', p.lv) + '・' + P.E(pp + '.p', p.p) + '</small></td><td>' + (run / 10000).toFixed(2).replace(/\.?0+$/, '') + ' 萬</td><td>' + p.t[0] + '～' + p.t[1] + ' 分</td><td><b>' + Math.round(run * 60 / p.t[1] / 10000) + '～' + Math.round(run * 60 / p.t[0] / 10000) + ' 萬</b></td><td class="l">' + P.E(pp + '.how', p.how) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="muted small">時間用的是有大號帶、或熟手團的速度（含進出場）；第一次打、路人團會慢 1.5～2 倍。組隊裡打怪的經驗沒算進去，實際會再多一點。</p></section>' +
+      P.TX('p', 'exp.pq.foot', '時間用的是有大號帶、或熟手團的速度（含進出場）；第一次打、路人團會慢 1.5～2 倍。組隊裡打怪的經驗沒算進去，實際會再多一點。', 'class="muted small"') + '</section>' +
 
       lpqHtml(G) +
 
-      '<section class="card" id="xp-buff"><h2>✨ 刷圖的加成怎麼疊</h2><ul class="tips">' +
-      G.buffs.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>：' + esc(x[1]) + '</li>'; }).join('') + '</ul>' +
-      '<p class="notice">' + G.buffNote + '</p></section>' +
+      '<section class="card" id="xp-buff">' + P.TX('h2', 'exp.buff.h', '✨ 刷圖的加成怎麼疊') + '<ul class="tips"' + P.L('buffs') + '>' +
+      G.buffs.map(function (x, i) { return '<li' + P.R('buffs.' + i) + '><b>' + P.E('buffs.' + i + '.0', x[0]) + '</b>：' + P.E('buffs.' + i + '.1', x[1]) + '</li>'; }).join('') + '</ul>' +
+      '<p class="notice">' + P.EH('buffNote', G.buffNote) + '</p></section>' +
 
-      '<section class="card" id="xp-quests"><h2>📜 經驗任務獎勵 <span class="muted">％＝在可以接的等級，等於 1 等的多少</span></h2>' +
+      '<section class="card" id="xp-quests">' + P.TX('h2', 'exp.q.h', '📜 經驗任務獎勵 <span class="muted">％＝在可以接的等級，等於 1 等的多少</span>') +
       questSummary(G) +
-      '<p class="notice ok">' + esc(G.questNote) + '</p>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl xp-q"><thead><tr><th>任務</th><th>約 1 等的</th><th>怎麼解</th><th>要什麼</th></tr></thead><tbody>' +
-      G.quests.map(function (q) {
+      '<p class="notice ok">' + P.E('questNote', G.questNote) + '</p>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl xp-q"><thead><tr><th>任務</th><th>約 1 等的</th><th>怎麼解</th><th>要什麼</th></tr></thead><tbody' + P.L('quests') + '>' +
+      G.quests.map(function (q, i) {
+        var qp = 'quests.' + i;
         var get = q.get === 'buy' ? '<span class="xp-get buy">🛒 拍賣買齊</span><small class="xp-sub">約 ' + (q.cost >= 10000 ? Math.round(q.cost / 10000) + ' 萬' : '不到 1 萬') + ' 楓幣</small>'
           : q.get === 'talk' ? '<span class="xp-get talk">💬 跑腿就好</span>'
           : '<span class="xp-get farm">⚔️ 自己打</span>';
-        return '<tr><td class="l"><b>' + esc(q.n) + '</b><small class="xp-sub">Lv ' + q.lv + '・' + q.exp.toLocaleString('en-US') + ' 經驗</small><small class="xp-sub xp-how-m">' + esc(q.how) + '</small></td><td><span class="xp-pct" style="--p:' + Math.min(q.pct, 100) + '%">' + q.pct + '%</span></td><td>' + get + '</td><td class="l">' + esc(q.how) + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="muted small">' + esc(G.priceNote) + '</p></section>' +
+        return '<tr' + P.R(qp) + '><td class="l"><b>' + P.E(qp + '.n', q.n) + '</b><small class="xp-sub">Lv ' + q.lv + '・' + q.exp.toLocaleString('en-US') + ' 經驗</small><small class="xp-sub xp-how-m">' + P.E(qp + '.how', q.how) + '</small></td><td><span class="xp-pct" style="--p:' + Math.min(q.pct, 100) + '%">' + q.pct + '%</span></td><td>' + get + '</td><td class="l">' + P.E(qp + '.how', q.how) + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="muted small">' + P.E('priceNote', G.priceNote) + '</p></section>' +
 
-      '<section class="card" id="cmtCard"><h2>💬 你 1 小時升幾等？</h2><p class="muted small">留言寫：等級／職業／地圖或組隊任務／一場幾分鐘或 10 分鐘拿多少／有什麼 buff，數字會越來越準。</p><div id="giscusBox"></div></section>';
+      '<section class="card" id="cmtCard">' + P.TX('h2', 'exp.cmt.h', '💬 你 1 小時升幾等？') + P.TX('p', 'exp.cmt.p', '留言寫：等級／職業／地圖或組隊任務／一場幾分鐘或 10 分鐘拿多少／有什麼 buff，數字會越來越準。', 'class="muted small"') + '<div id="giscusBox"></div></section>';
     app.innerHTML = html;
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -155,17 +160,17 @@
   function lpqHtml(G) {
     var L = G.lpq; if (!L) return '';
     var cum = 0;
-    return '<section class="card" id="xp-lpq"><h2>🧱 101：打到泥人就出來，還是打完王？</h2>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl xp-lpq-st"><thead><tr><th>關卡</th><th>這關經驗<br><small>（3 倍）</small></th><th>累計</th><th>高手團</th></tr></thead><tbody>' +
-      L.stages.map(function (s) { cum += s.base * G.pqRate; return '<tr' + (s.slow ? ' class="slow"' : '') + '><td class="l">' + esc(s.n) + '</td><td>' + (s.base * G.pqRate).toLocaleString('en-US') + '</td><td><b>' + cum.toLocaleString('en-US') + '</b></td><td>' + s.rec + ' 秒</td></tr>'; }).join('') +
+    return '<section class="card" id="xp-lpq" data-ed="lpq.enter,lpq.bonus">' + P.TX('h2', 'exp.lpq.h', '🧱 101：打到泥人就出來，還是打完王？') +
+      '<div class="tbl-wrap"><table class="dojo-tbl xp-lpq-st"><thead><tr><th>關卡</th><th>這關經驗<br><small>（3 倍）</small></th><th>累計</th><th>高手團</th></tr></thead><tbody' + P.L('lpq.stages') + '>' +
+      L.stages.map(function (s, i) { cum += s.base * G.pqRate; return '<tr' + (s.slow ? ' class="slow"' : '') + P.R('lpq.stages.' + i) + '><td class="l">' + P.E('lpq.stages.' + i + '.n', s.n) + '</td><td>' + (s.base * G.pqRate).toLocaleString('en-US') + '</td><td><b>' + cum.toLocaleString('en-US') + '</b></td><td>' + s.rec + ' 秒</td></tr>'; }).join('') +
       '<tr><td class="l">獎勵關</td><td>沒有經驗</td><td>發條 ×1</td><td>約 1 分</td></tr></tbody></table></div>' +
-      '<p class="muted small">最後兩關（跳箱子＋王）一共 4.2 萬經驗，佔全部的三分之一。高手團秒數是 6 人紀錄團實測（全程 3 分 52 秒）。</p>' +
+      P.TX('p', 'exp.lpq.foot', '最後兩關（跳箱子＋王）一共 4.2 萬經驗，佔全部的三分之一。高手團秒數是 6 人紀錄團實測（全程 3 分 52 秒）。', 'class="muted small"') +
       '<div class="xp-lpq-ctl"><label>你們跳箱子大概幾分鐘？<b id="lpqJumpV"></b><input id="lpqJump" type="range" min="0.5" max="5" step="0.5" value="2"></label>' +
       '<div class="seg" id="lpqSpeed"><button type="button" data-f="0" class="on">一般熟手團</button><button type="button" data-f="1">高手團</button></div></div>' +
       '<div id="lpqOut"></div></section>';
   }
   function wireLpq(G) {
-    var r = document.getElementById('lpqJump'); if (!r) return;
+    var r = document.getElementById('lpqJump'), L = G.lpq; if (!r) return;
     var fast = 0;
     function draw() {
       var j = +r.value, rows = lpqCalc(G, j, fast), best = Math.max.apply(null, rows.map(function (x) { return x.perMin; }));
@@ -174,7 +179,7 @@
       var noBoss = rows[1].perMin, extra = (rows[2].exp - rows[1].exp) / noBoss; // 跳箱＋王 在幾分鐘內打完才划算
       document.getElementById('lpqOut').innerHTML = '<div class="tbl-wrap"><table class="dojo-tbl xp-lpq-w"><thead><tr><th>打法</th><th>一場經驗</th><th>一場幾分鐘</th><th>每分鐘經驗</th><th>1 小時（45 等）</th></tr></thead><tbody>' +
         rows.map(function (x) {
-          return '<tr' + (x.perMin === best ? ' class="best"' : '') + '><td class="l"><b>' + esc(x.w.n) + '</b>' + (x.perMin === best ? ' <span class="xp-tag pq">最划算</span>' : '') + '<small class="xp-sub">' + esc(x.w.note) + '</small></td><td>' + (x.exp / 10000).toFixed(2) + ' 萬</td><td>' + x.min.toFixed(1) + ' 分</td><td><b>' + Math.round(x.perMin).toLocaleString('en-US') + '</b></td><td>' + (x.perMin * 60 / need).toFixed(1) + ' 等</td></tr>';
+          return '<tr' + (x.perMin === best ? ' class="best"' : '') + '><td class="l"><b>' + P.E('lpq.ways.' + L.ways.indexOf(x.w) + '.n', x.w.n) + '</b>' + (x.perMin === best ? ' <span class="xp-tag pq">最划算</span>' : '') + '<small class="xp-sub">' + P.E('lpq.ways.' + L.ways.indexOf(x.w) + '.note', x.w.note) + '</small></td><td>' + (x.exp / 10000).toFixed(2) + ' 萬</td><td>' + x.min.toFixed(1) + ' 分</td><td><b>' + Math.round(x.perMin).toLocaleString('en-US') + '</b></td><td>' + (x.perMin * 60 / need).toFixed(1) + ' 等</td></tr>';
         }).join('') + '</tbody></table></div>' +
         '<p class="notice ok">👉 跳箱子＋打王加起來 <b>' + extra.toFixed(1) + ' 分鐘</b>內能打完，打完王就比「打完泥人出來」划算；超過就早點出來重開。要湊 15 個發條換眼鏡的，才需要進獎勵關。</p>';
     }

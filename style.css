@@ -791,22 +791,32 @@ img.zoomable { cursor: zoom-in; }
 .bf-queen span { color: var(--soft); }
 
 /* ✏️ 編輯這頁（管理員） */
-.pe-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--ink); color: var(--card); font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
-.pe-bar { position: fixed; left: 50%; transform: translateX(-50%); top: 12px; z-index: 60; background: #FFF4D6; color: #5A4300; border: 1px solid #E8C866; padding: 8px 12px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.2); font-size: 14px; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 32px); }
-dialog#peDlg { width: min(760px, calc(100% - 24px)); max-height: calc(100vh - 32px); }
+/* ✏️ 每個區塊的「改這塊」（pageedit.js） */
+.pe-has { position: relative; }
+.pe-sec-btn { position: absolute; top: 10px; right: 10px; z-index: 5; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.pe-sec-btn:hover { background: #FFF4D6; }
+.pe-on { outline: 3px solid #E8C866; outline-offset: 2px; }
+.pe-tools { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px -4px 10px; padding: 8px 10px; background: #FFF4D6; color: #5A4300; border: 1px solid #E8C866; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 14px; }
+.pe-tools .grow { flex: 1; }
+.pe-tools button { font-size: 13px; padding: 5px 10px; }
+.pe-msg { width: 100%; }
+.pe-msg:empty { display: none; }
+.pe-on [data-ep], .pe-on [data-tk] { outline: 1.5px dashed #D9A400; outline-offset: 1px; border-radius: 3px; cursor: text; }
+.pe-on [data-ep]:focus, .pe-on [data-tk]:focus { outline: 2px solid #D97A00; }
+.pe-on [data-ep]:empty { display: inline-block; min-width: 3em; min-height: 1em; }
+.pe-on [data-ep]:empty::before { content: '（空白）'; color: #bbb; font-size: 12px; }
+.pe-on .pe-hide { display: none; }
+.pe-rowctl { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.pe-rowctl button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 1px 6px; font-size: 12px; cursor: pointer; line-height: 1.6; }
+.pe-rowctl button[data-pe=del] { color: #C0392B; }
+.pe-add { display: block; margin: 6px 0 10px; font-size: 13px; }
+dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32px); }
 #peDlg .dlg { max-width: none; display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
-#peDlg .pe-body { overflow: auto; flex: 1; min-height: 200px; border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin: 8px 0; }
-#peDlg .pe-q { width: 100%; box-sizing: border-box; }
-.pe-g { border-left: 3px solid var(--line); margin: 4px 0 4px 2px; padding-left: 8px; }
-.pe-g > summary { cursor: pointer; padding: 4px 0; font-weight: 600; display: flex; gap: 6px; align-items: center; }
-.pe-g > summary .muted { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#peDlg .pe-body { overflow: auto; flex: 1; min-height: 120px; border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin: 8px 0; }
+.pe-g { border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; padding: 4px 10px 8px; }
+.pe-g > legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
 .pe-f { display: block; margin: 6px 0; }
 .pe-f > span { display: block; font-size: 13px; color: var(--faint); margin-bottom: 2px; }
 .pe-f input:not([type=checkbox]), .pe-f textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .pe-ck { display: flex; gap: 6px; align-items: center; }
 .pe-ck > span { display: inline; margin: 0; }
-.pe-row { display: flex; gap: 6px; align-items: flex-end; }
-.pe-row .pe-f { flex: 1; }
-.pe-x { border: 0; background: none; color: #C0392B; cursor: pointer; font-size: 14px; padding: 4px 6px; }
-.pe-add { margin: 4px 0 8px; font-size: 13px; }
-.pe-hit { background: #FFF4B8; border-radius: 6px; }

@@ -1,6 +1,7 @@
 // 🥋 武陵道場 Season 2 頁面：樓層表、停層計算器、職業紀錄、硬幣商店（資料在 data/dojo.js）
 (function () {
   var CALC = 'askills.dojoCalc';
+  var P = window.PEH;
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -48,10 +49,9 @@
     var st = readCalc();
     document.title = '武陵道場 Season 2｜Artale 技能加點站';
     var left = Math.ceil((Date.parse(S.end) - Date.now()) / 86400000);
-    var admin = !!(window.Admin && window.Admin.on());
     var html =
       '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
-      '<section class="hero dojo-hero"><h1>🥋 武陵道場 <b>Season 2</b></h1>' +
+      '<section class="hero dojo-hero" id="dojo-hero" data-ed="season,belts">' + P.TX('h1', 'dojo.h1', '🥋 武陵道場 <b>Season 2</b>') +
       '<p>' + (left > 0 ? '賽季還剩 <b>' + left + ' 天</b>（到 2027/1/19 維護前）' : '本賽季已結束') + '・共 ' + S.floors + ' 層・限時 ' + S.minutes + ' 分鐘・' + S.minLv + ' 等以上</p>' +
       '<div class="chips">' + D.belts.map(function (b) { return '<span class="chip">' + esc(b.name) + ' <b>' + fmt(b.pts) + '</b> 分</span>'; }).join('') +
       '<a class="chip" href="' + esc(S.source) + '" target="_blank" rel="noopener">📢 官方公告</a></div>' +
@@ -61,8 +61,8 @@
       valueHtml(D) +
 
       // calculator
-      '<section class="card" id="calc"><h2>🧮 停層計算器 <span class="muted">打到第幾層就重來最快？</span></h2>' +
-      '<p class="muted small">打一場時，在幾個樓層<b>打完的瞬間</b>看一下右上角倒數計時器，填進來（例：45:30）。會自動算出停在哪一層、每小時拿最多分。</p>' +
+      '<section class="card" id="calc">' + P.TX('h2', 'dojo.calc.h', '🧮 停層計算器 <span class="muted">打到第幾層就重來最快？</span>') +
+      P.TX('p', 'dojo.calc.p', '打一場時，在幾個樓層<b>打完的瞬間</b>看一下右上角倒數計時器，填進來（例：45:30）。會自動算出停在哪一層、每小時拿最多分。', 'class="muted small"') +
       '<div class="calc-top">' +
       '<label>模式<div class="seg" id="modeSeg"><button type="button" data-m="solo"' + (st.mode === 'solo' ? ' class="on"' : '') + '>個人</button><button type="button" data-m="party"' + (st.mode === 'party' ? ' class="on"' : '') + '>組隊</button></div></label>' +
       '<label>目前訓練分數<input id="cCur" type="number" min="0" inputmode="numeric" value="' + esc(st.cur) + '" placeholder="0"></label>' +
@@ -73,10 +73,9 @@
       '<div id="cOut" class="calc-out"></div></section>' +
 
       // floors
-      '<section class="card" id="floors"><h2>📋 47 層分數表 <span class="muted">官方公告分數；★ = 分數比前後層高很多的樓層</span>' +
-      (admin ? '<button type="button" class="btn edit-btn" id="dojoEdit">✏️ 編輯 BOSS／血量／紀錄</button>' : '') + '</h2>' +
-      '<ul class="tips small"><li><b>個人分</b>：個人模式打完這層拿幾分；<b>個人累計</b>：從第 1 層一路打到這層總共幾分；<b>組隊分</b>：組隊模式這層拿幾分。</li>' +
-      '<li>等級、圖鑑血量、命中需求是遊戲圖鑑裡道場版的數字，血量只能用來比較哪隻比較硬。「要注意」是玩家實測的招式和傷害（大多是第 1 季的），有錯歡迎留言。</li></ul>' +
+      '<section class="card" id="floors">' + P.TX('h2', 'dojo.floors.h', '📋 47 層分數表 <span class="muted">官方公告分數；★ = 分數比前後層高很多的樓層</span>') +
+      P.TX('ul', 'dojo.floors.tips', '<li><b>個人分</b>：個人模式打完這層拿幾分；<b>個人累計</b>：從第 1 層一路打到這層總共幾分；<b>組隊分</b>：組隊模式這層拿幾分。</li>' +
+      '<li>等級、圖鑑血量、命中需求是遊戲圖鑑裡道場版的數字，血量只能用來比較哪隻比較硬。「要注意」是玩家實測的招式和傷害（大多是第 1 季的），有錯歡迎留言。</li>', 'class="tips small"') +
       '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:760px"><thead><tr><th>層</th><th>BOSS</th><th>等級</th><th>圖鑑血量</th><th>命中需求</th><th>個人分</th><th>個人累計</th><th>組隊分</th><th>要注意</th></tr></thead><tbody>' +
       floorRows(D.floors) + '</tbody></table></div></section>' +
 
@@ -84,28 +83,27 @@
       bossHtml(D) +
 
       // records
-      '<section class="card" id="recs"><h2>🏅 職業實測紀錄 <span class="muted">大家打到哪、花多久</span></h2>' + recsHtml(D.records) +
-      '<p class="muted small">想分享你的紀錄？在最下面留言寫：職業／等級／打到幾層／打完時計時器剩多少。</p></section>' +
+      '<section class="card" id="recs">' + P.TX('h2', 'dojo.recs.h', '🏅 職業實測紀錄 <span class="muted">大家打到哪、花多久</span>') + recsHtml(D.records) +
+      P.TX('p', 'dojo.recs.p', '想分享你的紀錄？在最下面留言寫：職業／等級／打到幾層／打完時計時器剩多少。', 'class="muted small"') + '</section>' +
 
       // shop
-      '<section class="card" id="shop"><h2>🪙 武陵修煉硬幣商店 <span class="muted">打 BOSS 有機率掉硬幣</span></h2>' +
-      '<p class="notice">💡 硬幣不多時：先換<b>每週重置</b>的經驗值 2 倍券（最便宜、每週都能再買），再換每月的 3 倍券；550 硬幣的擊破椅子（每 10 秒回 HP/MP 200）最後再存。</p>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl shop"><thead><tr><th>道具</th><th>硬幣</th><th>可買</th><th>重置</th></tr></thead><tbody>' +
-      D.shop.map(function (s) { return '<tr class="r-' + (s.reset === '每週' ? 'wk' : s.reset === '每月' ? 'mo' : 'no') + '"><td class="l">' + esc(s.item) + '</td><td>' + s.coin + '</td><td>' + s.limit + '</td><td>' + esc(s.reset) + '</td></tr>'; }).join('') +
+      '<section class="card" id="shop">' + P.TX('h2', 'dojo.shop.h', '🪙 武陵修煉硬幣商店 <span class="muted">打 BOSS 有機率掉硬幣</span>') +
+      P.TX('p', 'dojo.shop.p', '💡 硬幣不多時：先換<b>每週重置</b>的經驗值 2 倍券（最便宜、每週都能再買），再換每月的 3 倍券；550 硬幣的擊破椅子（每 10 秒回 HP/MP 200）最後再存。', 'class="notice"') +
+      '<div class="tbl-wrap"><table class="dojo-tbl shop"><thead><tr><th>道具</th><th>硬幣</th><th>可買</th><th>重置</th></tr></thead><tbody' + P.L('shop') + '>' +
+      D.shop.map(function (s, i) { var sp = 'shop.' + i; return '<tr class="r-' + (s.reset === '每週' ? 'wk' : s.reset === '每月' ? 'mo' : 'no') + '"' + P.R(sp) + '><td class="l">' + P.E(sp + '.item', s.item) + '</td><td>' + P.E(sp + '.coin', s.coin) + '</td><td>' + P.E(sp + '.limit', s.limit) + '</td><td>' + P.E(sp + '.reset', s.reset) + '</td></tr>'; }).join('') +
       '</tbody></table></div></section>' +
 
       // rules
-      '<section class="card" id="rules"><h2>📌 本季規則重點</h2><ul class="tips">' + D.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
-      '<div class="belts">' + D.belts.map(function (b) { return '<div class="belt"><b>' + esc(b.name) + '</b><span>' + fmt(b.pts) + ' 分・Lv' + b.lv + '</span><small>' + esc(b.stat) + '</small></div>'; }).join('') + '</div></section>' +
+      '<section class="card" id="rules">' + P.TX('h2', 'dojo.rules.h', '📌 本季規則重點') + '<ul class="tips"' + P.L('rules') + '>' + D.rules.map(function (r, i) { return '<li' + P.R('rules.' + i) + '>' + P.E('rules.' + i, r) + '</li>'; }).join('') + '</ul>' +
+      '<div class="belts">' + D.belts.map(function (b, i) { var bp = 'belts.' + i; return '<div class="belt"' + P.R(bp) + '><b>' + P.E(bp + '.name', b.name) + '</b><span>' + fmt(b.pts) + ' 分・Lv' + b.lv + '</span><small>' + P.E(bp + '.stat', b.stat) + '</small></div>'; }).join('') + '</div></section>' +
 
-      '<section class="card" id="cmtCard"><h2>💬 道場心得・紀錄分享</h2><div id="giscusBox"></div></section>';
+      '<section class="card" id="cmtCard">' + P.TX('h2', 'dojo.cmt.h', '💬 道場心得・紀錄分享') + '<div id="giscusBox"></div></section>';
     app.innerHTML = html;
 
     app.querySelectorAll('[data-jump]').forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     wireCalc(app, A);
-    if (admin) document.getElementById('dojoEdit').onclick = function () { openEditor(A); };
     A.giscus('武陵道場 Season 2');
     window.scrollTo(0, 0);
   }
@@ -120,9 +118,10 @@
     return floors.map(function (x, i) {
       var prev = i ? floors[i - 1].solo : 0, next = floors[i + 1] ? floors[i + 1].solo : 0;
       var star = x.solo >= prev + 3 && x.solo > next;
-      return '<tr' + (star ? ' class="star"' : '') + '><td>' + x.f + (star ? ' ★' : '') + '</td><td class="l">' + (x.boss ? esc(x.boss) : '<span class="faint">待補</span>') + '</td>' +
-        '<td>' + (x.lv ? 'Lv' + esc(x.lv) : '<span class="faint">—</span>') + '</td><td>' + (x.hp ? esc(x.hp) : '<span class="faint">—</span>') + '</td><td>' + (x.acc ? esc(x.acc) : '<span class="faint">—</span>') + '</td><td><b>' + x.solo + '</b></td><td>' + c[x.f] + '</td><td>' + x.party + '</td>' +
-        '<td class="l small">' + esc(x.note || '') + '</td></tr>';
+      var fp = 'floors.' + i, dash = '<span class="faint pe-hide">—</span>';
+      return '<tr' + (star ? ' class="star"' : '') + P.R(fp, 1) + '><td>' + x.f + (star ? ' ★' : '') + '</td><td class="l">' + P.E(fp + '.boss', x.boss || '') + (x.boss ? '' : '<span class="faint pe-hide">待補</span>') + '</td>' +
+        '<td>' + (x.lv ? 'Lv' : '') + P.E(fp + '.lv', x.lv || '') + (x.lv ? '' : dash) + '</td><td>' + P.E(fp + '.hp', x.hp || '') + (x.hp ? '' : dash) + '</td><td>' + P.E(fp + '.acc', x.acc || '') + (x.acc ? '' : dash) + '</td><td><b>' + P.E(fp + '.solo', x.solo) + '</b></td><td>' + c[x.f] + '</td><td>' + P.E(fp + '.party', x.party) + '</td>' +
+        '<td class="l small">' + P.E(fp + '.note', x.note || '') + '</td></tr>';
     }).join('');
   }
 
@@ -166,44 +165,46 @@
         '<td class="small">' + g.lo + (g.hi > g.lo ? '～' + g.hi : '') + ' 層</td><td>' + g.n + ' 人</td></tr>';
     }).join('');
     var says = ((V.s2 || {}).says) || [];
-    return '<section class="card" id="value"><h2>💰 打到第幾層就重來最划算 <span class="muted">一般玩家，看你的攻擊力</span></h2>' +
-      '<p class="muted small">攻擊力：物理職業看「乾表」（沒吃藥的表攻），法師看魔攻。每一組取<b>平均</b>：大家通常打完第幾層、平均一場多久、平均每小時拿幾分（分數用第 2 季的；一場用時＋1 分鐘重新進場）。</p>' +
+    return '<section class="card" id="value">' + P.TX('h2', 'dojo.value.h', '💰 打到第幾層就重來最划算 <span class="muted">一般玩家，看你的攻擊力</span>') +
+      P.TX('p', 'dojo.value.p', '攻擊力：物理職業看「乾表」（沒吃藥的表攻），法師看魔攻。每一組取<b>平均</b>：大家通常打完第幾層、平均一場多久、平均每小時拿幾分（分數用第 2 季的；一場用時＋1 分鐘重新進場）。', 'class="muted small"') +
       '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:640px"><thead><tr><th>你的攻擊力</th><th>大家通常打完</th><th>平均一場</th><th>平均每小時</th><th>0 分到藍腰帶</th><th>最少～最多</th><th>回報人數</th></tr></thead><tbody>' + sum + '</tbody></table></div>' +
-      '<div class="notice warn small"><b>⚠️ 這些時間是第 1 季玩家的回報，第 2 季還沒有一般玩家的資料：</b><br>' +
+      P.TX('div', 'dojo.value.warn', '<b>⚠️ 這些時間是第 1 季玩家的回報，第 2 季還沒有一般玩家的資料：</b><br>' +
       '・第 1～39 層的 BOSS 兩季一樣，所以「你大概打得到哪、要多久」可以拿來估。<br>' +
       '・第 2 季不一樣的地方：40～43 層換成四隻新 BOSS，拉圖斯移到 44 層，最後多了 46 層阿卡伊農、47 層武公；而且只能喝場內掉的藥水，水比較容易不夠。<br>' +
-      '・排行榜上只有打得通整場的高手，不能代表一般玩家，所以沒有放。</div>' +
-      (says.length ? '<p class="small"><b>第 2 季玩家說：</b></p><ul class="tips small">' + says.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      ((V.tips || []).length ? '<p class="small"><b>大家的經驗：</b></p><ul class="tips small">' + V.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '・排行榜上只有打得通整場的高手，不能代表一般玩家，所以沒有放。', 'class="notice warn small"') +
+      (says.length ? '<p class="small"><b>第 2 季玩家說：</b></p><ul class="tips small"' + P.L('value.s2.says') + '>' + says.map(function (t, i) { return '<li' + P.R('value.s2.says.' + i) + '>' + P.E('value.s2.says.' + i, t) + '</li>'; }).join('') + '</ul>' : '') +
+      ((V.tips || []).length ? '<p class="small"><b>大家的經驗：</b></p><ul class="tips small"' + P.L('value.tips') + '>' + V.tips.map(function (t, i) { return '<li' + P.R('value.tips.' + i) + '>' + P.E('value.tips.' + i, t) + '</li>'; }).join('') + '</ul>' : '') +
       '<details class="more"><summary>看每一筆玩家回報（' + rows.length + ' 筆）</summary>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:680px"><thead><tr><th>職業</th><th>等級</th><th>攻擊力</th><th>打完</th><th>一場</th><th>每小時</th><th>心得</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:680px"><thead><tr><th>職業</th><th>等級</th><th>攻擊力</th><th>打完</th><th>一場</th><th>每小時</th><th>心得</th></tr></thead><tbody' + P.L('value.rows') + '>' +
       rows.slice().sort(function (a, b) { return a.type === b.type ? a.atk - b.atk : (a.type === '物' ? -1 : 1); }).map(function (r) {
-        return '<tr><td>' + esc(r.cls) + '</td><td>' + (r.lv ? 'Lv' + r.lv : '—') + '</td><td>' + (r.type === '魔' ? '魔攻 ' : '') + fmt(r.atk) + '</td><td>' + r.floor + ' 層</td><td>' + mm(r.min) + '</td><td>' + (r.rate ? fmt(r.rate) + ' 分' : '—') + '</td><td class="l small">' + esc(r.note || '') + '</td></tr>';
+        var rp = 'value.rows.' + rows.indexOf(r);
+        return '<tr' + P.R(rp) + '><td>' + P.E(rp + '.cls', r.cls) + '</td><td>' + (r.lv ? 'Lv' + r.lv : '—') + '</td><td>' + (r.type === '魔' ? '魔攻 ' : '') + fmt(r.atk) + '</td><td>' + r.floor + ' 層</td><td>' + mm(r.min) + '</td><td>' + (r.rate ? fmt(r.rate) + ' 分' : '—') + '</td><td class="l small">' + P.E(rp + '.note', r.note || '') + '</td></tr>';
       }).join('') + '</tbody></table></div></details>' +
-      '<p class="muted small">想算自己的？用下面的 🧮 停層計算器，填你實際打完每層時的計時器。第 2 季打過的話，歡迎在最下面留言（職業／等級／乾表或魔攻／打到幾層／用時），整理後會換成第 2 季的平均。</p></section>';
+      P.TX('p', 'dojo.value.foot', '想算自己的？用下面的 🧮 停層計算器，填你實際打完每層時的計時器。第 2 季打過的話，歡迎在最下面留言（職業／等級／乾表或魔攻／打到幾層／用時），整理後會換成第 2 季的平均。', 'class="muted small"') + '</section>';
   }
 
   function bossHtml(D) {
     var B = D.bosses || [], T = D.s2tips || [];
     if (!B.length && !T.length) return '';
-    return '<section class="card" id="boss"><h2>👹 BOSS 招式與傷害 <span class="muted">要注意什麼、會被打多痛</span></h2>' +
-      ((D.s2new || []).length ? '<div class="boss-new">' + D.s2new.map(function (b) { return '<div class="boss-card"><img src="' + esc(b.img) + '" alt="' + esc(b.name) + '" loading="lazy"><b>' + esc(b.name) + '</b><small>' + esc(b.tip) + '</small></div>'; }).join('') + '</div>' : '') +
-      (T.length ? '<p class="notice">⚠️ <b>第 2 季已知：</b></p><ul class="tips">' + T.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      (B.length ? '<p class="muted small">' + esc(D.bossNote || '') + '</p>' +
-        '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:820px"><thead><tr><th>層</th><th>BOSS</th><th>等級</th><th>圖鑑血量</th><th>命中需求</th><th>會被打多痛</th><th>怎麼打</th></tr></thead><tbody>' +
-        B.map(function (b) { return '<tr><td>' + esc(b.s2 || b.s1) + (b.s2 && b.s2 !== b.s1 ? '<br><small class="muted">（第1季 ' + esc(b.s1) + '）</small>' : '') + '</td><td class="l boss-cell">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '<span class="no-img">?</span>') + '<b>' + esc(b.name) + '</b></td><td>' + (b.lv ? 'Lv' + esc(b.lv) : '—') + '</td><td>' + esc(b.hp || '—') + '</td><td>' + esc(b.acc || '—') + '</td><td class="l small">' + esc(b.dmg || '—') + '</td><td class="l small">' + esc(b.tip || '') + '</td></tr>'; }).join('') +
+    return '<section class="card" id="boss">' + P.TX('h2', 'dojo.boss.h', '👹 BOSS 招式與傷害 <span class="muted">要注意什麼、會被打多痛</span>') +
+      ((D.s2new || []).length ? '<div class="boss-new"' + P.L('s2new') + '>' + D.s2new.map(function (b, i) { var np = 's2new.' + i; return '<div class="boss-card"' + P.R(np) + '><img src="' + esc(b.img) + '" alt="' + esc(b.name) + '" loading="lazy"><b>' + P.E(np + '.name', b.name) + '</b><small>' + P.E(np + '.tip', b.tip) + '</small></div>'; }).join('') + '</div>' : '') +
+      (T.length ? '<p class="notice">⚠️ <b>第 2 季已知：</b></p><ul class="tips"' + P.L('s2tips') + '>' + T.map(function (t, i) { return '<li' + P.R('s2tips.' + i) + '>' + P.E('s2tips.' + i, t) + '</li>'; }).join('') + '</ul>' : '') +
+      (B.length ? '<p class="muted small">' + P.E('bossNote', D.bossNote || '') + '</p>' +
+        '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:820px"><thead><tr><th>層</th><th>BOSS</th><th>等級</th><th>圖鑑血量</th><th>命中需求</th><th>會被打多痛</th><th>怎麼打</th></tr></thead><tbody' + P.L('bosses') + '>' +
+        B.map(function (b, i) { var bp = 'bosses.' + i; return '<tr' + P.R(bp) + '><td>' + esc(b.s2 || b.s1) + (b.s2 && b.s2 !== b.s1 ? '<br><small class="muted">（第1季 ' + esc(b.s1) + '）</small>' : '') + '</td><td class="l boss-cell">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '<span class="no-img">?</span>') + '<b>' + P.E(bp + '.name', b.name) + '</b></td><td>' + (b.lv ? 'Lv' : '') + P.E(bp + '.lv', b.lv || '') + '</td><td>' + P.E(bp + '.hp', b.hp || '') + '</td><td>' + P.E(bp + '.acc', b.acc || '') + '</td><td class="l small">' + P.E(bp + '.dmg', b.dmg || '') + '</td><td class="l small">' + P.E(bp + '.tip', b.tip || '') + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : '') +
-      '<p class="muted small">打過的玩家歡迎在最下面留言補充第 2 季的傷害和打法。</p></section>';
+      P.TX('p', 'dojo.boss.foot', '打過的玩家歡迎在最下面留言補充第 2 季的傷害和打法。', 'class="muted small"') + '</section>';
   }
 
   function recsHtml(recs) {
     if (!recs.length) return '<p class="muted">本季還沒有紀錄，整理後會放上來給大家參考。</p>';
-    return '<div class="tbl-wrap"><table class="dojo-tbl"><thead><tr><th>職業</th><th>賽季</th><th>模式</th><th>打到</th><th>計時器剩</th><th>用時</th><th>得分</th><th>每小時</th><th>心得</th></tr></thead><tbody>' +
-      recs.map(function (r) {
+    return '<div class="tbl-wrap"><table class="dojo-tbl"><thead><tr><th>職業</th><th>賽季</th><th>模式</th><th>打到</th><th>計時器剩</th><th>用時</th><th>得分</th><th>每小時</th><th>心得</th></tr></thead><tbody' + P.L('records') + '>' +
+      recs.map(function (r, i) {
+        var rp = 'records.' + i;
         var lft = parseLeft(r.left), used = lft == null ? null : 60 - lft;
         var ph = used ? r.pts / (used + 1) * 60 : null;
-        return '<tr><td>' + esc(r.cls) + '</td><td>' + esc(r.season) + '</td><td>' + esc(r.mode) + '</td><td>' + esc(r.floor) + ' 層</td><td>' + esc(r.left) + '</td>' +
-          '<td>' + (used == null ? '—' : mmss(used)) + '</td><td>' + esc(r.pts) + '</td><td>' + (ph ? '約 ' + fmt(ph) : '—') + '</td><td class="l small">' + esc(r.note) + '</td></tr>';
+        return '<tr' + P.R(rp) + '><td>' + P.E(rp + '.cls', r.cls) + '</td><td>' + P.E(rp + '.season', r.season) + '</td><td>' + P.E(rp + '.mode', r.mode) + '</td><td>' + P.E(rp + '.floor', r.floor) + ' 層</td><td>' + P.E(rp + '.left', r.left) + '</td>' +
+          '<td>' + (used == null ? '—' : mmss(used)) + '</td><td>' + P.E(rp + '.pts', r.pts) + '</td><td>' + (ph ? '約 ' + fmt(ph) : '—') + '</td><td class="l small">' + P.E(rp + '.note', r.note) + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="muted small">每小時＝得分 ÷（用時＋1 分鐘重新進場）。第 1 季的分數和第 2 季不同，只能參考速度。</p>';
   }
 
@@ -273,48 +274,6 @@
       h += '<br>離<b>' + esc(nb.name) + '</b>還差 ' + fmt(nb.pts - cur) + ' 分：約 <b>' + runs + ' 場</b>、' + (runs * b.run / 60).toFixed(1) + ' 小時。';
     } else if (cur) h += '<br>🎉 三條腰帶的分數都夠了！';
     return h + '</div>';
-  }
-
-  // ---------- admin editor ----------
-  function openEditor(A) {
-    var D = JSON.parse(JSON.stringify(window.DOJO));
-    var box = document.getElementById('floors');
-    var html = '<h2>✏️ 編輯樓層資料 <span class="muted">只改 BOSS／血量／要注意；分數是官方數字</span></h2>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl ed"><thead><tr><th>層</th><th>BOSS</th><th>血量</th><th>要注意</th></tr></thead><tbody>' +
-      D.floors.map(function (x, i) {
-        return '<tr><td>' + x.f + '</td><td><input data-i="' + i + '" data-k="boss" value="' + esc(x.boss) + '"></td><td><input data-i="' + i + '" data-k="hp" value="' + esc(x.hp) + '"></td>' +
-          '<td><input data-i="' + i + '" data-k="note" value="' + esc(x.note) + '"></td></tr>';
-      }).join('') + '</tbody></table></div>' +
-      '<h3>🏅 職業紀錄</h3><div id="recEd">' + D.records.map(recEdRow).join('') + '</div>' +
-      '<button type="button" class="ghost" id="recAdd">＋ 加一筆紀錄</button>' +
-      '<div class="dlg-row" style="margin-top:12px"><span class="grow"></span><button type="button" class="ghost" id="edCancel">取消</button><button type="button" class="primary" id="edSave">💾 存檔</button></div>' +
-      '<p class="muted small" id="edMsg"></p>';
-    box.innerHTML = html;
-    A.conv(box);
-    box.querySelector('#recAdd').onclick = function () {
-      box.querySelector('#recEd').insertAdjacentHTML('beforeend', recEdRow({ cls: '', season: '第2季', mode: '個人', floor: '', left: '', pts: '', note: '' }));
-    };
-    box.querySelector('#recEd').addEventListener('click', function (e) { var x = e.target.closest('.x'); if (x) x.parentNode.remove(); });
-    box.querySelector('#edCancel').onclick = function () { A.render(); };
-    box.querySelector('#edSave').onclick = function () {
-      box.querySelectorAll('input[data-k]').forEach(function (inp) { D.floors[+inp.dataset.i][inp.dataset.k] = inp.value.trim(); });
-      D.records = Array.prototype.map.call(box.querySelectorAll('.rec-ed'), function (r) {
-        var o = {};
-        r.querySelectorAll('[data-r]').forEach(function (inp) { o[inp.dataset.r] = inp.value.trim(); });
-        o.floor = +o.floor || o.floor; o.pts = +o.pts || o.pts;
-        return o;
-      }).filter(function (o) { return o.cls; });
-      var msg = box.querySelector('#edMsg'), btn = box.querySelector('#edSave');
-      btn.disabled = true; msg.textContent = '存檔中…';
-      window.Admin.saveDojo(D, '武陵道場資料').then(function () {
-        window.DOJO = D; A.toast('已存檔 ✓ 約 1 分鐘後所有人都看得到'); A.render();
-      }, function (e) { btn.disabled = false; msg.textContent = '存檔失敗：' + (e && e.message || e); });
-    };
-  }
-  function recEdRow(r) {
-    var f = function (k, ph, w) { return '<input data-r="' + k + '" placeholder="' + ph + '" value="' + esc(r[k]) + '" style="width:' + w + '">'; };
-    return '<div class="rec-ed">' + f('cls', '職業', '5.5em') + f('season', '賽季', '4.5em') + f('mode', '模式', '3.5em') + f('floor', '層', '3em') + f('left', '剩 45:30', '5em') + f('pts', '得分', '4em') + f('note', '心得', '14em') +
-      '<button type="button" class="x" title="刪除">✕</button></div>';
   }
 
   window.Dojo = { render: render, cumulative: cumulative, parseLeft: parseLeft, plan: plan, nextBelt: nextBelt, avgByTier: avgByTier };

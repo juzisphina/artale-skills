@@ -47,6 +47,8 @@ const dctx = vm.createContext({ window: {} });
 for (const f of ['data/dojo.js', 'dojo.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), dctx);
 const DJ = dctx.window.DOJO, DM = dctx.window.Dojo;
 for (const f of ['app.js', 'admin.js', 'dojo.js', 'engine.js', 'pageedit.js']) { try { new vm.Script(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { ok(false, f + ' 語法錯誤：' + e.message); } }
+{ const tctx = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/text.js'), 'utf8'), tctx);
+  const PT = tctx.window.PAGETEXT; ok(PT && typeof PT === 'object' && Object.values(PT).every(v => typeof v === 'string' && !/<script|on\w+=/i.test(v)), '網站上改過的說明文字（data/text.js）格式正確、沒有程式碼'); }
 ok(DJ.floors.length === 47 && DJ.floors.every((x, i) => x.f === i + 1 && x.solo > 0 && x.party > 0), '道場 47 層連號且都有分數');
 const dc = DM.cumulative(DJ.floors, 'solo');
 ok(dc[36] === 274 && dc[47] === 627, '道場個人累計分數（36 層 274、47 層 627）');
