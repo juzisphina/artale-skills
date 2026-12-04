@@ -175,7 +175,7 @@
       (says.length ? '<p class="small"><b>第 2 季玩家說：</b></p><ul class="tips small"' + P.L('value.s2.says') + '>' + says.map(function (t, i) { return '<li' + P.R('value.s2.says.' + i) + '>' + P.E('value.s2.says.' + i, t) + '</li>'; }).join('') + '</ul>' : '') +
       ((V.tips || []).length ? '<p class="small"><b>大家的經驗：</b></p><ul class="tips small"' + P.L('value.tips') + '>' + V.tips.map(function (t, i) { return '<li' + P.R('value.tips.' + i) + '>' + P.E('value.tips.' + i, t) + '</li>'; }).join('') + '</ul>' : '') +
       '<details class="more"><summary>看每一筆玩家回報（' + rows.length + ' 筆）</summary>' +
-      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:680px"><thead><tr><th>職業</th><th>等級</th><th>攻擊力</th><th>打完</th><th>一場</th><th>每小時</th><th>心得</th></tr></thead><tbody' + P.L('value.rows') + '>' +
+      '<div class="tbl-wrap"><table class="dojo-tbl" style="min-width:680px"><thead><tr><th>職業</th><th>等級</th><th>攻擊力</th><th>打完</th><th>一場</th><th>每小時</th><th>心得</th></tr></thead><tbody' + P.L('value.rows', 1) + '>' +
       rows.slice().sort(function (a, b) { return a.type === b.type ? a.atk - b.atk : (a.type === '物' ? -1 : 1); }).map(function (r) {
         var rp = 'value.rows.' + rows.indexOf(r);
         return '<tr' + P.R(rp) + '><td>' + P.E(rp + '.cls', r.cls) + '</td><td>' + (r.lv ? 'Lv' + r.lv : '—') + '</td><td>' + (r.type === '魔' ? '魔攻 ' : '') + fmt(r.atk) + '</td><td>' + r.floor + ' 層</td><td>' + mm(r.min) + '</td><td>' + (r.rate ? fmt(r.rate) + ' 分' : '—') + '</td><td class="l small">' + P.E(rp + '.note', r.note || '') + '</td></tr>';

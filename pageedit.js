@@ -19,7 +19,7 @@
     EH: function (p, h) { return '<span data-ep="' + p + '" data-eh>' + (h == null ? '' : h) + '</span>'; },
     TX: function (tag, key, def, attrs) { return '<' + tag + (attrs ? ' ' + attrs : '') + ' data-tk="' + key + '">' + window.T(key, def) + '</' + tag + '>'; },
     R: function (p, keep) { return ' data-er="' + p + '"' + (keep ? ' data-nodel' : ''); },   // keep：固定的項目（例 47 層），不給刪
-    L: function (p) { return ' data-el="' + p + '"'; }
+    L: function (p, nosort) { return ' data-el="' + p + '"' + (nosort ? ' data-nosort' : ''); }   // nosort：頁面自己排順序的（例 依速度排名），不給拖
   };
 
   var LABEL = {
@@ -174,9 +174,16 @@
     sec.querySelectorAll('[data-tk]').forEach(function (el) { el.dataset.tkv = clean(el); el.contentEditable = 'true'; });
     sec.querySelectorAll('[data-er]').forEach(function (row) {
       var c = document.createElement('span'); c.className = 'pe-ui pe-rowctl'; c.contentEditable = 'false';
+      var list = row.closest('[data-el]'), canDrag = list && !list.hasAttribute('data-nosort') && new RegExp('^' + list.dataset.el.replace(/[.:]/g, '\\$&') + '\\.\\d+$').test(row.dataset.er);
       c.innerHTML = '<button type="button" data-pe="gear" title="改這一項看不到的欄位（數字、圖示…）">⚙️</button>' + (row.hasAttribute('data-nodel') ? '' : '<button type="button" data-pe="del" title="刪掉這一項">✕</button>');
       c.dataset.er = row.dataset.er;
       (row.tagName === 'TR' ? row.lastElementChild : row).appendChild(c);
+      if (canDrag) {   // ⠿ 拖 放在這一項的最前面
+        var g = document.createElement('span'); g.className = 'pe-ui pe-rowctl pe-grip'; g.contentEditable = 'false';
+        g.innerHTML = '<button type="button" class="pe-drag" data-pe="drag" title="按住拖動，改順序">⠿ 拖</button>';
+        var host = row.tagName === 'TR' ? row.firstElementChild : row;
+        host.insertBefore(g, host.firstChild);
+      }
     });
     sec.querySelectorAll('[data-el]').forEach(function (list) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pe-ui pe-add ghost'; b.dataset.pe = 'add'; b.dataset.el = list.dataset.el;
@@ -194,8 +201,40 @@
     sec.insertBefore(bar, sec.firstChild);
 
     sec.addEventListener('click', onClick, true);
+    sec.addEventListener('pointerdown', onDrag);
     sec.addEventListener('keydown', onKey);
     sec.addEventListener('paste', onPaste);
+  }
+
+  // ⠿ 按住拖動改順序（滑鼠、手機都可以）：放開後照畫面上的順序重排資料
+  function onDrag(e) {
+    var h = e.target.closest && e.target.closest('[data-pe=drag]'); if (!h) return;
+    e.preventDefault();
+    var sec = e.currentTarget, row = h.parentNode.parentElement.closest('[data-er]:not(.pe-rowctl)'), list = row.closest('[data-el]');
+    var lp = list.dataset.el, re = new RegExp('^' + lp.replace(/[.:]/g, '\\$&') + '\\.(\\d+)$');
+    function items() { return Array.prototype.filter.call(list.querySelectorAll('[data-er]'), function (x) { return re.test(x.dataset.er) && !x.classList.contains('pe-rowctl') && x.closest('[data-el]') === list; }); }
+    var start = items().map(function (x) { return x.dataset.er; }).join();
+    row.classList.add('pe-dragging');
+    try { h.setPointerCapture(e.pointerId); } catch (x) {}
+    function move(ev) {
+      if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+      var t = document.elementFromPoint(ev.clientX, ev.clientY), all = items();
+      t = t && t.closest('[data-er]');
+      while (t && all.indexOf(t) < 0) t = t.parentElement && t.parentElement.closest('[data-er]');
+      if (!t || t === row) return;
+      if (all.indexOf(row) < all.indexOf(t)) t.after(row); else t.before(row);
+    }
+    function up() {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      row.classList.remove('pe-dragging');
+      var order = items().map(function (x) { return x.dataset.er; });
+      if (order.join() === start) return rerender();
+      collect(sec);
+      var arr = getR(ref(lp)), next = order.map(function (er) { return arr[+er.match(re)[1]]; });
+      arr.splice.apply(arr, [0, arr.length].concat(next));
+      rerender();
+    }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
 
   function say(t, bad) { var m = document.getElementById('peMsg'); if (m) { m.textContent = t; m.className = 'pe-msg small ' + (bad ? 'bad' : 'muted'); } }
@@ -238,6 +277,7 @@
       else if (typeof nu === 'string') nu = '（新）';
       a.push(nu); return rerender();
     }
+    if (act === 'drag') return;
     if (act === 'gear') return form([b.parentNode.dataset.er]);
     if (act === 'more') return form(sec.dataset.ed.split(','));
   }

@@ -30,7 +30,7 @@
       '<span class="xp-lg-bar"><i class="solid"></i>一般都拿得到</span><span class="xp-lg-bar"><i class="light"></i>打得順可以到</span>' +
       '<span class="muted">長條越長＝1 小時升越多等</span><span class="muted">「第1快」＝1 小時升最多等；「要人幫」＝要有大號幫忙，不排名</span></div>' +
       '<div class="xp-r xp-scale-row" aria-hidden="true"><span></span><div class="xp-scale">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + (t === top ? ' 等' : '') + '</span>'; }).join('') + '</div><span></span></div>' +
-      '<ol class="xp-rank"' + P.L(bp + '.opts') + '>' + rows.map(function (r, i) {
+      '<ol class="xp-rank"' + P.L(bp + '.opts', 1) + '>' + rows.map(function (r, i) {
         var o = r.o, op = bp + '.opts.' + b.opts.indexOf(o);
         return '<li class="xp-r' + (i === 0 ? ' first' : '') + '"' + P.R(op) + '>' +
           '<span class="xp-no' + (o.help ? ' help' : '') + '">' + (o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +

@@ -809,6 +809,9 @@ img.zoomable { cursor: zoom-in; }
 .pe-rowctl { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
 .pe-rowctl button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 1px 6px; font-size: 12px; cursor: pointer; line-height: 1.6; }
 .pe-rowctl button[data-pe=del] { color: #C0392B; }
+.pe-rowctl .pe-drag { cursor: grab; touch-action: none; font-weight: 700; color: #D97A00; }
+.pe-grip { margin: 0 6px 4px 0; }
+.pe-dragging { opacity: .55; outline: 2px dashed #D97A00; }
 .pe-add { display: block; margin: 6px 0 10px; font-size: 13px; }
 dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32px); }
 #peDlg .dlg { max-width: none; display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
