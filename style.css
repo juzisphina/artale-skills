@@ -789,3 +789,24 @@ img.zoomable { cursor: zoom-in; }
 .bf-cyg { display: block; color: var(--accent-ink); font-size: 12.5px; margin-top: 2px; }
 .bf-queen { margin-top: 12px; border: 1px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
 .bf-queen span { color: var(--soft); }
+
+/* ✏️ 編輯這頁（管理員） */
+.pe-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--ink); color: var(--card); font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
+.pe-bar { position: fixed; left: 50%; transform: translateX(-50%); top: 12px; z-index: 60; background: #FFF4D6; color: #5A4300; border: 1px solid #E8C866; padding: 8px 12px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.2); font-size: 14px; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 32px); }
+dialog#peDlg { width: min(760px, calc(100% - 24px)); max-height: calc(100vh - 32px); }
+#peDlg .dlg { max-width: none; display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
+#peDlg .pe-body { overflow: auto; flex: 1; min-height: 200px; border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin: 8px 0; }
+#peDlg .pe-q { width: 100%; box-sizing: border-box; }
+.pe-g { border-left: 3px solid var(--line); margin: 4px 0 4px 2px; padding-left: 8px; }
+.pe-g > summary { cursor: pointer; padding: 4px 0; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.pe-g > summary .muted { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.pe-f { display: block; margin: 6px 0; }
+.pe-f > span { display: block; font-size: 13px; color: var(--faint); margin-bottom: 2px; }
+.pe-f input:not([type=checkbox]), .pe-f textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.pe-ck { display: flex; gap: 6px; align-items: center; }
+.pe-ck > span { display: inline; margin: 0; }
+.pe-row { display: flex; gap: 6px; align-items: flex-end; }
+.pe-row .pe-f { flex: 1; }
+.pe-x { border: 0; background: none; color: #C0392B; cursor: pointer; font-size: 14px; padding: 4px 6px; }
+.pe-add { margin: 4px 0 8px; font-size: 13px; }
+.pe-hit { background: #FFF4B8; border-radius: 6px; }

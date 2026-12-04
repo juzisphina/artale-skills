@@ -119,6 +119,7 @@
       renderClass(c, ver, tab, r.q);
     }
     if (lang === 'cn') { if (converter) convAll(); else loadConverter().then(convAll, function () {}); }
+    if (window.PageEdit) window.PageEdit.mount();
   }
 
   // ---------- home ----------

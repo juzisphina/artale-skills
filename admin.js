@@ -486,6 +486,18 @@
     });
   };
 
+  // 通用：把整份資料寫回 data/*.js（保留檔案裡原本的 // 說明行）
+  Admin.saveData = function (file, global, data, header, label) {
+    var url = 'https://api.github.com/repos/' + A.repo + '/contents/' + file;
+    return gh(url + '?ref=' + A.branch).then(function (j) {
+      var src = header(b64decode(j.content)) + 'window.' + global + ' = ' + JSON.stringify(data, null, 1) + ';\n';
+      return gh(url, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: '網站編輯：' + label + (load(LOGIN) ? '（by ' + load(LOGIN) + '）' : ''), content: b64encode(src), sha: j.sha, branch: A.branch })
+      });
+    });
+  };
+
   window.Admin = Admin;
   document.addEventListener('DOMContentLoaded', wireLogin);
   if (document.readyState !== 'loading') wireLogin();
