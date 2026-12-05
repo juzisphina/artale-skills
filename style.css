@@ -955,10 +955,18 @@ li > .bf-wbtn { margin: 0 0 8px; }
 .bf-wdragging i { opacity: .25; }
 .bf-wstep.pe-dragging { outline: 2px dashed var(--accent); opacity: .85; }
 
-/* 一頁好幾個任務：材料表分組、步驟分段 */
-.q-tbl tr.q-grp th { text-align: left; background: var(--accent-soft); color: var(--ink); font-size: 14px; padding: 8px 10px; }
-.q-step.has-part { border-top: 0; padding-top: 18px; scroll-margin-top: 80px; }
-.q-step .q-part { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); border-left: 5px solid var(--accent); font-size: 17px;}
+/* 一頁好幾個任務：上面選任務（分頁卡），下面只放這個任務 */
+.q-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
+.q-tab { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; text-decoration: none; }
+.q-tab b { font-size: 15.5px; }
+.q-tab small { font-size: 12.5px; color: var(--soft); line-height: 1.45; }
+.q-tab:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.q-tab.on { border-color: var(--accent); background: var(--accent-soft); }
+.q-mapbox { margin-top: 6px; }
+.q-mapbox summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.q-next { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.q-next a { text-decoration: none; color: inherit; font-weight: 700; padding: 8px 14px; }
+@media (max-width: 560px) { .q-tabs { grid-template-columns: 1fr 1fr; } .q-tab { padding: 8px 10px; } .q-tab b { font-size: 14px; } }
 .brand span i { font-style: normal; white-space: nowrap; }
 @media (max-width: 520px) { .brand span { line-height: 1.15; } .brand span i { display: block; } }
 @media (max-width: 420px) {

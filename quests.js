@@ -23,11 +23,24 @@
     }).join('');
   }
 
+  var lastId = null;   // 同一頁切分頁時不捲回最上面
   function render(app, A, id) {
-    var q = find(id);
+    var q = find(id), same = q && q.id === lastId && hasParts(q);
     if (q) detail(app, A, q); else list(app);
-    window.scrollTo(0, 0);
+    lastId = q ? q.id : null;
+    var t = same && document.getElementById('q-tabs');
+    if (t) { var h = document.querySelector('header.top'); window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - (h ? h.offsetHeight : 60) - 10); }
+    else window.scrollTo(0, 0);
   }
+  // 一頁好幾個任務：steps 裡有 part 的就是一個任務的開頭，每個任務一個分頁
+  function hasParts(q) { return q.steps.some(function (s) { return s.part; }); }
+  function partsOf(q) {
+    var ps = [];
+    q.steps.forEach(function (s, i) { if (s.part) ps.push({ s: s, from: i }); });
+    ps.forEach(function (p, k) { p.to = k + 1 < ps.length ? ps[k + 1].from : q.steps.length; p.sub = (q.facts[k] || [])[1] || ''; });
+    return ps;
+  }
+  function tabNow(n) { var k = parseInt(location.hash.split('?')[0].split('/')[3], 10); return k >= 1 && k <= n ? k - 1 : 0; }
 
   function list(app) {
     document.title = '特殊任務｜Artale 橘子攻略站';
@@ -93,14 +106,46 @@
       }).join('') + '</div></section>';
   }
 
+  function stepHtml(q, qp, s, i, n) {
+    var sp = qp + 'steps.' + i;
+    return '<li class="q-step' + (s.pics ? '' : ' nopic') + '"' + P.R(sp) + '><div class="q-num">' + n + '</div><div class="q-body"><h3>' + P.E(sp + '.t', s.t) + '</h3>' +
+      '<p class="q-where">📍 ' + P.E(sp + '.map', s.map) + '</p>' + (s.route ? routeHtml(s.route, sp + '.route') : '') + '<p>' + P.EH(sp + '.d', s.d) + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + P.E(sp + '.tip', s.tip) + '</p>' : '') + '</div>' +
+      (s.pics ? sprites(q, s.pics, 'q-pic') : '') + '</li>';
+  }
+
+  // 好幾個任務的頁：上面選任務，下面只放這個任務的材料和步驟
+  function partsHtml(q, qp) {
+    var ps = partsOf(q), k = tabNow(ps.length), p = ps[k], base = '#/quests/' + q.id + '/';
+    var mats = (q.mats || []).map(function (m, i) { return { m: m, i: i }; }), cur = null;
+    mats.forEach(function (x) { if (x.m.g) cur = x.m.g.charAt(0); x.grp = cur; });
+    mats = mats.filter(function (x) { return x.grp === p.s.part.charAt(0); });
+    var h = '<section class="card" id="q-tabs">' + P.TX('h2', 'q.' + q.id + '.tabs.h', '🧭 選一個任務 <span class="muted">每個任務各自獨立，不用照順序</span>') +
+      (q.warn ? '<p class="notice warn">⚠️ ' + P.EH(qp + 'warn', q.warn) + '</p>' : '') +
+      '<div class="q-tabs">' + ps.map(function (x, j) {
+        return '<a class="q-tab' + (j === k ? ' on' : '') + '" href="' + base + (j + 1) + '"><b>' + esc(x.s.part) + '</b><small>' + esc(x.sub) + '</small></a>';
+      }).join('') + '</div>' +
+      (q.routeMap ? '<details class="q-mapbox"><summary>🗺️ 看地圖：任務都在哪裡</summary>' + routeMapHtml(q, qp) + '</details>' : '') + '</section>';
+    h += '<section class="card" id="q-items"><h2>🎒 ' + esc(p.s.part) + '：要準備的材料</h2>' +
+      (p.s.partNote ? '<p class="notice warn">⚠️ ' + P.EH(qp + 'steps.' + p.from + '.partNote', p.s.partNote) + '</p>' : '') +
+      (mats.length ? '<div class="tbl-wrap"><table class="dojo-tbl q-tbl"><thead><tr><th>材料</th><th>打誰／去哪</th><th>注意</th></tr></thead><tbody' + P.L(qp + 'mats') + '>' +
+        mats.map(function (x) { var m = x.m, mp = qp + 'mats.' + x.i; return '<tr' + (m.lock ? ' class="q-lock"' : '') + P.R(mp) + '><td class="l"><span class="q-ic">' + pic(q, m.icon, m.name) + '</span><b>' + P.E(mp + '.name', m.name) + '</b> ×' + m.n + '</td><td class="l"><span class="q-ic">' + pic(q, m.mob, '') + '</span>' + P.E(mp + '.from', m.from) + '</td><td class="l">' + P.E(mp + '.note', m.note || '') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="muted">這個任務只要打怪，不用收材料。</p>') + '</section>';
+    h += '<section class="card" id="q-steps"><h2>🧭 ' + esc(p.s.part) + '：照順序解 <span class="muted">共 ' + (p.to - p.from) + ' 步</span></h2><ol class="q-steps"' + P.L(qp + 'steps') + '>' +
+      q.steps.slice(p.from, p.to).map(function (s, j) { return stepHtml(q, qp, s, p.from + j, j + 1); }).join('') + '</ol>' +
+      '<p class="q-next">' + (k > 0 ? '<a class="pill" href="' + base + k + '">← ' + esc(ps[k - 1].s.part) + '</a>' : '<span></span>') +
+      (k + 1 < ps.length ? '<a class="pill" href="' + base + (k + 2) + '">下一個：' + esc(ps[k + 1].s.part) + ' →</a>' : '') + '</p></section>';
+    return h;
+  }
+
   function detail(app, A, q) {
     document.title = q.name + '任務｜Artale 橘子攻略站';
-    var qp = window.QUESTS.indexOf(q) + '.';
+    var qp = window.QUESTS.indexOf(q) + '.', multi = hasParts(q);
     var html = '<p class="crumb"><a href="#/">← 回首頁</a>　<a href="#/quests">📜 全部任務</a></p>' +
       '<section class="hero q-hero" id="q-hero" data-ed="' + qp + 'emo,' + qp + 'facts,' + qp + 'rewards"><div class="q-hero-txt"><h1>' + q.emo + ' <b>' + P.E(qp + 'name', q.name) + '</b> 怎麼拿</h1><p>' + P.E(qp + 'line', q.line) + '</p>' +
-      '<dl class="q-facts">' + q.facts.map(function (f, i) { return '<dt>' + P.E(qp + 'facts.' + i + '.0', f[0]) + '</dt><dd>' + P.E(qp + 'facts.' + i + '.1', f[1]) + '</dd>'; }).join('') + '</dl></div>' +
+      (multi ? '' : '<dl class="q-facts">' + q.facts.map(function (f, i) { return '<dt>' + P.E(qp + 'facts.' + i + '.0', f[0]) + '</dt><dd>' + P.E(qp + 'facts.' + i + '.1', f[1]) + '</dd>'; }).join('') + '</dl>') + '</div>' +
       '<div class="q-hero-pic"><p class="muted small">' + (q.rewardNote ? P.E(qp + 'rewardNote', q.rewardNote) : '獎勵') + '</p>' + sprites(q, q.rewards, 'big') + '</div>' +
-      '<nav class="dojo-nav">' + [['q-who', '🙋 要不要解'], ['q-items', '🎒 先準備'], ['q-steps', '🧭 步驟'], q.spots ? ['q-map', '📍 放供品位置'] : null].concat(q.steps.map(function (s, i) { return s.part ? ['q-part-' + i, s.part] : null; }), [['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']]).filter(Boolean)
+      '<nav class="dojo-nav">' + (multi ? [['q-who', '🙋 要不要解'], ['q-tabs', '🧭 選任務'], ['q-steps', '📋 步驟'], ['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']] :
+        [['q-who', '🙋 要不要解'], ['q-items', '🎒 先準備'], ['q-steps', '🧭 步驟'], q.spots ? ['q-map', '📍 放供品位置'] : null, ['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']]).filter(Boolean)
         .map(function (x) { return '<a href="#" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></section>' +
 
       '<section class="card" id="q-who">' + P.TX('h2', 'q.who.h', '🙋 誰要解') + '<div class="q-who"' + P.L(qp + 'who') + '>' + q.who.map(function (w, i) {
@@ -108,14 +153,9 @@
         return '<div class="q-who-i ' + (w.ok ? 'yes' : 'no') + '"' + P.R(wp) + '><b>' + (w.ok ? '✅ ' : '➖ ') + P.E(wp + '.t', w.t) + '</b><span>' + P.E(wp + '.d', w.d) + '</span></div>';
       }).join('') + '</div></section>' +
 
-      prepHtml(q, qp) +
+      (multi ? partsHtml(q, qp) : prepHtml(q, qp) +
       '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2>' + routeMapHtml(q, qp) + '<ol class="q-steps"' + P.L(qp + 'steps') + '>' +
-      q.steps.map(function (s, i) {
-        var sp = qp + 'steps.' + i;
-        return '<li class="q-step' + (s.pics ? '' : ' nopic') + (s.part ? ' has-part' : '') + '"' + (s.part ? ' id="q-part-' + i + '"' : '') + P.R(sp) + '>' + (s.part ? '<h3 class="q-part">' + P.E(sp + '.part', s.part) + '</h3>' : '') + '<div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + P.E(sp + '.t', s.t) + '</h3>' +
-          '<p class="q-where">📍 ' + P.E(sp + '.map', s.map) + '</p>' + (s.route ? routeHtml(s.route, sp + '.route') : '') + '<p>' + P.EH(sp + '.d', s.d) + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + P.E(sp + '.tip', s.tip) + '</p>' : '') + '</div>' +
-          (s.pics ? sprites(q, s.pics, 'q-pic') : '') + '</li>';
-      }).join('') + '</ol></section>' +
+      q.steps.map(function (s, i) { return stepHtml(q, qp, s, i, i + 1); }).join('') + '</ol></section>') +
 
       spotsHtml(q, qp) +
 
