@@ -107,7 +107,6 @@
     else if (r.cls === 'quests' && window.Quests && window.QUESTS) window.Quests.render(app, window.App, r.ver);
     else if (r.cls === 'exp' && window.ExpGuide && window.EXPGUIDE) window.ExpGuide.render(app);
     else if (r.cls === 'buff' && window.BuffGuide && window.BUFFGUIDE) window.BuffGuide.render(app);
-    else if (r.cls === 'market' && window.Market) window.Market.render(app);
     else if (!c) renderHome();
     else {
       var ver = c.vers.indexOf(r.ver) >= 0 ? r.ver : c.vers[0];
@@ -130,7 +129,6 @@
     { k: 'exp', h: '#4F9A55', t: '練等比較', s: '組隊任務 vs 刷圖・經驗任務獎勵' },
     { k: 'buff', h: '#8A63C9', t: 'Buff 機', s: '祝福技能先練哪隻・要練幾隻' },
     { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・賺卷軸，一步一步附路線圖' },
-    { k: 'market', img: 'img/home_market.svg', h: '#C2410C', t: '囤貨記帳', s: '拍賣場截圖貼上・AI 讀價格・看現在該進還是該出' },
     { k: 'rjpq', href: 'rjpq.html', h: '#1C7ED6', t: '羅朱跳台小幫手', s: '4 人即時同步・摔了也能標・自動推出格子' }
   ];
   function renderHome(keep) {
@@ -140,7 +138,7 @@
       '<p>每個職業兩套最常見的加法：<b>燒錢快練</b>（藥水換速度）和 <b>省錢性價比</b>（少喝水）。照著 Lv 一步步點，30、70、120 轉職前都會剛好把點數用完。</p>' +
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
       '<div id="chipInfo"></div></section>' +
-      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="' + (t.img || 'img/home_' + t.k + '.webp') + '" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>';
+      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="img/home_' + t.k + '.webp" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>';
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     groups.forEach(function (g) {
@@ -586,7 +584,7 @@
         return names.filter(function (n, i) { return names.indexOf(n) === i; }).slice(0, 5);
       });
   }
-  function askGemini(prompt, gen) {
+  function askGemini(prompt) {
     var key = getKey();
     return pickModels(key).then(function (models) {
       function tryAt(i) {
@@ -594,7 +592,7 @@
         return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
           method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents: [{ parts: typeof prompt === 'string' ? [{ text: prompt }] : prompt }], generationConfig: Object.assign({ temperature: 0.6, maxOutputTokens: 2048 }, gen || {}) })
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
         }).then(function (r) {
           clearTimeout(t);
           if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
@@ -645,7 +643,7 @@
     box.appendChild(s);
   }
 
-  window.App = { render: render, toast: toast, askGemini: askGemini, aiErr: aiErr, hasKey: function () { return !!getKey(); }, openKey: openKey, giscus: renderGiscus, ensureSkills: ensureSkills, skillMore: skillMore, preTag: preTag, isOpen: function (id) { return !!openSkills[id]; }, conv: function (el) { if (lang === 'cn' && converter) conv(el); } };
+  window.App = { render: render, toast: toast, giscus: renderGiscus, ensureSkills: ensureSkills, skillMore: skillMore, preTag: preTag, isOpen: function (id) { return !!openSkills[id]; }, conv: function (el) { if (lang === 'cn' && converter) conv(el); } };
   $('#adminBtn').onclick = function () { window.Admin.openLogin(); };
   if (window.Admin && window.Admin.on()) window.Admin.loadFresh().then(render); else render();
 })();
