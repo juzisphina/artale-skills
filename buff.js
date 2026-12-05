@@ -126,6 +126,35 @@
     };
     d.showModal();
   }
+  // ---------- 技能怎麼點：編輯時用下拉選技能＋填級數，不用手打 ----------
+  var NUMS = '0０零1１一2２二3３三4４四';
+  function stageSkills(g, job) {   // 這個職業、這一轉的技能（job 寫「3 轉（騎士）」或「二轉」）；找不到哪一轉就給全部
+    var S = window.SKILLS_BY && window.SKILLS_BY[g.cls] && window.SKILLS_BY[g.cls].new;
+    if (!S) return null;
+    var m = String(job).match(/([0-4０-４零一二三四])\s*轉/), n = m ? Math.floor(NUMS.indexOf(m[1]) / 3) : -1;
+    return n >= 0 && S.stages[n] ? S.stages[n].skills : [].concat.apply([], S.stages.map(function (st) { return st.skills; }));
+  }
+  function parseStep(t) { var m = String(t).match(/^(.+?)\s*[（(]\s*(\d+|滿)\s*[)）]$/); return m ? { n: m[1].trim(), lv: m[2] === '滿' ? 0 : +m[2] } : { n: String(t), lv: 0 }; }   // 「(滿)」＝點滿（級數框顯示最高級）
+  function nextStep(g, job, arr) {   // ＋ 加技能：這一轉還沒出現在這條路線的第一個技能，點滿
+    var L = stageSkills(g, job) || [], used = arr.map(function (t) { return parseStep(t).n; });
+    var s = L.filter(function (x) { return used.indexOf(x.name) < 0; })[0] || L[0];
+    return s ? s.name + '(' + s.max + ')' : '新技能(1)';
+  }
+  function stepEd(g, job, p, t, i) {
+    var L = stageSkills(g, job);
+    if (!L) {   // 技能資料還沒載入：先載，載好重畫
+      if (window.App && window.App.ensureSkills) window.App.ensureSkills(g.cls).then(function () { if (window.PageEdit && window.PageEdit._state()) window.PageEdit.redraw(); });
+      return '<span>' + esc(t) + '</span>';
+    }
+    var S = window.SKILLS_BY[g.cls].new, others = [].concat.apply([], S.stages.map(function (x) { return x.skills; })).filter(function (x) { return L.indexOf(x) < 0; });
+    var st = parseStep(t), all = L.concat(others), hit = all.filter(function (x) { return x.name === st.n; })[0];
+    function opt(x) { return '<option value="' + esc(x.name) + '"' + (hit === x ? ' selected' : '') + '>' + esc(x.name) + '（最高 ' + x.max + '）</option>'; }
+    return '<span class="pe-ui bf-wsel" contenteditable="false"><select data-bfsel="1" data-p="' + p + '" data-i="' + i + '" title="選技能">' +
+      (hit ? '' : '<option value="__keep" selected>' + esc(t) + '</option>') +
+      '<optgroup label="這一轉">' + L.map(opt).join('') + '</optgroup><optgroup label="其他轉">' + others.map(opt).join('') + '</optgroup>' +
+      '<option value="__text">✏️ 自己打字…</option></select>' +
+      (hit ? '<input type="number" data-bflv="1" data-p="' + p + '" data-i="' + i + '" min="1" max="' + hit.max + '" value="' + (st.lv || hit.max) + '" title="點到幾級（最高 ' + hit.max + '）"><small class="muted">級</small>' : '') + '</span>';
+  }
   function planHtml(G, key, name) {
     // 計畫下面的提醒：管理員改過就用改過的（每個職業分開存 notes[職業].over/fit/queen），清空＝回到自動
     function note(k, cls, def) { var v = G.notes && G.notes[key || 'all'] && G.notes[key || 'all'][k]; return '<p class="notice ' + cls + '">' + P.EH('notes.' + (key || 'all') + '.' + k, v || def) + '</p>'; }
@@ -221,8 +250,8 @@
             w.w.filter(function (t) { return t; }).map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
           // 編輯中：每個技能可以改字、✕ 刪；一條路線可以 ＋ 加技能、✕ 刪這條（路線名稱空白＝不顯示）
           return '<div class="q-route"><span class="q-route-k" title="這條路線的名稱，可以留空">' + P.E(wp + '.k', w.k || '') + '</span>' +
-            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span class="bf-wstep"><span data-ep="' + wp + '.w.' + m + '">' + esc(t) + '</span><button type="button" class="pe-ui bf-wx" contenteditable="false" data-bfw="del" data-p="' + wp + '.w" data-i="' + m + '" title="刪掉這個技能">✕</button></span>'; }).join('') +
-            '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="add" data-p="' + wp + '.w" title="在最後加一個技能，格式：技能名稱(點幾級)">＋ 加技能</button>' +
+            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span class="bf-wstep">' + stepEd(g, k.job, wp + '.w', t, m) + '<button type="button" class="pe-ui bf-wx" contenteditable="false" data-bfw="del" data-p="' + wp + '.w" data-i="' + m + '" title="刪掉這個技能">✕</button></span>'; }).join('') +
+            '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="add" data-p="' + wp + '.w" title="在最後加一個技能（從下拉選單換技能、改級數）">＋ 加技能</button>' +
             '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="del" data-p="' + kp + '.ways" data-i="' + j + '">✕ 刪這條</button></div>';
         }).join('') + (sked ? '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="addway" data-p="' + kp + '.ways">＋ 加一條路線</button>' : '') +
           '<p class="small muted">' + P.E(kp + '.note', k.note) + '</p></li>';
@@ -322,6 +351,21 @@
     }
     ['bf-mine', 'bf-guide', 'bf-g-skills'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
       var sec = document.getElementById(id); if (!sec) return;
+      if (id === 'bf-g-skills') sec.addEventListener('change', function (e) {   // 下拉換技能、改級數：直接寫回資料
+        var el = e.target; if (!el.dataset || !(el.dataset.bfsel || el.dataset.bflv)) return;
+        window.PageEdit.collect();
+        var arr = el.dataset.p.split('.').reduce(function (o, k) { return o[/^\d+$/.test(k) ? +k : k]; }, G), i = +el.dataset.i, ks = el.dataset.p.split('.');
+        var L = [].concat.apply([], ((window.SKILLS_BY[G.guides[+ks[1]].cls] || {}).new || { stages: [] }).stages.map(function (x) { return x.skills; })), st = parseStep(arr[i]);
+        if (el.dataset.bfsel) {
+          if (el.value === '__keep') return;
+          if (el.value === '__text') { var v = prompt('自己打字（例：剩下點數隨意分配）', arr[i]); if (v != null && v.trim()) arr[i] = v.trim(); }
+          else { var x = L.filter(function (y) { return y.name === el.value; })[0]; arr[i] = x.name + '(' + Math.min(st.lv || x.max, x.max) + ')'; }
+        } else {
+          var h = L.filter(function (y) { return y.name === st.n; })[0], lv = Math.max(1, Math.min(+el.value || 1, h ? h.max : 99));
+          arr[i] = st.n + '(' + lv + ')';
+        }
+        window.PageEdit.redraw();
+      });
       sec.addEventListener('click', function (e) {
         var a = e.target.closest('[data-guide]'), b = e.target.closest('.bf-gpick [data-g]');
         var wb = e.target.closest('[data-bfw]');
@@ -329,8 +373,10 @@
           e.preventDefault(); window.PageEdit.collect();
           var arr = wb.dataset.p.split('.').reduce(function (o, k) { return o[/^\d+$/.test(k) ? +k : k]; }, G);
           if (wb.dataset.bfw === 'del') arr.splice(+wb.dataset.i, 1);
-          else if (wb.dataset.bfw === 'add') arr.push('新技能(1)');
-          else arr.push({ k: '', w: ['新技能(1)'] });
+          else {
+            var ks = wb.dataset.p.split('.'), gd = G.guides[+ks[1]], job = gd.skills[+ks[3]].job;
+            if (wb.dataset.bfw === 'add') arr.push(nextStep(gd, job, arr)); else arr.push({ k: '', w: [nextStep(gd, job, [])] });
+          }
           return window.PageEdit.redraw();
         }
         var rcb = e.target.closest('[data-bfrc]');

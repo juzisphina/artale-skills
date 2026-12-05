@@ -946,3 +946,8 @@ li > .bf-wbtn { margin: 0 0 8px; }
 .bf-alts li:not(.key):not([class*="rc-"]) .bf-step-lv { background: var(--accent); }
 .bf-alts li:not(.key):not([class*="rc-"]) .bf-step { border-left-color: color-mix(in srgb, var(--accent) 55%, var(--line)); border-color: var(--line); border-left-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .bf-steps em.bf-step-lv { color: #fff; margin-right: 0; }
+/* 技能怎麼點：下拉選技能＋級數 */
+.q-route .bf-wsel { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; }
+.bf-wsel select { font: inherit; font-size: 13px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: inherit; max-width: 190px; }
+.bf-wsel input[type=number] { width: 46px; font: inherit; font-size: 13px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: inherit; }
+.q-route .bf-wsel small { background: none; border: 0; padding: 0; }
