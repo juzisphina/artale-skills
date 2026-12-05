@@ -54,6 +54,11 @@
 
   function chip(s) { return '<span class="bf-chip">' + icon(s.icon) + esc(s.n) + '</span>'; }
 
+  // 「第 N 隻」：管理員可以改字和顏色，每個職業分開存（BUFFGUIDE.no[職業].pN）
+  function noTag(G, key, i) {
+    var v = G.no && G.no[key || 'all'] && G.no[key || 'all']['p' + (i + 1)];
+    return '<span class="bf-no' + (v ? ' ' + esc(v[1]) : '') + '" data-etagv="no.' + (key || 'all') + '.p' + (i + 1) + '">' + (v ? esc(v[0]) : '第' + (i + 1) + '<br>隻') + '</span>';
+  }
   function planHtml(G, key, name) {
     var p = plan(G, key);
     var lateOnly = p.alts.filter(function (a) { return !(G.alts[a.id].cyg && p.exp) && a.sk.every(function (s) { return s.lv <= 41; }); });
@@ -62,9 +67,9 @@
       (p.keyWhy.length ? p.keyWhy.map(function (k) { return '<p class="notice bf-key">🎯 <b>你的職業重點：' + esc(k[0]) + '</b>　' + esc(k[1]) + '</p>'; }).join('') : '') +
       '<ol class="bf-alts" data-el="order.' + (key || 'all') + '">' + p.alts.map(function (a, i) {
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
-        return '<li' + (isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '"><span class="bf-no">第' + (i + 1) + '<br>隻</span>' + icon(A.icon) +
+        return '<li' + (isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '">' + noTag(G, key, i) + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag go">職業重點</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
@@ -150,7 +155,7 @@
 
   // 表格一行＝一個技能。精神強化有兩個職業的技能能解鎖（烈焰巫師紅色「精神強力」、巫師綠色「精神強化」），分成兩行
   function tableHtml(G) {
-    function tagOf(s) { return s.far ? ['要 4 轉', 'far'] : s.low ? ['可有可無', 'low'] : s.lv <= 41 ? ['先練', 'go'] : ['之後', 'later']; }
+    function tagOf(s) { return s.tag && s.tag[0] ? s.tag : s.far ? ['要 4 轉', 'far'] : s.low ? ['可有可無', 'low'] : s.lv <= 41 ? ['先練', 'go'] : ['之後', 'later']; }
     var rows = [];
     G.skills.forEach(function (s, i) {
       var nm = s.nameIn && s.nameIn[s.alt], sp = 'skills.' + i;
@@ -160,7 +165,7 @@
     return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody' + P.L('skills') + '>' +
       rows.map(function (r) {
         var s = r.s, t = tagOf(s);
-        return '<tr' + P.R(r.p) + '><td class="l">' + icon(r.ic) + '<b>' + (r.np ? P.E(r.np, r.n) : esc(r.n)) + '</b>' + (r.n !== s.n ? '<small class="muted">（解鎖祝福的' + esc(s.n) + '）</small>' : '') + '<br><span class="bf-tag ' + t[1] + '">' + t[0] + '</span>' +
+        return '<tr' + P.R(r.p) + '><td class="l">' + icon(r.ic) + '<b>' + (r.np ? P.E(r.np, r.n) : esc(r.n)) + '</b>' + (r.n !== s.n ? '<small class="muted">（解鎖祝福的' + esc(s.n) + '）</small>' : '') + '<br><span class="bf-tag ' + esc(t[1]) + '" data-etag="' + r.p.replace(/\.also\.\d+$/, '') + '">' + esc(t[0]) + '</span>' +
           (r.other ? '<small class="bf-combo">和「' + esc(r.other) + '」解鎖同一個祝福，兩個練一個就好</small>' : '') + '</td>' +
           '<td class="l">' + P.E(r.p.indexOf('.also.') > 0 ? r.p.replace(/\.also\.\d+$/, '') + '.eff' : r.p + '.eff', s.eff) + '</td>' +
           '<td class="l">' + r.who + '</td>' +

@@ -860,3 +860,20 @@ dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32
   .bf-tabs .tab span { display: none; }
   .bf-gpick { grid-template-columns: 1fr 1fr; }
 }
+.bf-tag.c-green { background: #2E9B5E; }
+.bf-tag.c-red { background: #D2483F; }
+.bf-tag.c-purple { background: #8A63C9; }
+.pe-on .pe-tag { cursor: pointer; outline: 2px dashed #F2C14E; outline-offset: 2px; }
+.pe-tagc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pe-tagc label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.pe-tagc .bf-tag { font-size: 13px; }
+.bf-no.later { background: #3B7DD8; }
+.bf-no.c-green { background: #2E9B5E; }
+.bf-no.c-red { background: #D2483F; }
+.bf-no.c-purple { background: #8A63C9; }
+.bf-no.low { background: var(--faint); }
+.bf-no.far { background: none; color: var(--soft); border: 1px dashed var(--soft); }
+.pe-tagc label { flex-direction: row !important; width: auto !important; margin: 0 !important; padding: 4px 6px; border-radius: 10px; }
+.pe-tagc label:has(input:checked) { background: var(--accent-soft); }
+.pe-tagc input { width: auto !important; margin: 0; }
+.pe-tagc .bf-tag { display: inline-block !important; white-space: nowrap; width: auto !important; }

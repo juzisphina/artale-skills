@@ -71,6 +71,7 @@
         if (tag !== c.tagName) { var b = document.createElement('b'); while (c.firstChild) b.appendChild(c.firstChild); c.replaceWith(b); c = b; }
         var keepAttr = { 'class': 1, href: 1, target: 1, rel: 1 }, styled = c.hasAttribute('style');
         Array.prototype.slice.call(c.attributes).forEach(function (a) { if (!keepAttr[a.name]) c.removeAttribute(a.name); });
+        if (c.className) { c.className = c.className.split(/\s+/).filter(function (x) { return x && !/^pe-/.test(x); }).join(' '); if (!c.className) c.removeAttribute('class'); }
         // 瀏覽器編輯時自己塞的 <span style> / <font> 拆掉，原本版面的 span/div 留著
         if (!KEEP[tag] || (tag === 'SPAN' && styled && !c.attributes.length)) c.replaceWith.apply(c, Array.prototype.slice.call(c.childNodes));
       });
@@ -172,6 +173,7 @@
       if (el.contentEditable !== 'plaintext-only' && !el.hasAttribute('data-eh')) el.contentEditable = 'true';
     });
     sec.querySelectorAll('[data-tk]').forEach(function (el) { el.dataset.tkv = clean(el); el.contentEditable = 'true'; });
+    tagify(sec);
     sec.querySelectorAll('[data-er]').forEach(function (row) {
       var c = document.createElement('span'); c.className = 'pe-ui pe-rowctl'; c.contentEditable = 'false';
       if (row.hasAttribute('data-erv')) c = null;   // 只是順序（例 Buff 機各職業的分身先後）：只能拖，沒有 ⚙️／✕
@@ -195,6 +197,7 @@
     var bar = document.createElement('div'); bar.className = 'pe-ui pe-tools';
     bar.innerHTML = '<span class="pe-tip">✏️ 直接點字就能改。黃色虛線框＝可以改的字</span><span class="grow"></span>' +
       '<button type="button" class="ghost" data-pe="bold" title="把選起來的字變粗體（只有說明文字可以）"><b>B</b> 粗體</button>' +
+      (sec.querySelector('[data-tk]') ? '<button type="button" class="ghost" data-pe="addtag" title="在游標的位置加一個小標籤（例：先練、之後）">🏷️ 加標籤</button>' : '') +
       (sec.hasAttribute('data-ed') ? '<button type="button" class="ghost" data-pe="more">⚙️ 其他設定</button>' : '') +
       '<button type="button" class="ghost" data-pe="cancel">取消</button><button type="button" class="primary" data-pe="save">💾 存檔</button>' +
       '<span class="pe-msg small" id="peMsg"></span>';
@@ -259,7 +262,8 @@
   }
 
   function onClick(e) {
-    var sec = e.currentTarget, b = e.target.closest('[data-pe]');
+    var sec = e.currentTarget, b = e.target.closest('[data-pe]'), tg = e.target.closest('.pe-tag');
+    if (tg && !b) { e.preventDefault(); e.stopPropagation(); return tagForm(sec, tg); }
     if (!b) {   // 編輯中：連結、展開、按鈕都先不動作，讓人可以點字
       if (e.target.closest('a, summary, button, label') && !e.target.closest('.pe-ui')) e.preventDefault();
       return;
@@ -267,6 +271,12 @@
     e.preventDefault(); e.stopPropagation();
     var act = b.dataset.pe;
     if (act === 'bold') return document.execCommand('bold');
+    if (act === 'addtag') {
+      var host = window.getSelection().anchorNode, h = host && (host.nodeType === 1 ? host : host.parentElement);
+      if (!h || !h.closest('[data-tk]') || !sec.contains(h)) return say('先在說明文字裡點一下要放標籤的位置', true);
+      document.execCommand('insertHTML', false, '<span class="bf-tag go">新標籤</span>&nbsp;');
+      tagify(sec); return say('加好了，點一下標籤可以改字和顏色');
+    }
     if (act === 'cancel') { restore(); ed = null; return rerender(); }
     if (act === 'save') return save(sec);
     collect(sec);
@@ -354,6 +364,42 @@
       items.forEach(function (it) { setR(ref(it.p), it.v); });
       rerender();
     };
+    d.showModal();
+  }
+
+  // ---------- 🏷️ 小標籤（先練、之後…）：點一下改字、換顏色 ----------
+  var TAGC = [['go', '橘'], ['later', '藍'], ['c-green', '綠'], ['c-red', '紅'], ['c-purple', '紫'], ['low', '灰'], ['far', '虛線框']];
+  function tagify(sec) {
+    sec.querySelectorAll('.bf-tag, [data-etagv]').forEach(function (t) {
+      if (!t.closest('[data-tk]') && !t.hasAttribute('data-etag') && !t.hasAttribute('data-etagv')) return;   // 程式算出來、沒地方存的標籤不給改
+      t.contentEditable = 'false'; t.classList.add('pe-tag'); t.title = '點一下改標籤的字和顏色';
+    });
+  }
+  function tagColor(t) { var c = TAGC.filter(function (x) { return t.classList.contains(x[0]); })[0]; return c ? c[0] : 'go'; }
+  function tagForm(sec, t) {
+    var d = document.getElementById('peDlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'peDlg'; document.body.appendChild(d); }
+    var col = tagColor(t), fixed = t.closest('[data-tk]');
+    d.innerHTML = '<div class="dlg pe"><h3>🏷️ 改標籤</h3>' +
+      '<label class="pe-f"><span>標籤上的字</span><input data-tag="txt" value="' + esc(t.textContent.trim()) + '"></label>' +
+      '<div class="pe-f"><span>顏色</span><div class="pe-tagc">' + TAGC.map(function (c) {
+        return '<label><input type="radio" name="peTagC" value="' + c[0] + '"' + (c[0] === col ? ' checked' : '') + '><span class="bf-tag ' + c[0] + '">' + c[1] + '</span></label>';
+      }).join('') + '</div></div>' +
+      '<p class="muted small">改完按「套用」先看效果，最後還是要按區塊上的「💾 存檔」。</p>' +
+      '<div class="dlg-row">' + (fixed ? '<button type="button" value="del" class="ghost">🗑️ 刪掉這個標籤</button>' : '<button type="button" value="auto" class="ghost" title="回到網站自動給的字和顏色">↩️ 用原本自動的</button>') +
+      '<span class="grow"></span><button type="button" value="no" class="ghost">取消</button><button type="button" value="ok" class="primary">套用</button></div></div>';
+    function done(fn) { return function () { d.close(); fn(); }; }
+    d.querySelector('button[value=no]').onclick = function () { d.close(); };
+    var del = d.querySelector('button[value=del]'), auto = d.querySelector('button[value=auto]');
+    if (del) del.onclick = done(function () { t.remove(); });
+    var vp = t.dataset.etagv;   // 標籤值直接存在這個路徑（例 Buff 機「第 1 隻」＝no.Hero.p1），路徑不存在就建立
+    function setV(v) { var r = ref(vp), o = window[r.g]; r.k.slice(0, -1).forEach(function (k) { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }); if (v) o[r.k[r.k.length - 1]] = v; else delete o[r.k[r.k.length - 1]]; }
+    if (auto) auto.onclick = done(function () { collect(sec); if (vp) setV(null); else { var o = getR(ref(t.dataset.etag)); if (o) delete o.tag; } rerender(); });
+    d.querySelector('button[value=ok]').onclick = done(function () {
+      var txt = d.querySelector('[data-tag=txt]').value.trim() || '標籤', c = (d.querySelector('input[name=peTagC]:checked') || {}).value || 'go';
+      if (fixed) { t.textContent = txt; t.className = 'bf-tag ' + c + ' pe-tag'; return; }
+      collect(sec); if (vp) setV([txt, c]); else { var o = getR(ref(t.dataset.etag)); if (o) o.tag = [txt, c]; } rerender();
+    });
     d.showModal();
   }
 
