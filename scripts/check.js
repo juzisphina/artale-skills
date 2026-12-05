@@ -193,5 +193,23 @@ const bp = bctx.window.BuffGuide.plan(BG, 'Bishop');
 ok(BuffKeysAll() && bp.own.length === 2 && bp.alts[0].id === 'knight' && bp.alts[1].id === 'flame' && CLASSES.every(cl => { const ns = bctx.window.BuffGuide.plan(BG, cl.key).alts.map(a => a.sk.map(s => s.n).join()).join(); return !/速度激發.*速度激發/.test(ns) && !bctx.window.BuffGuide.plan(BG, cl.key).alts.some(a => a.id === 'sin' && a.sk.some(s => s.n === '幸運術') && !a.sk.some(s => s.n === '速度激發') && !(BG.own[cl.key] || []).includes('速度激發')); }) && bctx.window.BuffGuide.plan(BG, 'FlameWizard').own.length === 2 && bctx.window.BuffGuide.plan(BG, 'NightLord').alts[0].id === 'bow' && Object.values(BG.key).every(ks => ks.every(k => BN.has(k[0]))) && !bp.alts.some(a => a.id === 'cleric') && bctx.window.BuffGuide.plan(BG, null).alts.length === 4, 'Buff：主教先練魔消再巫師、鏢賊先練眼機、不用練自己有的；通用 4 隻；速度激發不重複（刺客順便拿）');
 console.log('✓ Buff 機：' + BG.skills.length + ' 個祝福技能');
 
+// 羅朱跳台推理：每層 4 人答案互不相同
+{
+  const rctx = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(root, 'rjpq-logic.js'), 'utf8'), rctx);
+  const RJ = rctx.RJ, N = [-1, -1, -1, -1], Z = [0, 0, 0, 0], near = (a, b) => Math.abs(a - b) < 1e-9;
+  ok(RJ.PERMS.length === 24, '羅朱：24 種排列');
+  ok(RJ.probs(N, Z).p.every(r => r.every(x => near(x, 0.25))), '羅朱：什麼都不知道 → 每格 25%');
+  let r = RJ.probs([0, 1, -1, -1], Z).p;
+  ok(near(r[2][2], 0.5) && near(r[2][3], 0.5) && r[2][0] === 0 && r[2][1] === 0, '羅朱：前 2 人標好 → 第 3 人剩兩格各 50%');
+  ok(RJ.sure([0, 1, -1, -1], [0, 0, 1 << 2, 0]).join() === '0,1,3,2', '羅朱：第 3 人在 3 號摔了 → 第 3 人一定 4 號、第 4 人一定 3 號');
+  ok(RJ.sure([0, 1, 2, -1], Z)[3] === 3, '羅朱：前 3 人標好 → 第 4 人自動推出');
+  ok(RJ.probs([0, 0, -1, -1], Z).broken, '羅朱：兩人標同一格 → 標記矛盾');
+  r = RJ.probs(N, [1, 0, 0, 0]).p;
+  ok(r[0][0] === 0 && near(r[0][1], 1 / 3) && near(r[1][0], 1 / 3), '羅朱：只知道 1 人在 1 號摔了 → 他剩 3 格各 1/3，別人在 1 號變 1/3');
+  ok(RJ.suggest([0, -1, -1, -1], Z, 1) === 1 && RJ.suggest([0, -1, -1, -1], [0, 1 << 1, 0, 0], 1) === 2, '羅朱：建議先跳最小的可能號碼');
+  console.log('✓ 羅朱跳台推理：8 個情況');
+}
+
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);

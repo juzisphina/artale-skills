@@ -128,7 +128,8 @@
     { k: 'dojo', h: '#F07A3A', t: '武陵道場 Season 2', s: '47 層分數・停層計算・硬幣商店' },
     { k: 'exp', h: '#4F9A55', t: '練等比較', s: '組隊任務 vs 刷圖・經驗任務獎勵' },
     { k: 'buff', h: '#8A63C9', t: 'Buff 機', s: '祝福技能先練哪隻・要練幾隻' },
-    { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・賺卷軸，一步一步附路線圖' }
+    { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・賺卷軸，一步一步附路線圖' },
+    { k: 'rjpq', href: 'rjpq.html', h: '#1C7ED6', t: '羅朱跳台小幫手', s: '4 人即時同步・摔了也能標・自動推出格子' }
   ];
   function renderHome(keep) {
     var admin = !!(window.Admin && window.Admin.on());
@@ -137,7 +138,7 @@
       '<p>每個職業兩套最常見的加法：<b>燒錢快練</b>（藥水換速度）和 <b>省錢性價比</b>（少喝水）。照著 Lv 一步步點，30、70、120 轉職前都會剛好把點數用完。</p>' +
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
       '<div id="chipInfo"></div></section>' +
-      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="#/' + t.k + '"><img src="img/home_' + t.k + '.webp" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>';
+      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="img/home_' + t.k + '.webp" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>';
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     groups.forEach(function (g) {
