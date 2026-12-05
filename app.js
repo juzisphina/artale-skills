@@ -141,7 +141,7 @@
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     groups.forEach(function (g) {
-      html += '<h2 class="grp">' + esc(g) + (g === '皇家騎士團' ? ' <span class="muted small">目前只有測試服（技改版）資料</span>' : '') + '</h2><div class="grid">';
+      html += '<h2 class="grp">' + esc(g) + '</h2><div class="grid">';
       window.CLASSES.filter(function (c) { return c.group === g; }).forEach(function (c) {
         var feat = (window.BUILDS[c.key] || {}).featured;
         var icons = feat && feat.length ? feat : c.icons.map(function (src) { return { img: src, name: '' }; });
