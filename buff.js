@@ -6,7 +6,11 @@
   var P = window.PEH;
   var SLOTS = 4;
   var cur = '';
-  var gcur = '';  // 「各 Buff 機怎麼練」目前看哪一隻   // 「依你的本尊職業」目前選的職業（重畫頁面時保留） // 5 個角色欄 − 本尊
+  var gcur = '';
+  var TABS = [['plan', '🎯 先練哪隻', '結論＋依你的職業排順序'], ['all', '📋 全部祝福技', '4 條規則、15 個技能一覽'], ['guide', '📘 各機怎麼練', '每隻的路線、裝備、配點']];
+  function tabOf() { var t = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[1]; return TABS.some(function (x) { return x[0] === t; }) ? t : 'plan'; }
+  function headH() { var h = document.querySelector('header.top'); return (h ? h.offsetHeight : 60) + 10; }
+  var keepTabs = false;   // 切分頁時捲到分頁列，不捲回最上面  // 「各 Buff 機怎麼練」目前看哪一隻   // 「依你的本尊職業」目前選的職業（重畫頁面時保留） // 5 個角色欄 − 本尊
 
   function fits(G, s, key) {
     if (!key) return s.for === 'all' || s.for === 'boss';
@@ -92,12 +96,18 @@
     var L = G.guides || [], gi = guideOf(G);
     if (gi < 0) return '';
     var g = L[gi], gp = 'guides.' + gi, dash = '<span class="faint pe-hide">—</span>';
-    var picker = L.length > 1 ? '<div class="chips bf-gpick">' + L.map(function (x, i) {
-      return '<button type="button" class="chip' + (i === gi ? ' on' : '') + '" data-g="' + esc(x.id) + '">' + icon(G.alts[x.alt] ? G.alts[x.alt].icon : '') + esc(x.title.split('｜')[0]) + '</button>';
+    function lvs(x) {   // 從「最低畢業等級」抓出幾等畢業，選單上直接看得到
+      var f = (x.facts || []).filter(function (f) { return /畢業等級/.test(f[0]); })[0];
+      var m = f ? String(f[1]).match(/Lv\.?\s*\d+/g) : null;
+      return m ? m.map(function (t) { return t.replace(/\D/g, ''); }).join('／') + ' 等畢業' : '';
+    }
+    var picker = L.length > 1 ? '<div class="bf-gpick">' + L.map(function (x, i) {
+      return '<button type="button" class="bf-gcard' + (i === gi ? ' on' : '') + '" data-g="' + esc(x.id) + '">' + icon(G.alts[x.alt] ? G.alts[x.alt].icon : '') + '<b>' + esc(x.title.split('｜')[0]) + '</b><small>' + esc(lvs(x)) + '</small></button>';
     }).join('') + '</div>' : '';
     return '<section class="card" id="bf-guide" data-ed="' + gp + '.alt,' + gp + '.cls">' + P.TX('h2', 'buff.guide.h', '📘 各 Buff 機怎麼練') +
       P.TX('p', 'buff.guide.p', '每一隻 Buff 機自己的練功路線、裝備和技能怎麼點。<b>暖金色</b>的等級＝這隻可以畢業了。', 'class="muted small"') + picker +
       '<h3 class="bf-g-title">' + icon(G.alts[g.alt] ? G.alts[g.alt].icon : '') + P.E(gp + '.title', g.title) + '</h3>' +
+      '<nav class="dojo-nav bf-g-nav pe-hide"><a href="#" data-jump="bf-g-route">🗺️ 練功路線</a><a href="#" data-jump="bf-g-gear">🛡️ 裝備</a><a href="#" data-jump="bf-g-skills">📝 技能怎麼點</a><a href="#" data-jump="bf-how">🏃 練最快的方法</a></nav>' +
       '<dl class="bf-g-facts"' + P.L(gp + '.facts') + '>' + g.facts.map(function (f, i) {
         var fp = gp + '.facts.' + i;
         return '<div' + P.R(fp) + '><dt>' + P.E(fp + '.0', f[0]) + '</dt><dd>' + P.E(fp + '.1', f[1]) + '</dd></div>';
@@ -161,11 +171,27 @@
   function render(app) {
     var G = window.BUFFGUIDE, C = window.CLASSES || [];
     document.title = 'Buff 機：祝福技能先練哪隻｜Artale 技能加點站';
+    var tab = tabOf();
     var html = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
       '<section class="hero" id="bf-hero">' + P.TX('h1', 'buff.h1', '🧙 Buff 機：<b>先練哪隻？要練幾隻？</b>') +
       P.TX('p', 'buff.intro', '任何一隻角色把指定技能<b>點滿</b>，整個帳號的角色都能用「祝福的〇〇」。所以 Buff 機只要練到<b>點滿那個技能的等級</b>就好，不用練很高。') +
-      '<nav class="dojo-nav"><a href="#" data-jump="bf-rule">📏 規則</a><a href="#" data-jump="bf-sum">🏁 結論</a><a href="#" data-jump="bf-mine">🎯 依你的職業</a><a href="#" data-jump="bf-all">📋 全部祝福技</a><a href="#" data-jump="bf-guide">📘 各機練法</a><a href="#" data-jump="bf-how">🏃 怎麼練最快</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
+      '</section>' +
+      '<div class="tabs bf-tabs" id="bf-tabs">' + TABS.map(function (t) { return '<a class="tab' + (t[0] === tab ? ' on' : '') + '" href="#/buff/' + t[0] + '"><b>' + t[1] + '</b><span>' + t[2] + '</span></a>'; }).join('') + '</div>' +
 
+      (tab === 'plan' ? 
+      '<section class="card" id="bf-sum">' + P.TX('h2', 'buff.sum.h', '🏁 結論：大部分人這樣練') +
+      P.TX('div', 'buff.sum',
+        '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
+        '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
+        '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>', 'class="bf-sum"') + '</section>' +
+
+      '<section class="card" id="bf-mine" data-ed="alts,key,own">' + P.TX('h2', 'buff.mine.h', '🎯 依你的本尊職業') +
+      P.TX('p', 'buff.mine.p', '點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。', 'class="muted small"') +
+      '<div class="chips bf-cls"><button type="button" class="chip feat' + (cur ? '' : ' on') + '" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
+      C.map(function (c) { return '<button type="button" class="chip feat' + (cur === c.key ? ' on' : '') + '" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<div id="bfOut">' + planHtml(G, cur || null, cur ? (C.filter(function (c) { return c.key === cur; })[0] || {}).name : '') + '</div></section>' : '') +
+
+      (tab === 'all' ?
       '<section class="card" id="bf-rule">' + P.TX('h2', 'buff.rule.h', '📏 先懂 4 條規則') +
       P.TX('div', 'buff.rules',
         '<div><b>點滿就解鎖</b><span>帳號內任一角色把技能點到最高級，全帳號永久解鎖。</span></div>' +
@@ -177,43 +203,32 @@
         '<span><b>精靈的祝福</b>（皇家才有）：反過來看最高等的冒險家角色。</span>' +
         '<span>皇家的「精神強力」（烈焰巫師）、「速度激發」（暗夜行者）點滿，一樣解鎖祝福的精神強化、速度激發，<b>還會加女皇的祝福</b>。所以主教的葉子機選烈焰巫師；速度激發則用刺客拿，因為刺客之後還要練到 77 等拿幸運術，一隻就夠。</span>', 'class="bf-queen"') + '</section>' +
 
-      '<section class="card" id="bf-sum">' + P.TX('h2', 'buff.sum.h', '🏁 結論：大部分人這樣練') +
-      P.TX('div', 'buff.sum',
-        '<div><span class="bf-tag go">先練</span><b>3 隻，都只要 37～41 等</b><span>刺客（速度激發）、狂戰士（激勵）、槍騎兵（神聖之火）。<b>主教</b>再加一隻葉子機，用皇家<b>烈焰巫師</b>練（精神強力＝精神強化）；火毒、冰雷自己就有葉子，不用練。皇家分身還會加你的女皇的祝福。3 倍活動中一兩天就練完。</span></div>' +
-        '<div><span class="bf-tag later">之後</span><b>練等、賺錢再升級</b><span>刺客練到 77 等拿幸運術（楓幣 +60%）；有耐心再練祭司到 81 等拿神聖祈禱（經驗 +25～50%）。</span></div>' +
-        '<div><span class="bf-tag far">看職業</span><b>要 4 轉的</b><span>會心之眼、最終極速、聖騎士防禦要 126～129 等，等於再練一隻主力。但很多職業特別吃會心之眼、最終極速，這些職業就該先練（下面選職業會排好）。</span></div>', 'class="bf-sum"') + '</section>' +
-
-      '<section class="card" id="bf-mine" data-ed="alts,key,own">' + P.TX('h2', 'buff.mine.h', '🎯 依你的本尊職業') +
-      P.TX('p', 'buff.mine.p', '點你的職業，會排出「第幾隻練什麼、練到幾等」：先排<b>職業重點</b>（這個職業特別吃的，依傷害計算和職業屬性判斷），再照通用順序；自己就有的技能會自動跳過。', 'class="muted small"') +
-      '<div class="chips bf-cls"><button type="button" class="chip feat' + (cur ? '' : ' on') + '" data-k=""><img class="bf-av" src="img/orange.svg" alt="">通用</button>' +
-      C.map(function (c) { return '<button type="button" class="chip feat' + (cur === c.key ? ' on' : '') + '" data-k="' + esc(c.key) + '"><img class="bf-av" src="' + esc(c.img) + '" alt="" loading="lazy">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
-      '<div id="bfOut">' + planHtml(G, cur || null, cur ? (C.filter(function (c) { return c.key === cur; })[0] || {}).name : '') + '</div></section>' +
-
       '<section class="card" id="bf-all">' + P.TX('h2', 'buff.all.h', '📋 全部 15 個祝福技能') +
       P.TX('p', 'buff.all.p', '精神強化有兩個職業的技能可以解鎖：烈焰巫師的「精神強力」（紅色葉子）、巫師的「精神強化」（綠色葉子），所以分成兩行。', 'class="muted small"') + tableHtml(G) +
-      P.TX('p', 'buff.all.foot', '「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。', 'class="muted small"') + '</section>' +
+      P.TX('p', 'buff.all.foot', '「幾等拿到」＝照轉職點數算，最快幾等能把技能點滿。效果是 V3 技改後的數字。11/25 新增：防禦消除、聖騎士防禦、自然力重置。', 'class="muted small"') + '</section>' : '') +
 
-      guidesHtml(G) +
+      (tab === 'guide' ? guidesHtml(G) +
 
       '<section class="card" id="bf-how">' + P.TX('h2', 'buff.how.h', '🏃 Buff 機怎麼練最快') +
       P.TX('ul', 'buff.how',
         '<li><b>先練刺客：</b>37 等拿到速度激發後，之後每隻分身一出生就有滿速，練起來都更快。</li>' +
         '<li><b>點技能：</b>先點能打怪的技能，目標技能在剛好夠點的等級一次點滿；Buff 機不用管血量、不用洗點。</li>' +
         '<li><b>趁 3 倍組隊活動（到 12/15）：</b>10～21 打月妙、21～35 打超綠、35 起打 101，37～41 等很快。77～81 等那隻可以找人金勾大帶小。<a href="#/exp">看練等比較 →</a></li>' +
-        '<li><b>錢和裝備：</b>倉庫可以把本尊的錢、裝備給分身；升級箱子送的裝備就夠用。</li>', 'class="bf-how"') + '</section>' +
+        '<li><b>錢和裝備：</b>倉庫可以把本尊的錢、裝備給分身；升級箱子送的裝備就夠用。</li>', 'class="bf-how"') + '</section>' : '') +
 
       '<section class="card" id="cmtCard">' + P.TX('h2', 'buff.cmt.h', '💬 你練了哪些 Buff 機？') +
       P.TX('p', 'buff.cmt.p', '留言寫：本尊職業／練了哪幾隻／練到幾等／哪個祝福最有感。', 'class="muted small"') + '<div id="giscusBox"></div></section>';
     app.innerHTML = html;
+    app.querySelectorAll('.bf-tabs a').forEach(function (a) { a.onclick = function () { keepTabs = true; }; });
     app.querySelectorAll('[data-jump]').forEach(function (a) {
-      a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.jump); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - headH(), behavior: 'smooth' }); };
     });
     // 📘 換看哪一隻的攻略；計畫裡的「📘 怎麼練」直接跳過去
     function showGuide(id) {
       gcur = id;
+      if (tabOf() !== 'guide') { keepTabs = true; location.hash = '#/buff/guide'; return; }
       if (document.querySelector('#app .pe-on') && window.PageEdit) return window.PageEdit.refresh();
       var y = window.scrollY; window.App.render(); window.scrollTo(0, y);
-      var t = document.getElementById('bf-guide'); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 70);
     }
     ['bf-mine', 'bf-guide'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
       var sec = document.getElementById(id); if (!sec) return;
@@ -232,7 +247,10 @@
       };
     });
     if (window.App) window.App.giscus('Buff 機：祝福技能先練哪隻');
-    window.scrollTo(0, 0);
+    var tb = document.getElementById('bf-tabs');
+    if (keepTabs && tb) window.scrollTo(0, Math.min(window.scrollY, tb.getBoundingClientRect().top + window.scrollY - headH()));
+    else window.scrollTo(0, 0);
+    keepTabs = false;
   }
 
   window.BuffGuide = { render: render, plan: plan };
