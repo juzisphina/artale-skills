@@ -2204,6 +2204,13 @@ window.BUFFGUIDE = {
    "sin",
    "spear",
    "berserk"
+  ],
+  "FlameWizard": [
+   "knight",
+   "cleric",
+   "spear",
+   "sin",
+   "berserk"
   ]
  },
  "pick": {
@@ -2225,7 +2232,8 @@ window.BUFFGUIDE = {
    "p3": "go"
   },
   "FlameWizard": {
-   "p1": "c-green"
+   "p1": "c-green",
+   "p2": "go"
   }
  }
 };
