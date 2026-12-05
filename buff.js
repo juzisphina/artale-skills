@@ -140,7 +140,13 @@
         var rc = G.rowc && G.rowc[key || 'all'] && G.rowc[key || 'all']['p' + (i + 1)];   // 管理員選的底色（跟著位置），沒選＝職業重點才橘色
         return '<li' + (rc ? (rc === 'none' ? '' : ' class="rc-' + esc(rc) + '"') : isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '">' + noTag(G, key, i) + icon(A.icon) + (editing ? '<button type="button" class="pe-ui bf-rcbtn ghost" contenteditable="false" data-bfrc="' + (i + 1) + '" title="改這一列的底色">🎨 底色</button>' : '') +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + stepLv(G, a, j) + ' 等</em>拿到 ' + icon(s.nameIn && s.nameIn[a.id] ? s.nameIn[a.id][1] : s.icon) + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + (a.sk.length > 1 ? '<div class="bf-same">這一隻要拿 ' + a.sk.length + ' 個祝福：</div>' : '') +
+          '<div class="bf-steps">' + a.sk.map(function (s, j) {   // 每個祝福自己一行：幾等、圖示、名字、效果
+            var m = s.nameIn && s.nameIn[a.id];
+            return '<div class="bf-step"><em class="bf-step-lv">' + stepLv(G, a, j) + ' 等</em>' + icon(m ? m[1] : s.icon) +
+              '<span><b>' + esc(m ? m[0] : s.n) + '</b>' + (m && m[0] !== s.n ? '<small class="muted">（＝' + esc(s.n) + '）</small>' : '') +
+              '<small class="bf-step-eff">' + esc(String(s.eff).replace(/<[^>]+>/g, '')) + '</small></span></div>';
+          }).join('') + '</div>' +
           '<small class="muted">練到 ' + Math.max.apply(null, a.sk.map(function (s, j) { return stepLv(G, a, j); })) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? note('over', 'ok', '👉 超過 4 個空位也沒關係：' + (lateOnly.length ? lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
