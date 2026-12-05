@@ -55,7 +55,7 @@
     return { g: g, k: s === '' ? [] : s.split('.').map(function (x) { return /^\d+$/.test(x) ? +x : x; }) };
   }
   function getR(r) { var o = window[r.g]; for (var i = 0; i < r.k.length && o != null; i++) o = o[r.k[i]]; return o; }
-  function setR(r, v) { var o = window[r.g]; for (var i = 0; i < r.k.length - 1; i++) o = o[r.k[i]]; o[r.k[r.k.length - 1]] = v; }
+  function setR(r, v) { var o = window[r.g]; for (var i = 0; i < r.k.length - 1; i++) { if (o[r.k[i]] == null || typeof o[r.k[i]] !== 'object') o[r.k[i]] = {}; o = o[r.k[i]]; } o[r.k[r.k.length - 1]] = v; }   // 路徑不存在就建立（例 Buff 機每個職業自己的說明 notes.Bishop.over）
 
   // 編輯中的 HTML 清乾淨：只留粗體、換行、小字、連結和原本有 class 的版面標籤
   var KEEP = { B: 1, I: 1, EM: 1, BR: 1, SMALL: 1, A: 1, SPAN: 1, DIV: 1, P: 1, UL: 1, OL: 1, LI: 1 };

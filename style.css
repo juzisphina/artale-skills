@@ -877,3 +877,32 @@ dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32
 .pe-tagc label:has(input:checked) { background: var(--accent-soft); }
 .pe-tagc input { width: auto !important; margin: 0; }
 .pe-tagc .bf-tag { display: inline-block !important; white-space: nowrap; width: auto !important; }
+/* Buff 頁：＋ 加／減 Buff 機 勾選視窗 */
+.bf-pickbar { margin: 6px 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bf-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; margin: 8px 0; }
+.bf-pick fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 8px; margin: 0; }
+.bf-pick legend { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+.bf-pick label { display: grid; grid-template-columns: auto 22px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 4px 2px; cursor: pointer; }
+.bf-pick label input { grid-row: 1 / 3; width: 18px; height: 18px; margin: 0; }
+.bf-pick label .bf-ic { grid-row: 1 / 3; width: 22px; height: 22px; }
+.bf-pick label small { grid-column: 3; font-size: 12px; }
+.bf-pick label.faint { cursor: default; opacity: .55; }
+.bf-pick .bf-ic { width: 20px; height: 20px; }
+/* 計畫列底色（管理員選） */
+.bf-alts li.rc-go { border-color: var(--accent); background: var(--accent-soft); }
+.bf-alts li.rc-later { border-color: #3B7DD8; background: color-mix(in srgb, #3B7DD8 14%, var(--card)); }
+.bf-alts li.rc-c-green { border-color: #2E9B5E; background: color-mix(in srgb, #2E9B5E 14%, var(--card)); }
+.bf-alts li.rc-c-red { border-color: #D2483F; background: color-mix(in srgb, #D2483F 14%, var(--card)); }
+.bf-alts li.rc-c-purple { border-color: #8A63C9; background: color-mix(in srgb, #8A63C9 16%, var(--card)); }
+.bf-alts li.rc-low { border-color: var(--faint); background: color-mix(in srgb, var(--faint) 14%, var(--card)); }
+.bf-rcbtn { font-size: 12px; padding: 2px 8px; align-self: center; }
+.bf-rcpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.bf-rcpick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.bf-rcsw { display: inline-block; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--line); font-size: 13px; }
+.bf-rcsw.rc-go { border-color: var(--accent); background: var(--accent-soft); }
+.bf-rcsw.rc-later { border-color: #3B7DD8; background: color-mix(in srgb, #3B7DD8 14%, var(--card)); }
+.bf-rcsw.rc-c-green { border-color: #2E9B5E; background: color-mix(in srgb, #2E9B5E 14%, var(--card)); }
+.bf-rcsw.rc-c-red { border-color: #D2483F; background: color-mix(in srgb, #D2483F 14%, var(--card)); }
+.bf-rcsw.rc-c-purple { border-color: #8A63C9; background: color-mix(in srgb, #8A63C9 16%, var(--card)); }
+.bf-rcsw.rc-low { border-color: var(--faint); background: color-mix(in srgb, var(--faint) 14%, var(--card)); }
+.bf-rcsw.rc-auto { border-style: dashed; }

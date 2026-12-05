@@ -148,6 +148,12 @@ for (const s of BG.skills) {
   let L = sk.req; while (E.mainSp(cl, L) < before + P && L < 200) L++;
   ok(L === s.lv, 'Buff：' + s.n + ' 最低 ' + L + ' 等點滿（資料寫 ' + s.lv + '）');
 }
+// 管理員在網站上勾的計畫（pick）、列底色（rowc）、標籤顏色要是看得懂的值
+const TAGOK = ['go', 'later', 'c-green', 'c-red', 'c-purple', 'low', 'far'];
+for (const k in (BG.pick || {})) ok(Array.isArray(BG.pick[k]) && BG.pick[k].every(n => BN.has(n)), 'Buff：pick.' + k + ' 只能是 15 個祝福技能的名字');
+for (const k in (BG.rowc || {})) for (const p in BG.rowc[k]) ok(/^p\d+$/.test(p) && TAGOK.concat('none').includes(BG.rowc[k][p]), 'Buff：rowc.' + k + '.' + p + ' 顏色不對');
+for (const k in (BG.no || {})) for (const p in BG.no[k]) ok(/^p\d+$/.test(p) && TAGOK.includes(BG.no[k][p][1]), 'Buff：no.' + k + '.' + p + ' 顏色不對');
+BG.skills.forEach(s => s.tag && ok(TAGOK.includes(s.tag[1]), 'Buff：' + s.n + ' 標籤顏色不對'));
 // 同一隻分身點滿兩個祝福（烈焰巫師：精神強力＋自然力重置）＝最低幾等
 for (const id in BG.alts) if (BG.alts[id].combo) {
   const cl = SKILLS_BY[srcOf[id]].new, need = {}, byId = {}; let maxSi = 0;
