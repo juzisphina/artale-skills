@@ -75,6 +75,10 @@
     connect();
   }
 
+  // 有滑鼠的電腦：左鍵＝跳對、右鍵＝摔了，不用切換模式（手機照舊用下面兩個按鈕）
+  var MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)');
+  MOUSE.addEventListener && MOUSE.addEventListener('change', function () { render(); });
+
   // ---------- 房間狀態 ----------
   var room = (location.hash.replace('#', '').match(/^[A-Z0-9]{4,8}$/i) || [''])[0].toUpperCase();
   var round = 0, cols = [], peers = {}, brokers = [], me = -1, mode = 'ok';
@@ -137,7 +141,8 @@
         var tag = k === me ? '我' : locked ? '🔒' : takenBy(k) ? '有人了' : ['紅', '綠', '藍', '紫'][k];
         return '<button data-me="' + k + '" class="' + (k === me ? 'on' : '') + (k !== me && (locked || takenBy(k)) ? ' lock' : '') + '" style="background:' + COLORS[k] + '">' + n + '<small>' + tag + '</small></button>';
       }).join('') + '</div>' +
-      '<div class="rj-mode"><button data-mode="ok" class="' + (mode === 'ok' ? 'on' : '') + '">點格子＝✅ 跳對了</button><button data-mode="bad" class="' + (mode === 'bad' ? 'on' : '') + '">點格子＝❌ 摔了</button></div></div></div>';
+      '<div class="rj-mode"><button data-mode="ok" class="' + (mode === 'ok' ? 'on' : '') + '">點格子＝✅ 跳對了</button><button data-mode="bad" class="' + (mode === 'bad' ? 'on' : '') + '">點格子＝❌ 摔了</button></div>' +
+      '<div class="rj-mousehint">🖱️ <b>左鍵</b>＝✅ 跳對了　<b>右鍵</b>＝❌ 摔了</div></div></div>';
     if (me < 0) h += '<p class="notice warn">👇 先在最下面選你是 101～104 哪一個。</p>';
     if (me >= 0) h += '<div class="card"><b>我的路徑（1 → 10 層）</b><div class="rj-path" style="color:' + COLORS[me] + '">' + pathOf(me) + '</div>' +
       '<div class="rj-paths">' + [0, 1, 2, 3].filter(function (k) { return k !== me; }).map(function (k) { return '<span style="color:' + COLORS[k] + '">' + NAMES[k] + '　' + pathOf(k) + '</span>'; }).join('') + '</div>' +
@@ -172,6 +177,7 @@
       '<div class="card rj-tips"><b>💡 怎麼跳最快</b><ul>' +
       '<li>規則：同一層 4 個人的正確格子<b>一定都不一樣</b>。</li>' +
       '<li>全隊約好：<b>先跳格子上有 ⭐ 的</b>（還沒被標、號碼最小的那格）。大家順序一樣，摔的次數最少。</li>' +
+      '<li>用電腦：<b>左鍵＝✅ 跳對了，右鍵＝❌ 摔了</b>；用手機：先選下面的 ✅ / ❌ 再點格子。</li>' +
       '<li><b>摔了也要點 ❌</b>：例如剩 2 格，你在其中一格摔了，另一個人那格就變 100%，不用再猜。</li>' +
       '<li>前 3 個人標好，第 4 個人的格子會自動亮出來（虛線框 100%）。</li>' +
       '<li>格子上的 % ＝ 你跳那格會對的機率。沒人跳之前算不出來誰是哪格，只能靠大家標。</li></ul></div>' +
@@ -199,7 +205,8 @@
       if (takenBy(k)) return toast(NAMES[k] + ' 已經有隊友選了，請選別的');
       me = k; store('rjpq.me.' + room, me); hello(); render(); }; });
     app.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { mode = b.dataset.mode; render(); }; });
-    app.querySelectorAll('.rj-cell').forEach(function (b) { b.onclick = function () { tap(+b.dataset.f, +b.dataset.c); }; });
+    app.querySelectorAll('.rj-cell').forEach(function (b) { b.onclick = function () { tap(+b.dataset.f, +b.dataset.c, MOUSE.matches ? 'ok' : mode); };
+      b.oncontextmenu = function (e) { e.preventDefault(); tap(+b.dataset.f, +b.dataset.c, 'bad'); }; });
     $('#copy').onclick = function () {
       var link = location.href.split('#')[0] + '#' + room;
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast('已複製，貼給隊友就能加入'); }, function () { prompt('複製這個連結給隊友', link); });
@@ -207,7 +214,7 @@
     $('#reset').onclick = function () { if (confirm(lang === 'cn' && converter ? converter('全隊的標記都會清空，確定嗎？') : '全隊的標記都會清空，確定嗎？')) newRound(round + 1, true); };
   }
 
-  function tap(f, c) {
+  function tap(f, c, mode) {
     if (me < 0) return toast('先在上面選你是 101～104 哪一個');
     var mine = cols[me], other = cols.map(function (x) { return x.ok[f]; }).indexOf(c);
     if (mode === 'ok') {
