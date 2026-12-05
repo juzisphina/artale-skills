@@ -2223,6 +2223,9 @@ window.BUFFGUIDE = {
    "p2": "c-red",
    "p1": "c-green",
    "p3": "go"
+  },
+  "FlameWizard": {
+   "p1": "c-green"
   }
  }
 };
