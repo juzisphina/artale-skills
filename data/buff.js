@@ -2217,5 +2217,12 @@ window.BUFFGUIDE = {
    "防禦消除",
    "自然力重置"
   ]
+ },
+ "rowc": {
+  "Bishop": {
+   "p2": "c-red",
+   "p1": "c-green",
+   "p3": "go"
+  }
  }
 };
