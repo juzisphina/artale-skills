@@ -211,5 +211,34 @@ console.log('✓ Buff 機：' + BG.skills.length + ' 個祝福技能');
   console.log('✓ 羅朱跳台推理：8 個情況');
 }
 
+// 囤貨記帳：價格寫法、AI 回覆整理、成交去重、平常價和進出判斷（資料照 12/5 兩張真實截圖）
+{
+  const mctx = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(root, 'market-logic.js'), 'utf8'), mctx);
+  for (const f of ['market.js']) { try { new vm.Script(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { ok(false, f + ' 語法錯誤：' + e.message); } }
+  const MK = mctx.MK, IT = '手套攻擊力卷軸60%';
+  ok(MK.num('6,499,999') === 6499999 && MK.num('(649萬 9,999)') === 6499999 && MK.num('649萬') === 6490000 && MK.num('22E') === 22e8 && MK.num('885W') === 8850000 && MK.num('1億2,000萬') === 1.2e8 && isNaN(MK.num('')), '囤貨：各種價格寫法都讀得懂');
+  ok(MK.fmt(6499999) === '649萬 9,999' && MK.fmt(130000000) === '1億 3,000萬' && MK.fmt(6490000) === '649萬', '囤貨：顯示跟遊戲一樣（649萬 9,999）');
+  const row = (q, total, unit, time, code) => ({ item: IT, qty: q, total, unit, time, code });
+  const dealsAI = { page: 'deals', item: IT, rows: [row('6', '36,000,000', '6,000,000', '2026-12-05 22:25', 'h6erB'), row('3', '18,599,997', '6,199,999', '2026-12-05 23:08', '51SSD'), row('2', '12,400,000', '6,200,000', '2026-12-05 23:00', 'K1mpZD'), row('1', '6,219,999', '6,219,999', '2026-12-05 23:02', 'vucAQ'), row('1', '6,220,000', '6,220,000', '2026-12-05 22:59', 'dsbglE'), row('1', '6,220,000', '6,220,000', '2026-12-05 23:05', 'wExHN'), row('1', '6,220,000', '6,220,000', '2026-12-05 23:10', 'uGhNvB')] };
+  const asksAI = { page: 'asks', item: IT, rows: [row('11', '71,390,000', '6,490,000', '47小時 43分', 'Kbkx5C'), row('6', '38,999,994', '6,499,999', '47小時 47分', 'WtQ3N'), row('1', '6,499,999', '6,499,999', '47小時 48分', 'VyyABE')] };
+  const now = new Date(2026, 11, 5, 23, 30).getTime(), S = MK.empty();
+  const cd = MK.clean(dealsAI);
+  ok(cd.warn.length === 0 && cd.rows.length === 7 && cd.rows[0].t === '2026-12-05 22:25', '囤貨：市價截圖 7 筆成交都讀進來、總價對得上');
+  let m1 = MK.merge(S, cd, now), m2 = MK.merge(S, MK.clean(dealsAI), now + 6e4);
+  ok(m1.added === 7 && m2.added === 0 && m2.dup === 7 && S.deals.length === 7, '囤貨：同一張市價截兩次只記一次');
+  MK.merge(S, MK.clean(asksAI), now);
+  const st = MK.stats(S, IT, now, 7);
+  ok(st.floor === 6490000 && st.pieces === 15 && st.min === 6e6 && st.max === 6220000, '囤貨：最低掛單 649 萬、15 個成交、範圍 600～622 萬');
+  ok(st.sig === 'sell' && st.diff > 0.03, '囤貨：掛單比平常成交貴 → 顯示「可以出」');
+  ok(MK.clean({ page: 'deals', item: 'x', rows: [{ qty: '2', total: '100', unit: '70', time: '亂寫', code: '' }] }).warn.length === 2, '囤貨：總價對不上、沒有時間 → 提醒玩家');
+  const S2 = MK.empty(), imp = MK.importInto(S2, JSON.parse(JSON.stringify(S)));
+  ok(imp.deals === 7 && imp.snaps === 1 && MK.importInto(S2, S).deals === 0, '囤貨：匯入記錄、重複匯入不會多');
+  let bad = false; try { MK.importInto(S2, { x: 1 }); } catch (e) { bad = true; }
+  ok(bad, '囤貨：亂七八糟的檔案匯入會擋下');
+  ok(MK.twTime(MK.timeMs('2026-12-05 22:25')) === '2026-12-05 22:25' && MK.timeMs('2026-12-05 08:00') === Date.UTC(2026, 11, 5), '囤貨：成交時間當台灣時間，換算來回一致');
+  console.log('✓ 囤貨記帳：9 個情況');
+}
+
 console.log(fail ? `\n${fail} 個問題` : '\n全部通過');
 process.exit(fail ? 1 : 0);
