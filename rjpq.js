@@ -139,7 +139,7 @@
       '<li><b>選自己</b>：每個人在畫面最下面選自己的號碼 <b>101～104</b>（一人一個，別人選了的會寫「有人了」）。<b>標過格子就不能換</b>，免得路線亂掉。</li>' +
       '<li><b>跳一格、標一格</b>：<br>🖱️ 電腦：<b>左鍵＝✅ 跳對了</b>，<b>右鍵＝❌ 摔下來了</b>。<br>📱 手機：先按下面「✅ 跳對了」或「❌ 摔了」，再點格子。<br>點錯了？再點同一格一次就取消。</li>' +
       '<li><b>照著跳</b>：左邊有 👉 的那層是你現在要跳的層，先跳有 <b>⭐ 先跳這</b> 的格子。最上面「我的路徑」會自動寫出你 1～10 層的答案。</li>' +
-      '<li><b>下一場</b>：按說明欄最下面的「🔄 開新的一場」，全隊一起清空。</li></ol>' +
+      '<li><b>下一場</b>：按上面「🚪 換房間」旁邊的「🔄 開新的一場」，全隊一起清空。</li></ol>' +
       '<b>格子怎麼看</b><ul class="rj-legend">' +
       '<li><span class="lg" style="background:' + COLORS[0] + ';color:#fff;border-color:transparent">✓</span><span>整格塗滿顏色＝那個人<b>跳對了</b></span></li>' +
       '<li><span class="lg" style="border-style:dashed;border-color:' + COLORS[2] + ';color:' + COLORS[2] + '">100%</span><span>虛線框＝還沒人跳，但<b>已經算出來</b>一定是他的</span></li>' +
@@ -154,7 +154,7 @@
     document.body.classList.add('inroom');
     var h = '<div class="rj-main" id="main">' +
       '<div class="card rj-top"><div class="rj-room">房間 <code>' + esc(room) + '</code><button class="rj-btn" id="copy">📋 複製連結給隊友</button>' +
-      '<button class="rj-btn rj-helpbtn" id="help">📖 說明</button><a class="rj-btn" href="rjpq.html" id="leave">🚪 換房間</a></div>' +
+      '<button class="rj-btn rj-helpbtn" id="help">📖 說明</button><a class="rj-btn" href="rjpq.html" id="leave">🚪 換房間</a><button class="rj-btn" id="reset">🔄 開新的一場</button></div>' +
       '<div class="rj-net" id="net"></div></div>';
     var bar = '<div class="rj-bar"><div class="in"><div class="rj-who">' + NAMES.map(function (n, k) {
         var tag = k === me ? '我' : locked ? '🔒' : takenBy(k) ? '有人了' : ['紅', '綠', '藍', '紫'][k];
@@ -205,7 +205,7 @@
       '<li><b>摔了也要點 ❌</b>：例如剩 2 格，你在其中一格摔了，另一個人那格就變 100%，不用再猜。</li>' +
       '<li>前 3 個人標好，第 4 個人的格子會自動亮出來（虛線框 100%）。</li>' +
       '<li>格子上的 % ＝ 你跳那格會對的機率。沒人跳之前算不出來誰是哪格，只能靠大家標。</li></ul></div>' +
-      '<div class="card"><button class="rj-btn" id="reset">🔄 開新的一場（全隊清空）</button></div></aside>';
+      '</aside>';
     var keep = $('#side') ? $('#side').scrollTop : 0;
     app.innerHTML = h;
     $('#side').scrollTop = keep;
