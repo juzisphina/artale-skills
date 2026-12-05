@@ -933,3 +933,16 @@ li > .bf-wbtn { margin: 0 0 8px; }
   .bf-step { grid-template-columns: 46px 24px 1fr; gap: 6px; padding: 6px 8px; }
   .bf-step .bf-ic { width: 24px; height: 24px; }
 }
+/* 技能小條跟著整列的顏色走：半透明底＋同色細框＋左邊色條＋同色等級膠囊 */
+.bf-alts li { --row: var(--faint); }
+.bf-alts li.key, .bf-alts li.rc-go { --row: var(--accent); }
+.bf-alts li.rc-later { --row: #3B7DD8; }
+.bf-alts li.rc-c-green { --row: #2E9B5E; }
+.bf-alts li.rc-c-red { --row: #D2483F; }
+.bf-alts li.rc-c-purple { --row: #8A63C9; }
+.bf-alts li.rc-low { --row: var(--faint); }
+.bf-step { background: color-mix(in srgb, var(--card) 55%, transparent); border: 1px solid color-mix(in srgb, var(--row) 28%, transparent); border-left: 4px solid var(--row); }
+.bf-step-lv { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: 13.5px; color: #fff; background: var(--row); }
+.bf-alts li:not(.key):not([class*="rc-"]) .bf-step-lv { background: var(--accent); }
+.bf-alts li:not(.key):not([class*="rc-"]) .bf-step { border-left-color: color-mix(in srgb, var(--accent) 55%, var(--line)); border-color: var(--line); border-left-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.bf-steps em.bf-step-lv { color: #fff; margin-right: 0; }
