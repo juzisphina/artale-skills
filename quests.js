@@ -30,7 +30,7 @@
   }
 
   function list(app) {
-    document.title = '特殊任務｜Artale 技能加點站';
+    document.title = '特殊任務｜Artale 攻略站';
     app.innerHTML = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
       '<section class="hero" id="q-list-hero">' + P.TX('h1', 'q.list.h1', '📜 特殊任務 <b>一步一步帶你解</b>') + P.TX('p', 'q.list.p', '只能解一次、獎勵很好、流程又長的任務。每一步都附上要找的 NPC、要打的怪和要收的道具。') + '</section>' +
       '<div class="q-list pe-sec" id="q-all">' + window.QUESTS.map(function (q, i) {
@@ -94,7 +94,7 @@
   }
 
   function detail(app, A, q) {
-    document.title = q.name + '任務｜Artale 技能加點站';
+    document.title = q.name + '任務｜Artale 攻略站';
     var qp = window.QUESTS.indexOf(q) + '.';
     var html = '<p class="crumb"><a href="#/">← 回首頁</a>　<a href="#/quests">📜 全部任務</a></p>' +
       '<section class="hero q-hero" id="q-hero" data-ed="' + qp + 'emo,' + qp + 'facts,' + qp + 'rewards"><div class="q-hero-txt"><h1>' + q.emo + ' <b>' + P.E(qp + 'name', q.name) + '</b> 怎麼拿</h1><p>' + P.E(qp + 'line', q.line) + '</p>' +

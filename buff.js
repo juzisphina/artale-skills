@@ -289,7 +289,7 @@
 
   function render(app) {
     var G = window.BUFFGUIDE, C = window.CLASSES || [];
-    document.title = 'Buff 機：祝福技能先練哪隻｜Artale 技能加點站';
+    document.title = 'Buff 機：祝福技能先練哪隻｜Artale 攻略站';
     var tab = tabOf();
     var html = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
       '<section class="hero" id="bf-hero">' + P.TX('h1', 'buff.h1', '🧙 Buff 機：<b>先練哪隻？要練幾隻？</b>') +

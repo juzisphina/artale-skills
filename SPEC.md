@@ -1,4 +1,4 @@
-# SPEC — Artale 技能加點站
+# SPEC — Artale 攻略站
 
 Goal: a new Artale character should know how to spend SP without research.
 

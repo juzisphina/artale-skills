@@ -47,7 +47,7 @@
   function render(app, A) {
     var D = window.DOJO, S = D.season;
     var st = readCalc();
-    document.title = '武陵道場 Season 2｜Artale 技能加點站';
+    document.title = '武陵道場 Season 2｜Artale 攻略站';
     var left = Math.ceil((Date.parse(S.end) - Date.now()) / 86400000);
     var html =
       '<p class="crumb"><a href="#/">← 回首頁</a></p>' +

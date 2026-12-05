@@ -87,7 +87,7 @@
   function render(app) {
     var G = window.EXPGUIDE, E = G.event;
     var left = Math.ceil((Date.parse(E.to) - Date.now()) / 86400000);
-    document.title = '練等：組隊任務還是刷圖｜Artale 技能加點站';
+    document.title = '練等：組隊任務還是刷圖｜Artale 攻略站';
     var best = G.bands.map(function (b) {
       var rows = b.opts.map(function (o) { return calc(G, b, o); }).sort(function (x, y) { return (y.lmn + y.lmx) - (x.lmn + x.lmx); });
       return { b: b, r: rows };
