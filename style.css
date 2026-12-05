@@ -951,3 +951,6 @@ li > .bf-wbtn { margin: 0 0 8px; }
 .bf-wsel select { font: inherit; font-size: 13px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: inherit; max-width: 190px; }
 .bf-wsel input[type=number] { width: 46px; font: inherit; font-size: 13px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: inherit; }
 .q-route .bf-wsel small { background: none; border: 0; padding: 0; }
+.bf-wgrip { border: 0; background: none; color: var(--accent-ink); cursor: grab; font-size: 14px; padding: 0 2px; touch-action: none; line-height: 1; }
+.bf-wdragging i { opacity: .25; }
+.bf-wstep.pe-dragging { outline: 2px dashed var(--accent); opacity: .85; }

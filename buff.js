@@ -250,7 +250,7 @@
             w.w.filter(function (t) { return t; }).map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
           // 編輯中：每個技能可以改字、✕ 刪；一條路線可以 ＋ 加技能、✕ 刪這條（路線名稱空白＝不顯示）
           return '<div class="q-route"><span class="q-route-k" title="這條路線的名稱，可以留空">' + P.E(wp + '.k', w.k || '') + '</span>' +
-            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span class="bf-wstep">' + stepEd(g, k.job, wp + '.w', t, m) + '<button type="button" class="pe-ui bf-wx" contenteditable="false" data-bfw="del" data-p="' + wp + '.w" data-i="' + m + '" title="刪掉這個技能">✕</button></span>'; }).join('') +
+            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span class="bf-wstep" data-i="' + m + '"><button type="button" class="pe-ui bf-wgrip" contenteditable="false" data-bfdrag="' + wp + '.w" title="按住拖動，改技能順序">⠿</button>' + stepEd(g, k.job, wp + '.w', t, m) + '<button type="button" class="pe-ui bf-wx" contenteditable="false" data-bfw="del" data-p="' + wp + '.w" data-i="' + m + '" title="刪掉這個技能">✕</button></span>'; }).join('') +
             '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="add" data-p="' + wp + '.w" title="在最後加一個技能（從下拉選單換技能、改級數）">＋ 加技能</button>' +
             '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="del" data-p="' + kp + '.ways" data-i="' + j + '">✕ 刪這條</button></div>';
         }).join('') + (sked ? '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="addway" data-p="' + kp + '.ways">＋ 加一條路線</button>' : '') +
@@ -351,6 +351,32 @@
     }
     ['bf-mine', 'bf-guide', 'bf-g-skills'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
       var sec = document.getElementById(id); if (!sec) return;
+      // ⠿ 按住拖動技能，改同一條路線裡的先後（滑鼠、手機都可以）
+      if (id === 'bf-g-skills') sec.addEventListener('pointerdown', function (e) {
+        var h = e.target.closest('[data-bfdrag]'); if (!h) return;
+        e.preventDefault();
+        var step = h.closest('.bf-wstep'), box = step.parentNode, start = +step.dataset.i;
+        function steps() { return Array.prototype.slice.call(box.querySelectorAll(':scope > .bf-wstep')); }
+        box.classList.add('bf-wdragging'); step.classList.add('pe-dragging');
+        try { h.setPointerCapture(e.pointerId); } catch (x) {}
+        function move(ev) {
+          if (ev.clientY < 80) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 60) window.scrollBy(0, 14);
+          var t = document.elementFromPoint(ev.clientX, ev.clientY); t = t && t.closest('.bf-wstep');
+          if (!t || t === step || t.parentNode !== box) return;
+          var all = steps(); if (all.indexOf(step) < all.indexOf(t)) t.after(step); else t.before(step);
+        }
+        function up() {
+          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          var order = steps().map(function (x) { return +x.dataset.i; });
+          window.PageEdit.collect();
+          if (order.join() !== order.slice().sort(function (a, b) { return a - b; }).join()) {
+            var arr = h.dataset.bfdrag.split('.').reduce(function (o, k) { return o[/^\d+$/.test(k) ? +k : k]; }, G), copy = arr.slice();
+            arr.splice.apply(arr, [0, arr.length].concat(order.map(function (i) { return copy[i]; })));
+          }
+          window.PageEdit.redraw();
+        }
+        window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      });
       if (id === 'bf-g-skills') sec.addEventListener('change', function (e) {   // 下拉換技能、改級數：直接寫回資料
         var el = e.target; if (!el.dataset || !(el.dataset.bfsel || el.dataset.bflv)) return;
         window.PageEdit.collect();
