@@ -169,6 +169,7 @@
   function guidesHtml(G) {
     var L = G.guides || [], gi = guideOf(G);
     if (gi < 0) return '';
+    var sked = window.PageEdit && window.PageEdit._state() && window.PageEdit._state().id === 'bf-g-skills';   // 技能怎麼點 正在編輯
     var g = L[gi], gp = 'guides.' + gi, dash = '<span class="faint pe-hide">—</span>';
     function lvs(x) {   // 從「最低畢業等級」抓出幾等畢業，選單上直接看得到
       var f = (x.facts || []).filter(function (f) { return /畢業等級/.test(f[0]); })[0];
@@ -207,9 +208,15 @@
         var kp = gp + '.skills.' + i;
         return '<li' + P.R(kp) + '><b class="bf-g-job">' + P.E(kp + '.job', k.job) + '</b>' + k.ways.map(function (w, j) {
           var wp = kp + '.ways.' + j;
-          return '<div class="q-route">' + (w.k ? '<span class="q-route-k">' + P.E(wp + '.k', w.k) + '</span>' : '') +
-            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span data-ep="' + wp + '.w.' + m + '">' + esc(t) + '</span>'; }).join('') + '</div>';
-        }).join('') + '<p class="small muted">' + P.E(kp + '.note', k.note) + '</p></li>';
+          if (!sked) return '<div class="q-route">' + (w.k ? '<span class="q-route-k">' + esc(w.k) + '</span>' : '') +
+            w.w.filter(function (t) { return t; }).map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+          // 編輯中：每個技能可以改字、✕ 刪；一條路線可以 ＋ 加技能、✕ 刪這條（路線名稱空白＝不顯示）
+          return '<div class="q-route"><span class="q-route-k" title="這條路線的名稱，可以留空">' + P.E(wp + '.k', w.k || '') + '</span>' +
+            w.w.map(function (t, m) { return (m ? '<i>→</i>' : '') + '<span class="bf-wstep"><span data-ep="' + wp + '.w.' + m + '">' + esc(t) + '</span><button type="button" class="pe-ui bf-wx" contenteditable="false" data-bfw="del" data-p="' + wp + '.w" data-i="' + m + '" title="刪掉這個技能">✕</button></span>'; }).join('') +
+            '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="add" data-p="' + wp + '.w" title="在最後加一個技能，格式：技能名稱(點幾級)">＋ 加技能</button>' +
+            '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="del" data-p="' + kp + '.ways" data-i="' + j + '">✕ 刪這條</button></div>';
+        }).join('') + (sked ? '<button type="button" class="pe-ui bf-wbtn" contenteditable="false" data-bfw="addway" data-p="' + kp + '.ways">＋ 加一條路線</button>' : '') +
+          '<p class="small muted">' + P.E(kp + '.note', k.note) + '</p></li>';
       }).join('') + '</ol>' +
       (g.tip ? '<p class="notice ok">💡 ' + P.E(gp + '.tip', g.tip) + '</p>' : '') + '</section>';
   }
@@ -304,10 +311,19 @@
       if (document.querySelector('#app .pe-on') && window.PageEdit) return window.PageEdit.refresh();
       var y = window.scrollY; window.App.render(); window.scrollTo(0, y);
     }
-    ['bf-mine', 'bf-guide'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
+    ['bf-mine', 'bf-guide', 'bf-g-skills'].forEach(function (id) {   // 區塊每次重畫都是新的，掛在區塊上不會重複
       var sec = document.getElementById(id); if (!sec) return;
       sec.addEventListener('click', function (e) {
         var a = e.target.closest('[data-guide]'), b = e.target.closest('.bf-gpick [data-g]');
+        var wb = e.target.closest('[data-bfw]');
+        if (wb) {   // 技能怎麼點：加／刪技能、加／刪路線（先把畫面上改的字收進資料，再改陣列、重畫）
+          e.preventDefault(); window.PageEdit.collect();
+          var arr = wb.dataset.p.split('.').reduce(function (o, k) { return o[/^\d+$/.test(k) ? +k : k]; }, G);
+          if (wb.dataset.bfw === 'del') arr.splice(+wb.dataset.i, 1);
+          else if (wb.dataset.bfw === 'add') arr.push('新技能(1)');
+          else arr.push({ k: '', w: ['新技能(1)'] });
+          return window.PageEdit.redraw();
+        }
         var rcb = e.target.closest('[data-bfrc]');
         if (rcb) { e.preventDefault(); return rowColorForm(G, +rcb.dataset.bfrc); }
         var pk = e.target.closest('[data-bfpick]');

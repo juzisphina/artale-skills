@@ -404,5 +404,7 @@
   }
 
   function refresh() { var s = ed && document.getElementById(ed.id); if (s) collect(s); rerender(); }
-  window.PageEdit = { mount: mount, refresh: refresh, _ref: ref, _clean: clean, _state: function () { return ed; } };
+  // 頁面自己的按鈕（例 Buff 機技能步驟 ＋／✕）：先 collect 收字，改完資料再 redraw（不再收一次，避免位置錯開）
+  function collectNow() { var s = ed && document.getElementById(ed.id); if (s) collect(s); }
+  window.PageEdit = { mount: mount, refresh: refresh, collect: collectNow, redraw: function () { rerender(); }, _ref: ref, _clean: clean, _state: function () { return ed; } };
 })();

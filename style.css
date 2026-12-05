@@ -906,3 +906,9 @@ dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32
 .bf-rcsw.rc-c-purple { border-color: #8A63C9; background: color-mix(in srgb, #8A63C9 16%, var(--card)); }
 .bf-rcsw.rc-low { border-color: var(--faint); background: color-mix(in srgb, var(--faint) 14%, var(--card)); }
 .bf-rcsw.rc-auto { border-style: dashed; }
+/* 路線標籤裡面的可編輯字：不要再套一層白底（之前橘底＋白底，字看不到） */
+.q-route .q-route-k span, .q-route .bf-wstep span { background: none; border: 0; padding: 0; border-radius: 0; color: inherit; }
+.q-route .bf-wstep { display: inline-flex; align-items: center; gap: 4px; }
+.bf-wx { border: 0; background: none; color: #D2483F; font-size: 12px; padding: 0 2px; cursor: pointer; line-height: 1; }
+.bf-wbtn { font-size: 12px; padding: 2px 8px; border-radius: 8px; border: 1px dashed var(--accent); background: none; color: var(--accent-ink); cursor: pointer; }
+li > .bf-wbtn { margin: 0 0 8px; }
