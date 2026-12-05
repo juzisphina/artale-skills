@@ -21,6 +21,7 @@
   .rj-who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .rj-who button { border: 3px solid transparent; border-radius: 12px; padding: 5px 0; font: inherit; font-weight: 900; font-size: 16px; color: #fff; cursor: pointer; opacity: .55; }
   .rj-who button.on { opacity: 1; border-color: var(--ink); box-shadow: 0 0 0 2px var(--card) inset; }
+  .rj-who button.lock { opacity: .25; cursor: not-allowed; }
   .rj-who small { display: block; font-size: 11px; font-weight: 700; opacity: .9; }
   .rj-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
   .rj-row.cur .rj-fl { color: var(--accent-ink); font-size: 13px; }
@@ -68,6 +69,6 @@
 <main class="rj" id="app"></main>
 <div class="rj-toast" id="toast"></div>
 <script src="rjpq-logic.js?v=1"></script>
-<script src="rjpq.js?v=1"></script>
+<script src="rjpq.js?v=2"></script>
 </body>
 </html>

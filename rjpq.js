@@ -100,13 +100,18 @@
       return;
     }
     m = key.match(/^hi\/(.+)$/);
-    if (m && m[1] !== myId) { peers[m[1]] = { c: d.c, at: Date.now() }; renderNet(); }
+    if (m && m[1] !== myId) { var was = peers[m[1]] && peers[m[1]].c; peers[m[1]] = { c: d.c, at: Date.now() }; if (was !== d.c) render(); else renderNet(); }
   }
   function newRound(r, mine) {
     round = r; cols = blank(r);
     if (mine) { pubAll('round', { r: r, t: Date.now() }, true); for (var k = 0; k < 4; k++) pubAll('c/' + k, cols[k], true); }
     render();
   }
+
+  // 這個顏色這一輪有沒有標過東西（標過就不能換顏色，不然路線會亂）
+  function used(k) { var c = cols[k]; return c.ok.some(function (x) { return x >= 0; }) || c.bad.some(function (x) { return x; }); }
+  // 有沒有別的在線玩家正在用這個顏色
+  function takenBy(k) { var now = Date.now(); for (var id in peers) if (peers[id].c === k && now - peers[id].at < 45000) return true; return false; }
 
   // ---------- 推理 ----------
   function rowOf(f) { return { ok: cols.map(function (c) { return c.ok[f]; }), bad: cols.map(function (c) { return c.bad[f]; }) }; }
@@ -124,11 +129,13 @@
   // ---------- 畫面 ----------
   function render() {
     if (!room) return home();
+    var locked = me >= 0 && used(me);
     var h = '<h1>🎯 羅朱跳台小幫手</h1>' +
       '<div class="card"><div class="rj-room">房間 <code>' + esc(room) + '</code><button class="rj-btn" id="copy">📋 複製連結給隊友</button></div>' +
       '<div class="rj-net" id="net"></div></div>' +
       '<div class="rj-bar"><div class="in"><div class="rj-who">' + NAMES.map(function (n, k) {
-        return '<button data-me="' + k + '" class="' + (k === me ? 'on' : '') + '" style="background:' + COLORS[k] + '">' + n + '<small>' + (k === me ? '我' : ['紅', '綠', '藍', '紫'][k]) + '</small></button>';
+        var tag = k === me ? '我' : locked ? '🔒' : takenBy(k) ? '有人了' : ['紅', '綠', '藍', '紫'][k];
+        return '<button data-me="' + k + '" class="' + (k === me ? 'on' : '') + (k !== me && (locked || takenBy(k)) ? ' lock' : '') + '" style="background:' + COLORS[k] + '">' + n + '<small>' + tag + '</small></button>';
       }).join('') + '</div>' +
       '<div class="rj-mode"><button data-mode="ok" class="' + (mode === 'ok' ? 'on' : '') + '">點格子＝✅ 跳對了</button><button data-mode="bad" class="' + (mode === 'bad' ? 'on' : '') + '">點格子＝❌ 摔了</button></div></div></div>';
     if (me < 0) h += '<p class="notice warn">👇 先在最下面選你是 101～104 哪一個。</p>';
@@ -185,7 +192,12 @@
   }
 
   function bind() {
-    app.querySelectorAll('[data-me]').forEach(function (b) { b.onclick = function () { me = +b.dataset.me; store('rjpq.me.' + room, me); hello(); render(); }; });
+    app.querySelectorAll('[data-me]').forEach(function (b) { b.onclick = function () {
+      var k = +b.dataset.me;
+      if (k === me) return;
+      if (me >= 0 && used(me)) return toast('你這輪已經用 ' + NAMES[me] + ' 標了格子，不能換顏色（要換請按「重新開始」）');
+      if (takenBy(k)) return toast(NAMES[k] + ' 已經有隊友選了，請選別的');
+      me = k; store('rjpq.me.' + room, me); hello(); render(); }; });
     app.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { mode = b.dataset.mode; render(); }; });
     app.querySelectorAll('.rj-cell').forEach(function (b) { b.onclick = function () { tap(+b.dataset.f, +b.dataset.c); }; });
     $('#copy').onclick = function () {
