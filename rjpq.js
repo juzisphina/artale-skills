@@ -132,14 +132,14 @@
 
   // ---------- 畫面 ----------
   // 使用說明（首頁和房間裡共用）
-  var guideOpen = true;
+  var sideOpen = false;
   function guide() {
     return '<ol class="rj-steps">' +
       '<li><b>開房</b>：一個人按「建立新房間」，再按「📋 複製連結給隊友」，貼到隊伍聊天。隊友點連結就進同一個房間。</li>' +
       '<li><b>選自己</b>：每個人在畫面最下面選自己的號碼 <b>101～104</b>（一人一個，別人選了的會寫「有人了」）。<b>標過格子就不能換</b>，免得路線亂掉。</li>' +
       '<li><b>跳一格、標一格</b>：<br>🖱️ 電腦：<b>左鍵＝✅ 跳對了</b>，<b>右鍵＝❌ 摔下來了</b>。<br>📱 手機：先按下面「✅ 跳對了」或「❌ 摔了」，再點格子。<br>點錯了？再點同一格一次就取消。</li>' +
       '<li><b>照著跳</b>：左邊有 👉 的那層是你現在要跳的層，先跳有 <b>⭐ 先跳這</b> 的格子。最上面「我的路徑」會自動寫出你 1～10 層的答案。</li>' +
-      '<li><b>下一場</b>：按最底下「🔄 開新的一場」，全隊一起清空。</li></ol>' +
+      '<li><b>下一場</b>：按說明欄最下面的「🔄 開新的一場」，全隊一起清空。</li></ol>' +
       '<b>格子怎麼看</b><ul class="rj-legend">' +
       '<li><span class="lg" style="background:' + COLORS[0] + ';color:#fff;border-color:transparent">✓</span><span>整格塗滿顏色＝那個人<b>跳對了</b></span></li>' +
       '<li><span class="lg" style="border-style:dashed;border-color:' + COLORS[2] + ';color:' + COLORS[2] + '">100%</span><span>虛線框＝還沒人跳，但<b>已經算出來</b>一定是他的</span></li>' +
@@ -151,23 +151,26 @@
   function render() {
     if (!room) return home();
     var locked = me >= 0 && used(me);
-    var h = '<h1>🎯 羅朱跳台小幫手</h1>' +
-      '<div class="card"><div class="rj-room">房間 <code>' + esc(room) + '</code><button class="rj-btn" id="copy">📋 複製連結給隊友</button></div>' +
-      '<div class="rj-net" id="net"></div></div>' +
-      '<details class="card rj-guide" id="guide"' + (guideOpen ? ' open' : '') + '><summary><b>📖 怎麼用？（第一次用先看這裡）</b></summary>' + guide() + '</details>' +
-      '<div class="rj-bar"><div class="in"><div class="rj-who">' + NAMES.map(function (n, k) {
+    document.body.classList.add('inroom');
+    var h = '<div class="rj-main" id="main">' +
+      '<div class="card rj-top"><div class="rj-room">房間 <code>' + esc(room) + '</code><button class="rj-btn" id="copy">📋 複製連結給隊友</button>' +
+      '<button class="rj-btn rj-helpbtn" id="help">📖 說明</button><a class="rj-btn" href="rjpq.html" id="leave">🚪 換房間</a></div>' +
+      '<div class="rj-net" id="net"></div></div>';
+    var bar = '<div class="rj-bar"><div class="in"><div class="rj-who">' + NAMES.map(function (n, k) {
         var tag = k === me ? '我' : locked ? '🔒' : takenBy(k) ? '有人了' : ['紅', '綠', '藍', '紫'][k];
         return '<button data-me="' + k + '" class="' + (k === me ? 'on' : '') + (k !== me && (locked || takenBy(k)) ? ' lock' : '') + '" style="background:' + COLORS[k] + '">' + n + '<small>' + tag + '</small></button>';
       }).join('') + '</div>' +
       '<div class="rj-mode"><button data-mode="ok" class="' + (mode === 'ok' ? 'on' : '') + '">點格子＝✅ 跳對了</button><button data-mode="bad" class="' + (mode === 'bad' ? 'on' : '') + '">點格子＝❌ 摔了</button></div>' +
       '<div class="rj-mousehint">🖱️ <b>左鍵</b>＝✅ 跳對了　<b>右鍵</b>＝❌ 摔了</div></div></div>';
-    if (me < 0) h += '<p class="notice warn">👇 先在最下面選你是 101～104 哪一個。</p>';
-    if (me >= 0) h += '<div class="card"><b>我的路徑（1 → 10 層）</b><div class="rj-path" style="color:' + COLORS[me] + '">' + pathOf(me) + '</div>' +
+    if (me < 0) h += '<p class="notice warn rj-pick">👇 先在最下面選你是 101～104 哪一個。</p>';
+    var pathCard = '';
+    if (me >= 0) pathCard = '<div class="card rj-pathcard"><b>我的路徑（1 → 10 層）</b><div class="rj-path" style="color:' + COLORS[me] + '">' + pathOf(me) + '</div>' +
       '<div class="rj-paths">' + [0, 1, 2, 3].filter(function (k) { return k !== me; }).map(function (k) { return '<span style="color:' + COLORS[k] + '">' + NAMES[k] + '　' + pathOf(k) + '</span>'; }).join('') + '</div>' +
       '<p class="muted small" style="margin:4px 0 0">虛線底的數字＝還沒人標，但已經推得出來。</p></div>';
+    h += pathCard.replace('rj-pathcard', 'rj-pathcard in-main') + '<div class="card rj-gridcard">';
     var cur = -1;
     if (me >= 0) for (var g = 0; g < FLOORS && cur < 0; g++) { var rg = rowOf(g); if (rg.ok[me] < 0 && RJ.sure(rg.ok, rg.bad)[me] < 0) cur = g; }
-    h += '<div class="card"><div class="rj-grid">';
+    h += '<div class="rj-grid">';
     for (var f = FLOORS - 1; f >= 0; f--) {
       var r = rowOf(f), pr = RJ.probs(r.ok, r.bad), sure = RJ.sure(r.ok, r.bad), best = me >= 0 ? RJ.suggest(r.ok, r.bad, me) : -1;
       var done = r.ok.every(function (x) { return x >= 0; }) || sure.every(function (x) { return x >= 0; });
@@ -191,15 +194,21 @@
       }
       h += '</div>' + (pr.broken ? '<div class="rj-bad">⚠️ 第 ' + (f + 1) + ' 層的標記互相矛盾，有人點錯了，檢查一下。</div>' : '');
     }
-    h += '</div></div>' +
+    h += '</div></div>' + bar + '</div>' +
+      '<aside class="rj-side' + (sideOpen ? ' open' : '') + '" id="side">' +
+      pathCard.replace('rj-pathcard', 'rj-pathcard in-side') +
+      '<div class="rj-sidehead"><b>📖 怎麼用</b><button class="rj-btn" id="sideClose">✕ 知道了，開始用</button></div>' +
+      '<div class="card rj-guide">' + guide() + '</div>' +
       '<div class="card rj-tips"><b>💡 怎麼跳最快</b><ul>' +
       '<li>規則：同一層 4 個人的正確格子<b>一定都不一樣</b>。</li>' +
       '<li>全隊約好：<b>先跳格子上有 ⭐ 的</b>（還沒被標、號碼最小的那格）。大家順序一樣，摔的次數最少。</li>' +
       '<li><b>摔了也要點 ❌</b>：例如剩 2 格，你在其中一格摔了，另一個人那格就變 100%，不用再猜。</li>' +
       '<li>前 3 個人標好，第 4 個人的格子會自動亮出來（虛線框 100%）。</li>' +
       '<li>格子上的 % ＝ 你跳那格會對的機率。沒人跳之前算不出來誰是哪格，只能靠大家標。</li></ul></div>' +
-      '<div class="card"><button class="rj-btn" id="reset">🔄 開新的一場（全隊清空）</button></div>';
+      '<div class="card"><button class="rj-btn" id="reset">🔄 開新的一場（全隊清空）</button></div></aside>';
+    var keep = $('#side') ? $('#side').scrollTop : 0;
     app.innerHTML = h;
+    $('#side').scrollTop = keep;
     renderNet();
     bind();
     conv(app);
@@ -221,7 +230,8 @@
       if (me >= 0 && used(me)) return toast('你這輪已經用 ' + NAMES[me] + ' 標了格子，不能換顏色（要換請按「重新開始」）');
       if (takenBy(k)) return toast(NAMES[k] + ' 已經有隊友選了，請選別的');
       me = k; store('rjpq.me.' + room, me); hello(); render(); }; });
-    $('#guide').ontoggle = function () { guideOpen = this.open; };
+    $('#help').onclick = function () { sideOpen = true; $('#side').classList.add('open'); };
+    $('#sideClose').onclick = function () { sideOpen = false; $('#side').classList.remove('open'); };
     app.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { mode = b.dataset.mode; render(); }; });
     app.querySelectorAll('.rj-cell').forEach(function (b) { b.onclick = function () { tap(+b.dataset.f, +b.dataset.c, MOUSE.matches ? 'ok' : mode); };
       b.oncontextmenu = function (e) { e.preventDefault(); tap(+b.dataset.f, +b.dataset.c, 'bad'); }; });
@@ -250,6 +260,7 @@
   function hello() { if (room) pubAll('hi/' + myId, { c: me, t: Date.now() }, false); }
 
   function home() {
+    document.body.classList.remove('inroom');
     app.innerHTML = '<h1>🎯 羅朱跳台小幫手</h1>' +
       '<p class="muted">羅密歐與茱麗葉組隊第 6 關（研究室走廊）用。4 個人即時同步，<b>摔了也能標</b>，自動推出剩下的格子和機率。</p>' +
       '<div class="card"><button class="rj-btn big" id="mk">✨ 建立新房間</button>' +
@@ -268,7 +279,7 @@
     room = (location.hash.replace('#', '').match(/^[A-Z0-9]{4,8}$/i) || [''])[0].toUpperCase();
     round = 0; cols = blank(0); peers = {};
     var saved = store('rjpq.me.' + room); me = saved === null || saved === '' ? -1 : +saved;
-    guideOpen = me < 0;
+    sideOpen = me < 0;
     if (room) {
       document.title = '羅朱跳台 ' + room + '｜Artale 橘子攻略站';
       if (!brokers.length) brokers = BROKERS.map(function (b) { return new Broker(b[0], b[1], function (t, s) { if (t.indexOf(BASE + room + '/') === 0) onMsg(t, s); }, function () { renderNet(); if (brokers.some(function (x) { return x.on; })) hello(); }); });
