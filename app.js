@@ -128,7 +128,7 @@
     { k: 'dojo', h: '#F07A3A', t: '武陵道場 Season 2', s: '47 層分數・停層計算・硬幣商店' },
     { k: 'exp', h: '#4F9A55', t: '練等比較', s: '組隊任務 vs 刷圖・經驗任務獎勵' },
     { k: 'buff', h: '#8A63C9', t: 'Buff 機', s: '祝福技能先練哪隻・要練幾隻' },
-    { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・一步一步附路線圖' }
+    { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・賺卷軸，一步一步附路線圖' }
   ];
   function renderHome(keep) {
     var admin = !!(window.Admin && window.Admin.on());

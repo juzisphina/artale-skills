@@ -954,3 +954,8 @@ li > .bf-wbtn { margin: 0 0 8px; }
 .bf-wgrip { border: 0; background: none; color: var(--accent-ink); cursor: grab; font-size: 14px; padding: 0 2px; touch-action: none; line-height: 1; }
 .bf-wdragging i { opacity: .25; }
 .bf-wstep.pe-dragging { outline: 2px dashed var(--accent); opacity: .85; }
+
+/* 一頁好幾個任務：材料表分組、步驟分段 */
+.q-tbl tr.q-grp th { text-align: left; background: var(--accent-soft); color: var(--ink); font-size: 14px; padding: 8px 10px; }
+.q-step.has-part { border-top: 0; padding-top: 18px; scroll-margin-top: 80px; }
+.q-step .q-part { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); border-left: 5px solid var(--accent); font-size: 17px;}

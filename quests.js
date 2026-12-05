@@ -34,7 +34,7 @@
     app.innerHTML = '<p class="crumb"><a href="#/">← 回首頁</a></p>' +
       '<section class="hero" id="q-list-hero">' + P.TX('h1', 'q.list.h1', '📜 特殊任務 <b>一步一步帶你解</b>') + P.TX('p', 'q.list.p', '只能解一次、獎勵很好、流程又長的任務。每一步都附上要找的 NPC、要打的怪和要收的道具。') + '</section>' +
       '<div class="q-list pe-sec" id="q-all">' + window.QUESTS.map(function (q, i) {
-        return '<a class="q-card" href="#/quests/' + q.id + '"><div class="pic">' + sprites(q, q.rewards) + '</div>' +
+        return '<a class="q-card" href="#/quests/' + q.id + '"><div class="pic">' + sprites(q, q.cardRewards || q.rewards) + '</div>' +
           '<div class="body"><h3>' + q.emo + ' ' + P.E(i + '.name', q.name) + '</h3><p class="muted small">' + P.E(i + '.line', q.line) + '</p></div></a>';
       }).join('') + '</div>' +
       '<p class="muted small">想看哪個任務的攻略？到任務頁最下面留言告訴我們。</p>';
@@ -76,7 +76,7 @@
     }
     if (q.mats) {
       h += '<div class="tbl-wrap"><table class="dojo-tbl q-tbl"><thead><tr><th>材料</th><th>打誰／去哪</th><th>注意</th></tr></thead><tbody' + P.L(qp + 'mats') + '>' +
-        q.mats.map(function (m, i) { var mp = qp + 'mats.' + i; return '<tr' + (m.lock ? ' class="q-lock"' : '') + P.R(mp) + '><td class="l"><span class="q-ic">' + pic(q, m.icon, m.name) + '</span><b>' + P.E(mp + '.name', m.name) + '</b> ×' + m.n + '</td><td class="l"><span class="q-ic">' + pic(q, m.mob, '') + '</span>' + P.E(mp + '.from', m.from) + '</td><td class="l">' + P.E(mp + '.note', m.note || '') + '</td></tr>'; }).join('') +
+        q.mats.map(function (m, i) { var mp = qp + 'mats.' + i; return (m.g ? '<tr class="q-grp"><th colspan="3">' + P.E(mp + '.g', m.g) + '</th></tr>' : '') + '<tr' + (m.lock ? ' class="q-lock"' : '') + P.R(mp) + '><td class="l"><span class="q-ic">' + pic(q, m.icon, m.name) + '</span><b>' + P.E(mp + '.name', m.name) + '</b> ×' + m.n + '</td><td class="l"><span class="q-ic">' + pic(q, m.mob, '') + '</span>' + P.E(mp + '.from', m.from) + '</td><td class="l">' + P.E(mp + '.note', m.note || '') + '</td></tr>'; }).join('') +
         '</tbody></table></div>';
     }
     return h + (q.prepNote ? '<p class="muted small">' + P.E(qp + 'prepNote', q.prepNote) + '</p>' : '') + '</section>';
@@ -100,7 +100,7 @@
       '<section class="hero q-hero" id="q-hero" data-ed="' + qp + 'emo,' + qp + 'facts,' + qp + 'rewards"><div class="q-hero-txt"><h1>' + q.emo + ' <b>' + P.E(qp + 'name', q.name) + '</b> 怎麼拿</h1><p>' + P.E(qp + 'line', q.line) + '</p>' +
       '<dl class="q-facts">' + q.facts.map(function (f, i) { return '<dt>' + P.E(qp + 'facts.' + i + '.0', f[0]) + '</dt><dd>' + P.E(qp + 'facts.' + i + '.1', f[1]) + '</dd>'; }).join('') + '</dl></div>' +
       '<div class="q-hero-pic"><p class="muted small">' + (q.rewardNote ? P.E(qp + 'rewardNote', q.rewardNote) : '獎勵') + '</p>' + sprites(q, q.rewards, 'big') + '</div>' +
-      '<nav class="dojo-nav">' + [['q-who', '🙋 要不要解'], ['q-items', '🎒 先準備'], ['q-steps', '🧭 步驟'], q.spots ? ['q-map', '📍 放供品位置'] : null, ['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']].filter(Boolean)
+      '<nav class="dojo-nav">' + [['q-who', '🙋 要不要解'], ['q-items', '🎒 先準備'], ['q-steps', '🧭 步驟'], q.spots ? ['q-map', '📍 放供品位置'] : null].concat(q.steps.map(function (s, i) { return s.part ? ['q-part-' + i, s.part] : null; }), [['q-stuck', '❓ 卡關'], ['cmtCard', '💬 留言']]).filter(Boolean)
         .map(function (x) { return '<a href="#" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></section>' +
 
       '<section class="card" id="q-who">' + P.TX('h2', 'q.who.h', '🙋 誰要解') + '<div class="q-who"' + P.L(qp + 'who') + '>' + q.who.map(function (w, i) {
@@ -112,7 +112,7 @@
       '<section class="card" id="q-steps"><h2>🧭 照順序解 <span class="muted">共 ' + q.steps.length + ' 步</span></h2>' + routeMapHtml(q, qp) + '<ol class="q-steps"' + P.L(qp + 'steps') + '>' +
       q.steps.map(function (s, i) {
         var sp = qp + 'steps.' + i;
-        return '<li class="q-step' + (s.pics ? '' : ' nopic') + '"' + P.R(sp) + '><div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + P.E(sp + '.t', s.t) + '</h3>' +
+        return '<li class="q-step' + (s.pics ? '' : ' nopic') + (s.part ? ' has-part' : '') + '"' + (s.part ? ' id="q-part-' + i + '"' : '') + P.R(sp) + '>' + (s.part ? '<h3 class="q-part">' + P.E(sp + '.part', s.part) + '</h3>' : '') + '<div class="q-num">' + (i + 1) + '</div><div class="q-body"><h3>' + P.E(sp + '.t', s.t) + '</h3>' +
           '<p class="q-where">📍 ' + P.E(sp + '.map', s.map) + '</p>' + (s.route ? routeHtml(s.route, sp + '.route') : '') + '<p>' + P.EH(sp + '.d', s.d) + '</p>' + (s.tip ? '<p class="q-tip">💡 ' + P.E(sp + '.tip', s.tip) + '</p>' : '') + '</div>' +
           (s.pics ? sprites(q, s.pics, 'q-pic') : '') + '</li>';
       }).join('') + '</ol></section>' +
