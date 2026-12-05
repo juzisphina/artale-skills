@@ -59,6 +59,13 @@
     var v = G.no && G.no[key || 'all'] && G.no[key || 'all']['p' + (i + 1)];
     return '<span class="bf-no' + (v ? ' ' + esc(v[1]) : '') + '" data-etagv="no.' + (key || 'all') + '.p' + (i + 1) + '">' + (v ? esc(v[0]) : '第' + (i + 1) + '<br>隻') + '</span>';
   }
+  // 同一隻要點滿兩個祝福（combo 等級）：comboOf 寫是哪兩個，沒寫＝這隻的全部祝福技能（烈焰巫師）
+  function comboNames(G, id) { var A = G.alts[id]; return A.comboOf || G.skills.filter(function (x) { return x.alt === id; }).map(function (x) { return x.n; }); }
+  // 計畫第 j 步幾等：這一步和前一步剛好是同一組（例 打火機 禦魔陣→神聖之火），兩個都點滿要 combo 等
+  function stepLv(G, a, j) {
+    var A = G.alts[a.id], s = a.sk[j], N = A.combo ? comboNames(G, a.id) : [];
+    return j && A.combo && N.indexOf(s.n) >= 0 && a.sk.slice(0, j).some(function (x) { return N.indexOf(x.n) >= 0; }) ? Math.max(A.combo, s.lv) : s.lv;
+  }
   function planHtml(G, key, name) {
     var p = plan(G, key);
     var lateOnly = p.alts.filter(function (a) { return !(G.alts[a.id].cyg && p.exp) && a.sk.every(function (s) { return s.lv <= 41; }); });
@@ -69,8 +76,8 @@
         var A = G.alts[a.id], top = a.sk[a.sk.length - 1], isKey = a.sk.some(function (s) { return p.key.indexOf(s) >= 0; });
         return '<li' + (isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '">' + noTag(G, key, i) + icon(A.icon) +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + (j && A.combo ? A.combo : s.lv) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
-          '<small class="muted">練到 ' + (a.sk.length > 1 && A.combo ? A.combo : top.lv) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
+          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + stepLv(G, a, j) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          '<small class="muted">練到 ' + Math.max.apply(null, a.sk.map(function (s, j) { return stepLv(G, a, j); })) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? '<p class="notice ok">👉 超過 4 個空位也沒關係：' + lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
         ' 這種只要練到 41 等以下的，<b>解鎖後就可以刪角</b>（祝福技能永久保留），空出來的欄位再練下一隻。</p>'
@@ -146,9 +153,9 @@
   }
 
   // 誰練：哪隻分身、幾等拿到；同一隻要點滿兩個祝福技能時，提醒兩個都點滿要幾等
-  function whoHtml(G, altId, lv) {
+  function whoHtml(G, altId, lv, sn) {
     var A = G.alts[altId], altN = esc(lv < 70 ? A.n.split(' → ')[0] : A.n.split(' → ').pop());
-    var both = A.combo ? G.skills.filter(function (x) { return x.alt === altId; }).map(function (x) { return '「' + esc(x.nameIn && x.nameIn[altId] ? x.nameIn[altId][0] : x.n) + '」'; }) : [];
+    var both = A.combo && sn && comboNames(G, altId).indexOf(sn) >= 0 ? G.skills.filter(function (x) { return x.alt === altId && comboNames(G, altId).indexOf(x.n) >= 0; }).map(function (x) { return '「' + esc(x.nameIn && x.nameIn[altId] ? x.nameIn[altId][0] : x.n) + '」'; }) : [];
     var comboTip = both.length > 1 ? '<small class="bf-combo">⚠️ 同一隻' + altN + '要' + both.join('和') + '兩個都點滿：<b>' + A.combo + ' 等</b>（不是 ' + lv + ' 等）</small>' : '';
     return '<b>' + altN + '</b><br><em class="bf-lv">' + (comboTip ? '只點這個：' : '') + lv + ' 等拿到</em>' + comboTip;
   }
@@ -159,7 +166,7 @@
     var rows = [];
     G.skills.forEach(function (s, i) {
       var nm = s.nameIn && s.nameIn[s.alt], sp = 'skills.' + i;
-      rows.push({ s: s, p: sp, np: nm ? null : sp + '.n', n: nm ? nm[0] : s.n, ic: nm ? nm[1] : s.icon, who: whoHtml(G, s.alt, s.lv), why: s.why, wp: sp + '.why', other: s.also && s.also[0].sk });
+      rows.push({ s: s, p: sp, np: nm ? null : sp + '.n', n: nm ? nm[0] : s.n, ic: nm ? nm[1] : s.icon, who: whoHtml(G, s.alt, s.lv, s.n), why: s.why, wp: sp + '.why', other: s.also && s.also[0].sk });
       (s.also || []).forEach(function (o, j) { var op = sp + '.also.' + j; rows.push({ s: s, p: op, np: op + '.sk', n: o.sk, ic: o.icon, who: '<b>' + P.E(op + '.n', o.n) + '</b><br><em class="bf-lv">' + o.lv + ' 等拿到</em>', why: o.why, wp: op + '.why', other: nm ? nm[0] : s.n }); });
     });
     return '<div class="tbl-wrap"><table class="dojo-tbl bf-tbl"><thead><tr><th>祝福技能</th><th>效果</th><th>誰練、幾等拿到</th><th>誰用得到</th></tr></thead><tbody' + P.L('skills') + '>' +

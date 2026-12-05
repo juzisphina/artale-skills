@@ -24,7 +24,12 @@ window.BUFFGUIDE = {
   "spear": {
    "n": "槍騎兵 → 龍騎士",
    "job": "劍士（黑騎線）",
-   "icon": "holyFire"
+   "icon": "holyFire",
+   "combo": 47,
+   "comboOf": [
+    "神聖之火",
+    "禦魔陣"
+   ]
   },
   "flame": {
    "n": "烈焰巫師",

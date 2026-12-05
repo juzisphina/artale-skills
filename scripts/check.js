@@ -152,7 +152,7 @@ for (const s of BG.skills) {
 for (const id in BG.alts) if (BG.alts[id].combo) {
   const cl = SKILLS_BY[srcOf[id]].new, need = {}, byId = {}; let maxSi = 0;
   cl.stages.forEach(st => st.skills.forEach(x => byId[x.id] = x));
-  const names = BG.skills.filter(s => s.alt === id).map(s => s.n);
+  const names = BG.alts[id].comboOf || BG.skills.filter(s => s.alt === id).map(s => s.n);
   cl.stages.forEach((st, i) => st.skills.forEach(x => { if (names.includes(BG.alias[x.name] || x.name)) { maxSi = Math.max(maxSi, i); (function add(y, lv) { need[y.id] = Math.max(need[y.id] || 0, lv); for (const p in (y.pre || {})) if (byId[p]) add(byId[p], y.pre[p]); })(x, x.max); } }));
   const P = Object.values(need).reduce((a, b) => a + b, 0), before = maxSi >= 2 ? cl.req[maxSi - 2] : 0;
   let L = 10; while (E.mainSp(cl, L) < before + P && L < 200) L++;
