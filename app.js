@@ -132,7 +132,7 @@
   ];
   function renderHome(keep) {
     var admin = !!(window.Admin && window.Admin.on());
-    document.title = 'Artale 攻略站';
+    document.title = 'Artale 橘子攻略站';
     var html = '<section class="hero"><h1>新角色不用再<b>糾結加點</b></h1>' +
       '<p>每個職業兩套最常見的加法：<b>燒錢快練</b>（藥水換速度）和 <b>省錢性價比</b>（少喝水）。照著 Lv 一步步點，30、70、120 轉職前都會剛好把點數用完。</p>' +
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
@@ -204,7 +204,7 @@
 
   function renderClass(c, ver, tab, q) {
     var cls = window.SKILLS_BY[c.key][ver], V = window.VERSIONS.filter(function (v) { return v.key === ver; })[0];
-    document.title = c.name + '加點｜Artale 攻略站';
+    document.title = c.name + '加點｜Artale 橘子攻略站';
     var html = '<a class="back" href="#/">← 所有職業</a>' +
       '<div class="cls-head"><div class="face"><img src="' + c.img + '" alt=""></div><div><h1>' + esc(c.name) + ' <span class="muted small">' + c.en + '</span></h1><div class="line">' + esc(c.line) + '</div></div></div>' +
       '<div class="toolbar"><div class="seg" id="verSeg">' + window.VERSIONS.filter(function (v) { return c.vers.indexOf(v.key) >= 0; }).map(function (v) {

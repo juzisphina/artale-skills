@@ -959,3 +959,11 @@ li > .bf-wbtn { margin: 0 0 8px; }
 .q-tbl tr.q-grp th { text-align: left; background: var(--accent-soft); color: var(--ink); font-size: 14px; padding: 8px 10px; }
 .q-step.has-part { border-top: 0; padding-top: 18px; scroll-margin-top: 80px; }
 .q-step .q-part { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); border-left: 5px solid var(--accent); font-size: 17px;}
+.brand span i { font-style: normal; white-space: nowrap; }
+@media (max-width: 520px) { .brand span { line-height: 1.15; } .brand span i { display: block; } }
+@media (max-width: 420px) {
+  .top { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .top .brand { gap: 5px; }
+  .top .brand img { width: 24px; height: 24px; }
+  .top .brand span { font-size: 14px; }
+}
