@@ -2198,6 +2198,12 @@ window.BUFFGUIDE = {
    "spear",
    "sin",
    "berserk"
+  ],
+  "all": [
+   "cleric",
+   "sin",
+   "spear",
+   "berserk"
   ]
  }
 };
