@@ -104,7 +104,12 @@
       return;
     }
     m = key.match(/^hi\/(.+)$/);
-    if (m && m[1] !== myId) { var was = peers[m[1]] && peers[m[1]].c; peers[m[1]] = { c: d.c, at: Date.now() }; if (was !== d.c) render(); else renderNet(); }
+    if (m && m[1] !== myId) {
+      var isNew = !peers[m[1]], was = peers[m[1]] && peers[m[1]].c;
+      peers[m[1]] = { c: d.c, at: Date.now() };
+      if (isNew) hello();   // 新人進來 → 馬上回報自己是誰，他才知道哪些顏色有人了
+      if (was !== d.c) render(); else renderNet();
+    }
   }
   function newRound(r, mine) {
     round = r; cols = blank(r);
@@ -162,7 +167,9 @@
       }).join('') + '</div>' +
       '<div class="rj-mode"><button data-mode="ok" class="' + (mode === 'ok' ? 'on' : '') + '">點格子＝✅ 跳對了</button><button data-mode="bad" class="' + (mode === 'bad' ? 'on' : '') + '">點格子＝❌ 摔了</button></div>' +
       '<div class="rj-mousehint">🖱️ <b>左鍵</b>＝✅ 跳對了　<b>右鍵</b>＝❌ 摔了</div></div></div>';
-    if (me < 0) h += '<p class="notice warn rj-pick">👇 先在最下面選你是 101～104 哪一個。</p>';
+    var full = me < 0 && [0, 1, 2, 3].every(takenBy);
+    if (full) h += '<p class="notice warn rj-pick">🚫 <b>這個房間已經有 4 個人了</b>（101～104 都有人選）。你可以在旁邊看，但不能點格子。要自己組隊，請 <a href="rjpq.html">建立新房間</a>。</p>';
+    else if (me < 0) h += '<p class="notice warn rj-pick">👇 先在最下面選你是 101～104 哪一個。</p>';
     var pathCard = '';
     if (me >= 0) pathCard = '<div class="card rj-pathcard"><b>我的路徑（1 → 10 層）</b><div class="rj-path" style="color:' + COLORS[me] + '">' + pathOf(me) + '</div>' +
       '<div class="rj-paths">' + [0, 1, 2, 3].filter(function (k) { return k !== me; }).map(function (k) { return '<span style="color:' + COLORS[k] + '">' + NAMES[k] + '　' + pathOf(k) + '</span>'; }).join('') + '</div>' +
@@ -243,7 +250,7 @@
   }
 
   function tap(f, c, mode) {
-    if (me < 0) return toast('先在上面選你是 101～104 哪一個');
+    if (me < 0) return toast([0, 1, 2, 3].every(takenBy) ? '房間已經滿 4 個人了，請建立新房間' : '先在下面選你是 101～104 哪一個');
     var mine = cols[me], other = cols.map(function (x) { return x.ok[f]; }).indexOf(c);
     if (mode === 'ok') {
       if (other >= 0 && other !== me) return toast('這格已經是 ' + NAMES[other] + ' 的');
@@ -289,6 +296,12 @@
   }
   window.addEventListener('hashchange', function () { location.reload(); });
   setInterval(hello, 15000);
-  setInterval(renderNet, 10000);
+  // 有人離線（45 秒沒消息）→ 他的顏色空出來，畫面要跟著更新
+  var lastTaken = '';
+  setInterval(function () {
+    if (!room) return;
+    var t = [0, 1, 2, 3].map(takenBy).join();
+    if (t !== lastTaken) { lastTaken = t; render(); } else renderNet();
+  }, 10000);
   if (lang === 'cn') { $('#langBtn').textContent = '繁'; document.documentElement.lang = 'zh-Hans-CN'; loadConv().then(start, start); } else start();
 })();
