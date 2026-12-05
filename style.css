@@ -912,3 +912,9 @@ dialog#peDlg { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32
 .bf-wx { border: 0; background: none; color: #D2483F; font-size: 12px; padding: 0 2px; cursor: pointer; line-height: 1; }
 .bf-wbtn { font-size: 12px; padding: 2px 8px; border-radius: 8px; border: 1px dashed var(--accent); background: none; color: var(--accent-ink); cursor: pointer; }
 li > .bf-wbtn { margin: 0 0 8px; }
+.bf-steps .bf-ic { width: 20px; height: 20px; vertical-align: -5px; margin: 0 2px; }
+.bf-pick { grid-template-columns: 1fr; }
+.bf-pick fieldset.in { border-color: var(--accent); }
+.bf-pick-no { font-size: 12.5px; font-weight: 700; color: var(--accent-ink); margin: 6px 0 0; }
+.bf-pick fieldset label { display: inline-grid; width: calc(50% - 6px); vertical-align: top; }
+@media (max-width: 560px) { .bf-pick fieldset label { width: 100%; } }

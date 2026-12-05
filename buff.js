@@ -60,7 +60,7 @@
     return out;
   }
 
-  function chip(s) { return '<span class="bf-chip">' + icon(s.icon) + esc(s.n) + '</span>'; }
+  function chip(s, mine) { var m = !mine && s.nameIn && s.nameIn[s.alt]; return '<span class="bf-chip">' + icon(m ? m[1] : s.icon) + esc(m ? m[0] : s.n) + '</span>'; }   // 用負責那隻的名字和圖示（烈焰巫師＝紅色精神強力）
 
   // 「第 N 隻」：管理員可以改字和顏色，每個職業分開存（BUFFGUIDE.no[職業].pN）
   function noTag(G, key, i) {
@@ -80,18 +80,21 @@
     p.alts.forEach(function (a) { a.sk.forEach(function (s) { inPlan[s.n] = 1; }); });
     if (!d) { d = document.createElement('dialog'); d.id = 'peDlg'; document.body.appendChild(d); }
     var cname = key ? ((window.CLASSES || []).filter(function (c) { return c.key === key; })[0] || {}).name : '通用';
-    var groups = {};
-    G.skills.forEach(function (s) { (groups[s.alt] = groups[s.alt] || []).push(s); });
+    // 跟頁面一樣的分組：計畫裡（第 N 隻）／這次沒排／可有可無／要 4 轉／對你沒用／自己就有
+    function item(s, on, dis, why) {
+      var nm = s.nameIn && s.nameIn[s.alt] ? s.nameIn[s.alt][0] : s.n, ic = s.nameIn && s.nameIn[s.alt] ? s.nameIn[s.alt][1] : s.icon;
+      return '<label' + (dis ? ' class="faint"' : '') + '><input type="checkbox" value="' + esc(s.n) + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '>' +
+        icon(ic) + '<b>' + esc(nm) + '</b><small class="muted">' + esc(G.alts[s.alt].n.split(' → ')[0]) + '練・' + s.lv + ' 等・' + esc(s.eff.replace(/<[^>]+>/g, '').slice(0, 20)) + (why ? '・' + why : '') + '</small></label>';
+    }
+    function box(t, list, on, dis) { return list.length ? '<fieldset><legend>' + t + '</legend>' + list.map(function (s) { return item(s, on, dis); }).join('') + '</fieldset>' : ''; }
     d.innerHTML = '<div class="dlg pe"><h3>＋ 加／減 Buff 機（' + esc(cname) + '）</h3>' +
-      '<p class="muted small">勾＝排進這個職業的計畫。同一隻分身的技能會排在同一隻；新加的那隻排在最後，可以再用 ⠿ 拖 調順序。</p>' +
-      '<div class="bf-pick">' + Object.keys(groups).map(function (id) {
-        var A = G.alts[id];
-        return '<fieldset><legend>' + icon(A.icon) + esc(A.n) + '</legend>' + groups[id].map(function (s) {
-          var own = p.own.indexOf(s) >= 0, nm = s.nameIn && s.nameIn[id] ? s.nameIn[id][0] : s.n;
-          return '<label' + (own ? ' class="faint"' : '') + '><input type="checkbox" value="' + esc(s.n) + '"' + (inPlan[s.n] ? ' checked' : '') + (own ? ' disabled' : '') + '>' +
-            icon(s.icon) + '<b>' + esc(nm) + '</b><small class="muted">' + s.lv + ' 等・' + esc(s.eff.replace(/<[^>]+>/g, '').slice(0, 22)) + (own ? '・自己就有' : '') + '</small></label>';
-        }).join('') + '</fieldset>';
-      }).join('') + '</div>' +
+      '<p class="muted small">打勾＝排進計畫（同一隻分身的技能會排在同一隻）。新加的那隻排在最後，可以再用 ⠿ 拖 調順序。</p>' +
+      '<div class="bf-pick">' +
+      (p.alts.length ? '<fieldset class="in"><legend>🎯 在計畫裡（取消勾＝拿掉）</legend>' + p.alts.map(function (a, i) {
+        return '<div class="bf-pick-no">第 ' + (i + 1) + ' 隻：' + esc(G.alts[a.id].n.split(' → ')[0]) + '</div>' + a.sk.map(function (s) { return item(s, true); }).join('');
+      }).join('') + '</fieldset>' : '') +
+      box('⏸️ 這次沒排進去', p.off) + box('🤏 可有可無', p.low) + box('🏔️ 要練到 4 轉（126～129 等）', p.far) +
+      box('❌ 對你沒用（也可以勾）', p.skip) + box('✅ 你自己就有，不用練', p.own, false, true) + '</div>' +
       '<div class="dlg-row">' + (p.picked ? '<button type="button" value="auto" class="ghost" title="不用自己勾的，照網站規則自動排">↩️ 用自動排的</button>' : '') +
       '<span class="grow"></span><button type="button" value="no" class="ghost">取消</button><button type="button" value="ok" class="primary">套用</button></div></div>';
     function close(fn) { return function () { d.close(); if (fn) { fn(); window.PageEdit.refresh(); } }; }
@@ -137,14 +140,14 @@
         var rc = G.rowc && G.rowc[key || 'all'] && G.rowc[key || 'all']['p' + (i + 1)];   // 管理員選的底色（跟著位置），沒選＝職業重點才橘色
         return '<li' + (rc ? (rc === 'none' ? '' : ' class="rc-' + esc(rc) + '"') : isKey ? ' class="key"' : '') + ' data-er="order.' + (key || 'all') + '.' + i + '" data-erv="' + a.id + '">' + noTag(G, key, i) + icon(A.icon) + (editing ? '<button type="button" class="pe-ui bf-rcbtn ghost" contenteditable="false" data-bfrc="' + (i + 1) + '" title="改這一列的底色">🎨 底色</button>' : '') +
           '<div><b>' + esc(top.lv <= 41 ? A.n.split(' → ')[0] : A.n) + '</b> <small class="muted">' + esc(A.job) + '</small>' +
-          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + stepLv(G, a, j) + ' 等</em>拿到 ' + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
+          (isKey ? ' <span class="bf-tag ' + esc(G.keyTag ? G.keyTag[1] : 'go') + '" data-etagv="keyTag">' + esc(G.keyTag ? G.keyTag[0] : '職業重點') + '</span>' : '') + guideLink(G, a.id) + '<div class="bf-steps">' + a.sk.map(function (s, j) { return '<span><em>' + stepLv(G, a, j) + ' 等</em>拿到 ' + icon(s.nameIn && s.nameIn[a.id] ? s.nameIn[a.id][1] : s.icon) + (s.nameIn && s.nameIn[a.id] && s.nameIn[a.id][0] !== s.n ? esc(s.nameIn[a.id][0]) + '<small class="muted">（＝' + esc(s.n) + '）</small>' : esc(s.n)) + '</span>'; }).join('<i>→</i>') + '</div>' +
           '<small class="muted">練到 ' + Math.max.apply(null, a.sk.map(function (s, j) { return stepLv(G, a, j); })) + ' 等就可以停' + (top.lv <= 41 && !(A.cyg && p.exp) ? '，之後刪掉也不會失去祝福' : '') + '</small>' + (A.cyg && p.exp ? '<small class="bf-cyg">👑 皇家角色：之後越練越高，你的「女皇的祝福」越高（突襲也有效），建議留著</small>' : '') + '</div></li>';
       }).join('') + '</ol>' +
       (p.alts.length > SLOTS ? note('over', 'ok', '👉 超過 4 個空位也沒關係：' + (lateOnly.length ? lateOnly.map(function (a) { return esc(G.alts[a.id].n.split(' → ')[0]); }).join('、') +
         ' 這種只要練到 41 等以下的，' : '先練到等級的那隻，') + '<b>解鎖後就可以刪角</b>（祝福技能永久保留），空出來的欄位再練下一隻。')
         : note('fit', 'ok', '👉 5 個角色欄（本尊＋4 隻）剛好夠用。')) +
       (p.exp && !p.alts.some(function (a) { return G.alts[a.id].cyg; }) ? note('queen', 'bf-key', '👑 你的 Buff 機都是冒險家，拿不到「女皇的祝福」。想要的話，另外練一隻皇家（最高等那隻算，每 20 等 +1 攻擊、+3 魔力，突襲也有效）。') : '') +
-      (p.own.length ? '<p class="small">✅ <b>你自己就有，不用練：</b>' + p.own.map(chip).join(' ') + '</p>' : '') +
+      (p.own.length ? '<p class="small">✅ <b>你自己就有，不用練：</b>' + p.own.map(function (s) { return chip(s, 1); }).join(' ') + '</p>' : '') +
       (p.off.length ? '<p class="small">⏸️ <b>這次沒排進去：</b>' + p.off.map(chip).join(' ') + '</p>' : '') +
       (p.low.length ? '<p class="small">🤏 <b>可有可無：</b>' + p.low.map(chip).join(' ') + '</p>' : '') +
       (p.far.length ? '<p class="small">🏔️ <b>要練到 4 轉（126～129 等）才有，最後再練：</b>' + p.far.map(chip).join(' ') + '</p>' : '') +
