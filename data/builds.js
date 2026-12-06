@@ -609,7 +609,7 @@ window.BUILDS = {
         "cons": [
           "前期打怪比燒錢版慢一點"
         ],
-        "steps": "b_nimbleFeet:3 b_recovery:3 archeryMastery:3 eyeOfTheAmazon:8 arrowBlow:1 doubleShot:20 criticalShot:20 archeryMastery:12 bowMastery:5 bowBooster:20 arrowPlatter:20 bowMastery:20 finalAttackBow:30 bombArrow:30 powerKnockBack:1 puppet:5 summonSilverHawk:30 strafeBow:30 mortalBlow:5 arrowRain:30 puppet:20 inferno:30 mortalBlow:11 bowExpert:30 hurricane:30 phoenix:30 sharpEyes:30 mapleWarrior:30 concentrate:30 dragonBreath:30 hamstringShot:30 heroesWill:1 mortalBlow:20 nimbleFeet:20 powerKnockBack:20 archeryMastery:16 focus:20 arrowBlow:20",
+        "steps": "b_snailThrow:3 b_nimbleFeet:3 archeryMastery:3 eyeOfTheAmazon:8 arrowBlow:1 doubleShot:20 criticalShot:20 archeryMastery:12 bowMastery:5 bowBooster:20 arrowPlatter:20 bowMastery:20 finalAttackBow:30 bombArrow:30 powerKnockBack:1 puppet:5 summonSilverHawk:30 strafeBow:30 mortalBlow:5 arrowRain:30 puppet:20 inferno:30 mortalBlow:11 bowExpert:30 hurricane:30 phoenix:30 sharpEyes:30 mapleWarrior:30 concentrate:30 dragonBreath:30 hamstringShot:30 heroesWill:1 mortalBlow:20 nimbleFeet:20 powerKnockBack:20 archeryMastery:16 focus:20 arrowBlow:20",
         "notes": {}
       }
     },
