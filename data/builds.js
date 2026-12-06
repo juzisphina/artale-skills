@@ -595,7 +595,7 @@ window.BUILDS = {
           "攻擊技能等級高、每發比較耗 MP",
           "輔助 / 防禦技能比較晚"
         ],
-        "steps": "b_nimbleFeet:3 b_recovery:3 arrowBlow:1 doubleShot:20 archeryMastery:3 eyeOfTheAmazon:8 criticalShot:20 focus:9 bowMastery:3 finalAttackBow:30 bowMastery:20 bowBooster:20 bombArrow:30 powerKnockBack:20 arrowPlatter:1 strafeBow:30 mortalBlow:5 arrowRain:30 inferno:30 puppet:5 summonSilverHawk:30 mortalBlow:20 puppet:11 hurricane:30 sharpEyes:30 bowExpert:30 phoenix:30 concentrate:30 mapleWarrior:30 dragonBreath:30 hamstringShot:30 heroesWill:1 puppet:20 nimbleFeet:20 arrowPlatter:20 focus:20 archeryMastery:16 arrowBlow:20",
+        "steps": "b_snailThrow:3 b_nimbleFeet:3 arrowBlow:1 doubleShot:20 archeryMastery:3 eyeOfTheAmazon:8 criticalShot:20 focus:9 bowMastery:3 finalAttackBow:30 bowMastery:20 bowBooster:20 bombArrow:30 powerKnockBack:20 arrowPlatter:1 strafeBow:30 mortalBlow:5 arrowRain:30 inferno:30 puppet:5 summonSilverHawk:30 mortalBlow:20 puppet:11 hurricane:30 sharpEyes:30 bowExpert:30 phoenix:30 concentrate:30 mapleWarrior:30 dragonBreath:30 hamstringShot:30 heroesWill:1 puppet:20 nimbleFeet:20 arrowPlatter:20 focus:20 archeryMastery:16 arrowBlow:20",
         "notes": {}
       },
       "save": {
