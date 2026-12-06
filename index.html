@@ -9,17 +9,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=94">
+<link rel="stylesheet" href="style.css?v=95">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#/"><img src="img/orange.svg" alt=""><span>Artale <i>橘子攻略站</i></span></a>
+  <nav class="topnav" id="topNav">
+    <a href="#/classes" data-nav="classes">職業加點</a>
+    <a href="#/dojo" data-nav="dojo">武陵道場</a>
+    <a href="#/exp" data-nav="exp">練等比較</a>
+    <a href="#/buff" data-nav="buff">Buff 機</a>
+    <a href="#/quests" data-nav="quests">特殊任務</a>
+    <a href="rjpq.html">羅朱跳台</a>
+  </nav>
   <div class="top-actions">
-    <a class="pill" href="#/dojo">🥋 道場</a>
-    <a class="pill" href="#/quests">📜 任務</a>
-    <button class="pill" id="aiKeyBtn" type="button">✨ AI 金鑰</button>
+    <button class="pill ai-key" id="aiKeyBtn" type="button">✨ AI 金鑰</button>
     <button class="pill lang" id="langBtn" type="button" aria-label="切換簡體／繁體">简</button>
+    <button class="pill menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="topMenu">☰ 選單</button>
   </div>
+  <div class="top-menu" id="topMenu" hidden></div>
 </header>
 <main id="app"></main>
 <footer class="foot">
@@ -73,6 +81,6 @@
 <script src="exp.js?v=23"></script>
 <script src="data/buff.js?v=17"></script>
 <script src="buff.js?v=34"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>

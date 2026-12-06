@@ -120,12 +120,39 @@
     }
     if (lang === 'cn') { if (converter) convAll(); else loadConverter().then(convAll, function () {}); }
     if (window.PageEdit) window.PageEdit.mount();
+    topState(r, c);
   }
+
+  // 頂欄：標出目前在哪一區；手機的「☰ 選單」用和首頁格子同一份清單（HUB）
+  function topState(r, c) {
+    var here = c ? 'classes' : r.cls;
+    document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === here); });
+    closeMenu();
+    if (r.cls === 'classes') { var sec = $('#clsSec'); if (sec) sec.scrollIntoView({ block: 'start' }); }
+  }
+  var menu = $('#topMenu'), menuBtn = $('#menuBtn');
+  function closeMenu() { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.classList.remove('on'); }
+  menuBtn.onclick = function (e) {
+    e.stopPropagation();
+    if (!menu.hidden) return closeMenu();
+    var r = parseHash(), here = classOf(r.cls) ? 'classes' : r.cls;
+    menu.innerHTML = HUB.map(function (t) {
+      return '<a class="mi' + (t.k === here ? ' on' : '') + '" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="img/home_' + t.k + '.webp" alt=""><span><b>' + t.t + '</b><small>' + t.s + '</small></span></a>';
+    }).join('') + '<button type="button" class="mi key" id="menuKey"><span class="ki">✨</span><span><b>AI 金鑰</b><small>AI 點評要用的 Gemini 金鑰（只存在這台裝置）</small></span></button>';
+    menu.querySelector('#menuKey').onclick = function () { closeMenu(); $('#aiKeyBtn').click(); };
+    menu.querySelectorAll('a.mi').forEach(function (a) { a.onclick = function () { if (a.getAttribute('href') === location.hash) render(); closeMenu(); }; });
+    menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.classList.add('on');
+    conv(menu);
+  };
+  document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#topMenu')) closeMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  document.querySelectorAll('[data-nav]').forEach(function (a) { a.onclick = function () { if (a.getAttribute('href') === location.hash) render(); }; });
 
   // ---------- home ----------
   // 首頁 4 格入口（h＝格子底色）
   var HUB = [
-    { k: 'dojo', h: '#F07A3A', t: '武陵道場 Season 2', s: '47 層分數・停層計算・硬幣商店' },
+    { k: 'classes', h: '#E8590C', t: '職業加點', s: '17 個職業・燒錢 / 省錢兩套・配點模擬器' },
+    { k: 'dojo', h: '#F07A3A', t: '武陵道場', s: 'Season 2・47 層分數・停層計算・硬幣商店' },
     { k: 'exp', h: '#4F9A55', t: '練等比較', s: '組隊任務 vs 刷圖・經驗任務獎勵' },
     { k: 'buff', h: '#8A63C9', t: 'Buff 機', s: '祝福技能先練哪隻・要練幾隻' },
     { k: 'quests', h: '#D4A21E', t: '特殊任務攻略', s: '披風・頭盔・賺卷軸，一步一步附路線圖' },
@@ -134,11 +161,13 @@
   function renderHome(keep) {
     var admin = !!(window.Admin && window.Admin.on());
     document.title = 'Artale 橘子攻略站';
-    var html = '<section class="hero"><h1>新角色不用再<b>糾結加點</b></h1>' +
+    var html = '<section class="hero home-hero"><h1>Artale <b>橘子攻略站</b></h1>' +
+      '<p>職業加點、武陵道場、練等比較、Buff 機、特殊任務、羅朱跳台，練功要查的都在這裡。</p></section>' +
+      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="img/home_' + t.k + '.webp" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>' +
+      '<section class="cls-sec" id="clsSec"><h2>⚔️ 職業加點</h2>' +
       '<p>每個職業兩套最常見的加法：<b>燒錢快練</b>（藥水換速度）和 <b>省錢性價比</b>（少喝水）。照著 Lv 一步步點，30、70、120 轉職前都會剛好把點數用完。</p>' +
       '<div class="chips">' + CHIPS.map(function (x) { return '<button type="button" class="chip feat' + (jump === x.k ? ' on' : '') + '" data-chip="' + x.k + '">' + x.t + '</button>'; }).join('') + '</div>' +
-      '<div id="chipInfo"></div></section>' +
-      '<nav class="hub">' + HUB.map(function (t) { return '<a class="hub-t" style="--h:' + t.h + '" href="' + (t.href || '#/' + t.k) + '"><img src="img/home_' + t.k + '.webp" alt=""><span class="tx"><b>' + t.t + '</b><small>' + t.s + '</small></span><span class="go">›</span></a>'; }).join('') + '</nav>';
+      '<div id="chipInfo"></div></section>';
     var groups = [];
     window.CLASSES.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     groups.forEach(function (g) {
