@@ -976,3 +976,20 @@ li > .bf-wbtn { margin: 0 0 8px; }
   .top .brand span { font-size: 14px; }
 }
 @media (max-width: 700px) { .hub .hub-t:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* 管理員：改技能資料 */
+.ed-cols .sk-edit { display: none; }
+dialog#skDlg { width: min(640px, calc(100% - 32px)); }
+.sk-ed { max-width: none; max-height: calc(100vh - 60px); overflow: auto; }
+.sk-ed h4 { margin: 14px 0 6px; font-size: 14.5px; }
+.sk-ed textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--bg); color: var(--ink); }
+.sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.sk-grid label { font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.sk-pre { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.sk-pre select { flex: 1; min-width: 160px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--bg); color: var(--ink); }
+.sk-pre label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sk-ed .sk-pre input.pl { width: 64px; }
+.sk-lvs { display: flex; flex-direction: column; gap: 4px; }
+.sk-lv { display: flex; align-items: center; gap: 8px; }
+.sk-lv span { width: 42px; flex: none; font-size: 13px; color: var(--soft); text-align: right; }
+.sk-ed .sk-lv input { padding: 6px 8px; }

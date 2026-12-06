@@ -370,9 +370,16 @@
     if (pre.length) rows.push('<div class="mr"><span>前置</span><p>' + esc(pre.join('、')) + '</p></div>');
     if (s.req > 1) rows.push('<div class="mr"><span>需求</span><p>角色 Lv' + s.req + ' 以上</p></div>');
     (s.note || []).forEach(function (n) { rows.push('<div class="mr warn"><span>注意</span><p>' + esc(n) + '</p></div>'); });
+    if (window.Admin && window.Admin.on()) rows.push('<div class="mr"><span>管理員</span><p><button type="button" class="btn sk-edit" data-skedit="' + s.id + '">✏️ 改這個技能（前置・數值）</button></p></div>');
     return '<div class="sk-more">' + rows.join('') + '</div>';
   }
   document.addEventListener('click', function (e) {
+    var ed = e.target.closest && e.target.closest('.sk-edit');
+    if (ed) {
+      var r = parseHash(), c = classOf(r.cls);
+      if (c) window.Admin.editSkill(c, c.vers.indexOf(r.ver) >= 0 ? r.ver : c.vers[0], ed.dataset.skedit);
+      return;
+    }
     var nm = e.target.closest && e.target.closest('.sk .nm');
     if (!nm || e.target.closest('button, input, a')) return;
     var rowEl = nm.closest('.sk'), id = rowEl.getAttribute('data-id');

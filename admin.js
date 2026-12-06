@@ -457,6 +457,159 @@
   }
   Admin.editFeatured = editFeatured;
 
+  // ---------- 改技能資料（前置、最高等級、需求等級、說明、每一級效果）→ data/skills/<職業>.js ----------
+  function skillUrl(key) { return 'https://api.github.com/repos/' + A.repo + '/contents/data/skills/' + key + '.js'; }
+  function parseSkills(src, key) {
+    var mark = 'window.SKILLS_BY["' + key + '"] = ', i = src.indexOf(mark), j = src.lastIndexOf(';');
+    return JSON.parse(src.slice(i + mark.length, j));
+  }
+  function findSkill(cls, id) {
+    for (var a = 0; a < cls.stages.length; a++) for (var b = 0; b < cls.stages[a].skills.length; b++) if (cls.stages[a].skills[b].id === id) return cls.stages[a].skills[b];
+    return null;
+  }
+  // 用改過的技能資料，重新檢查這個職業這個版本的兩套推薦加點
+  function checkBuilds(c, ver, cls) {
+    var out = [], idx = E.index(cls), swap = {};
+    for (var k in (c.swap || {})) if (idx[k] && idx[c.swap[k]]) { swap[k] = c.swap[k]; swap[c.swap[k]] = k; }
+    ['burn', 'save'].forEach(function (t) {
+      var b = window.BUILDS[c.key] && window.BUILDS[c.key][ver] && window.BUILDS[c.key][ver][t];
+      if (!b) return;
+      (c.weapon ? [null, swap] : [null]).forEach(function (sw, wi) {
+        E.validate(cls, b.steps, sw, b.maxLv).errors.forEach(function (e) { out.push('「' + b.title + '」' + (wi ? '（第二種武器）' : '') + '：' + e); });
+      });
+    });
+    return out.filter(function (x, i) { return out.indexOf(x) === i; });
+  }
+  function editSkill(c, ver, id) {
+    var d = document.getElementById('skDlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'skDlg'; document.body.appendChild(d); }
+    d.innerHTML = '<div class="dlg"><p class="muted">讀取最新的技能資料…</p></div>';
+    if (!d.open) d.showModal();
+    // 一律拿 GitHub 上最新版來改，避免蓋掉別人剛存的修改
+    gh(skillUrl(c.key) + '?ref=' + A.branch).then(function (j) {
+      var all = parseSkills(b64decode(j.content), c.key), cls = all[ver], orig = cls && findSkill(cls, id);
+      if (!orig) { d.innerHTML = '<div class="dlg"><p class="notice rose">找不到這個技能。</p><div class="dlg-row"><span class="grow"></span><button class="ghost" id="skX">關閉</button></div></div>'; d.querySelector('#skX').onclick = function () { d.close(); }; return; }
+      var s = JSON.parse(JSON.stringify(orig)), map = E.index(cls), V = (window.VERSIONS || []).filter(function (v) { return v.key === ver; })[0];
+      s.pre = s.pre || {};
+      var others = [];
+      cls.stages.forEach(function (st) { st.skills.forEach(function (o) { if (o.id !== id) others.push(o); }); });
+      function paint() {
+        var preIds = Object.keys(s.pre);
+        var lvRows = '';
+        for (var i = 0; i < s.max; i++) lvRows += '<label class="sk-lv"><span>Lv' + (i + 1) + '</span><input data-lv="' + i + '" value="' + esc(s.lv[i] || '') + '"></label>';
+        d.innerHTML = '<div class="dlg sk-ed"><h3>✏️ 改技能：' + esc(s.name) + '</h3>' +
+          '<p class="muted small">' + esc(c.name) + '・' + esc(V ? V.name : ver) + '。只改這個版本，存檔後約 1 分鐘網站更新。</p>' +
+          '<div class="sk-grid"><label>最高等級<input type="number" id="skMax" min="1" max="50" value="' + s.max + '"></label>' +
+          '<label>角色要幾等才能學<input type="number" id="skReq" min="1" max="200" value="' + s.req + '"></label></div>' +
+          '<h4>前置技能（要先點到幾級才能學）</h4>' +
+          (preIds.length ? '' : '<p class="muted small">沒有前置技能。</p>') +
+          preIds.map(function (pid) {
+            return '<div class="sk-pre" data-pid="' + pid + '"><select class="pp">' + others.map(function (o) { return '<option value="' + o.id + '"' + (o.id === pid ? ' selected' : '') + '>' + esc(o.name) + '（最高 ' + o.max + '）</option>'; }).join('') + '</select>' +
+              '<label>要 <input type="number" class="pl" min="1" max="50" value="' + s.pre[pid] + '"> 級</label><button type="button" class="ghost px" title="刪掉這個前置">✕ 刪掉</button></div>';
+          }).join('') +
+          '<button type="button" class="btn" id="skAddPre">＋ 加一個前置技能</button>' +
+          '<h4>說明</h4><textarea id="skDesc" rows="2">' + esc(s.desc) + '</textarea>' +
+          '<h4>每一級的效果（數值改這裡）</h4><div class="sk-lvs">' + lvRows + '</div>' +
+          '<div id="skCheck"></div>' +
+          '<div class="dlg-row"><span class="grow"></span><button type="button" class="ghost" id="skCancel">取消</button><button type="button" class="primary" id="skSave">💾 儲存到網站</button></div></div>';
+        wire(); check();
+        window.App.conv(d);
+      }
+      function read() {
+        var m = Math.round(+d.querySelector('#skMax').value);
+        s.req = Math.round(+d.querySelector('#skReq').value);
+        s.desc = d.querySelector('#skDesc').value.trim();
+        d.querySelectorAll('[data-lv]').forEach(function (inp) { s.lv[+inp.dataset.lv] = inp.value.trim(); });
+        var pre = {};
+        d.querySelectorAll('.sk-pre').forEach(function (row) { pre[row.querySelector('.pp').value] = Math.round(+row.querySelector('.pl').value); });
+        s.pre = pre;
+        return m;
+      }
+      function setMax(m) {
+        if (!(m >= 1 && m <= 50)) return;
+        s.max = m;
+        while (s.lv.length < m) s.lv.push('');
+        s.lv.length = m;
+      }
+      function wire() {
+        d.querySelector('#skMax').onchange = function () { var m = read(); setMax(m); paint(); };
+        d.querySelectorAll('input, textarea, select').forEach(function (el) { if (el.id !== 'skMax') el.addEventListener('input', function () { read(); check(); }); });
+        d.querySelectorAll('.pp').forEach(function (sel) { sel.onchange = function () { read(); paint(); }; });
+        d.querySelectorAll('.px').forEach(function (b) { b.onclick = function () { read(); delete s.pre[b.closest('.sk-pre').dataset.pid]; paint(); }; });
+        d.querySelector('#skAddPre').onclick = function () {
+          read();
+          var free = others.filter(function (o) { return !(o.id in s.pre); })[0];
+          if (free) { s.pre[free.id] = 1; paint(); }
+        };
+        d.querySelector('#skCancel').onclick = function () { d.close(); };
+        d.querySelector('#skSave').onclick = save;
+      }
+      // 擋下不合理的資料；推薦加點因此出錯只提醒，存完要去改加點
+      function problems() {
+        var bad = [];
+        if (!(s.max >= 1 && s.max <= 50)) bad.push("最高等級要在 1～50 之間");
+        if (!(s.req >= 1 && s.req <= 200)) bad.push('角色等級要在 1～200 之間');
+        Object.keys(s.pre).forEach(function (pid) {
+          var o = map[pid] && map[pid].skill, n = s.pre[pid];
+          if (!o) bad.push('前置技能不存在：' + pid);
+          else if (!(n >= 1 && n <= o.max)) bad.push('前置「' + o.name + '」最高只有 ' + o.max + ' 級，不能要求 ' + n + ' 級');
+        });
+        return bad;
+      }
+      function trial() {
+        var copy = JSON.parse(JSON.stringify(cls)), t = findSkill(copy, id), clean = JSON.parse(JSON.stringify(s));
+        if (!Object.keys(clean.pre).length) delete clean.pre;
+        for (var k in t) delete t[k];
+        Object.assign(t, clean);
+        return copy;
+      }
+      var buildErr = [];
+      function check() {
+        var bad = problems(), box = d.querySelector('#skCheck'), btn = d.querySelector('#skSave');
+        buildErr = bad.length ? [] : checkBuilds(c, ver, trial());
+        if (bad.length) box.innerHTML = '<p class="notice rose">⚠ 還不能儲存：<br>' + bad.map(esc).join('<br>') + '</p>';
+        else if (buildErr.length) box.innerHTML = '<p class="notice warn">⚠ 改完以後，這些推薦加點會不符合規則（玩家會看到錯誤）。可以先存，存完馬上用「✏️ 編輯這套」把加點改好：<br>' + buildErr.map(esc).join('<br>') + '</p>';
+        else box.innerHTML = '<p class="notice ok">✓ 檢查過了：這個職業的推薦加點改完還是都符合規則。</p>';
+        btn.disabled = bad.length > 0;
+        btn.textContent = buildErr.length ? '⚠ 仍然儲存（之後要改加點）' : '💾 儲存到網站';
+        window.App.conv(box);
+      }
+      function save() {
+        read();
+        if (problems().length) return check();
+        var btn = d.querySelector('#skSave'); btn.disabled = true; btn.textContent = '儲存中…';
+        var label = c.name + ' ' + (V ? V.name : ver) + ' 技能「' + s.name + '」';
+        gh(skillUrl(c.key) + '?ref=' + A.branch).then(function (j2) {
+          var latest = parseSkills(b64decode(j2.content), c.key), t = latest[ver] && findSkill(latest[ver], id);
+          if (!t) throw new Error('GitHub 上找不到這個技能');
+          var clean = JSON.parse(JSON.stringify(s));
+          if (!Object.keys(clean.pre).length) delete clean.pre;
+          for (var k in t) delete t[k];
+          Object.assign(t, clean);
+          var src = 'window.SKILLS_BY = window.SKILLS_BY || {};\nwindow.SKILLS_BY["' + c.key + '"] = ' + JSON.stringify(latest) + ';\n';
+          return gh(skillUrl(c.key), {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: '網站編輯：' + label + (load(LOGIN) ? '（by ' + load(LOGIN) + '）' : ''), content: b64encode(src), sha: j2.sha, branch: A.branch })
+          }).then(function () {
+            // 這個頁面上的資料也一起換掉，不用等網站更新
+            var here = window.SKILLS_BY[c.key] && window.SKILLS_BY[c.key][ver] && findSkill(window.SKILLS_BY[c.key][ver], id);
+            if (here) { for (var k2 in here) delete here[k2]; Object.assign(here, JSON.parse(JSON.stringify(clean))); }
+          });
+        }).then(function () {
+          d.close(); window.App.toast('已儲存 ✓ 約 1 分鐘後網站更新'); window.App.render();
+        }, function (e) {
+          btn.disabled = false; check();
+          d.querySelector('#skCheck').insertAdjacentHTML('afterbegin', '<p class="notice rose">儲存失敗：' + esc(saveErr(e)) + '</p>');
+        });
+      }
+      paint();
+    }, function (e) {
+      d.innerHTML = '<div class="dlg"><p class="notice rose">讀取失敗：' + esc(saveErr(e)) + '</p><div class="dlg-row"><span class="grow"></span><button class="ghost" id="skX">關閉</button></div></div>';
+      d.querySelector('#skX').onclick = function () { d.close(); };
+    });
+  }
+  Admin.editSkill = editSkill;
+
   function saveBuild(cls, ver, tab, nb, label) {
     return saveAll(function (all) { all[cls][ver][tab] = nb; }, label);
   }

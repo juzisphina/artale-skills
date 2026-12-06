@@ -26,6 +26,19 @@ for (const c of CLASSES) for (const v of c.vers) for (const b of ['burn', 'save'
   }
 }
 
+// 技能資料（網站上管理員可以改）：每一級都有效果、前置技能存在且要求不超過它的最高等級
+{ const bad = [];
+  for (const key in SKILLS_BY) for (const v in SKILLS_BY[key]) {
+    const cls = SKILLS_BY[key][v], idx = E.index(cls);
+    cls.stages.forEach(st => st.skills.forEach(s => {
+      if (!(s.max >= 1) || !Array.isArray(s.lv) || s.lv.length !== s.max) bad.push(`${key}/${v}/${s.name}: 效果 ${s.lv && s.lv.length} 行 ≠ 最高 ${s.max} 級`);
+      if (!(s.req >= 1 && s.req <= 200)) bad.push(`${key}/${v}/${s.name}: 需求等級 ${s.req}`);
+      for (const p in (s.pre || {})) if (!idx[p] || !(s.pre[p] >= 1 && s.pre[p] <= idx[p].skill.max)) bad.push(`${key}/${v}/${s.name}: 前置 ${p} ${s.pre[p]} 級不合理`);
+    }));
+  }
+  ok(!bad.length, '技能資料格式' + (bad.length ? '：' + bad.slice(0, 10).join('、') : ''));
+  if (!bad.length) console.log('✓ 技能資料：每一級都有效果、前置都合理'); }
+
 // 模擬器規則
 const P = SKILLS_BY.Paladin.old;
 ok(E.mainSp(P, 30) === 62 && E.mainSp(P, 200) === 576, 'Paladin SP 公式');
