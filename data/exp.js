@@ -45,7 +45,7 @@ window.EXPGUIDE = {
     {
       lv: '10～21', rep: 15, need: 7050, total: 94494,
       opts: [
-        { k: 'pq', pq: 'hpq', n: '月妙 3 倍', note: '一場 4,800、3～4 分；順便拿年糕帽' },
+        { k: 'pq', pq: 'hpq', n: '月妙 3 倍', note: '順便拿年糕帽' },
         { k: 'field', map: 'henesys', n: '空屋 菇菇寶貝（Lv8）2 倍', min: 0.6, max: 1.2, note: '估算：一下一隻，每分鐘打 20～40 隻；不用買水，會掉鞋子跳躍卷 10%' },
         { k: 'field', map: 'henesys', n: '藍菇菇樹林 藍菇菇（Lv20）2 倍', min: 1, max: 1.9, rep: 19, need: 16680, note: '估算：每分鐘打 15～30 隻；18 等以後才打得動' }
       ],
@@ -55,7 +55,7 @@ window.EXPGUIDE = {
     {
       lv: '21～35', rep: 30, need: 95700, total: 1071942,
       opts: [
-        { k: 'pq', pq: 'kpq', n: '超綠 3 倍', note: '一場 1.44 萬、4～5 分；劍士要有命中' },
+        { k: 'pq', pq: 'kpq', n: '超綠 3 倍', note: '劍士要有命中' },
         { k: 'field', map: 'perion', n: '火焰之地 火肥肥（Lv32）2 倍', min: 1.8, max: 3.6, note: '估算：每分鐘打 15～30 隻' },
         { k: 'field', map: 'nihal', n: '圍巾蜥蜴棲息地 圍巾蜥蜴（Lv27）2 倍', min: 1.5, max: 3, note: '估算：每分鐘打 15～30 隻；隱藏地圖，27 等以後' },
         { k: 'field', map: 'nihal', n: '灼熱沙漠 耳罩蜥蜴（Lv24）2 倍', min: 1.35, max: 2.7, note: '估算：每分鐘打 15～30 隻；24 等以後' },
@@ -67,8 +67,8 @@ window.EXPGUIDE = {
     {
       lv: '35～55', rep: 45, need: 468450, total: 9641210,
       opts: [
-        { k: 'pq', pq: 'lpq', n: '101 大帶小 3 倍', note: '一場 12.45 萬、5～8 分' },
-        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍（51 等起）', rep: 52, need: 789631, note: '一場 7.41 萬、2～3 分' },
+        { k: 'pq', pq: 'lpq', n: '101 大帶小 3 倍', note: '有大號帶全關卡' },
+        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍（51 等起）', rep: 52, need: 789631, note: '只打 4 關就重開' },
         { k: 'field', map: 'taipei', n: '台北101 魔法音響 2 倍', min: 28, max: 32, rep: 52, need: 789631, note: '56 等鏢賊實測換算，要命中裝＋buff 全開' },
         { k: 'field', map: 'elnath', n: '小雪球／藍獨角獅 2 倍', min: 5.4, max: 12.8, note: '估算：每分鐘打 20～40 隻' }
       ],
@@ -77,8 +77,8 @@ window.EXPGUIDE = {
     {
       lv: '55～70', rep: 62, need: 1346242, total: 20734362,
       opts: [
-        { k: 'pq', pq: 'ppq70', n: '金勾 大帶小 3 倍', note: '一場 15 萬、3～5 分，小號跟著就好' },
-        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍', note: '一場 7.41 萬、2～3 分' },
+        { k: 'pq', pq: 'ppq70', n: '金勾 大帶小 3 倍', note: '小號跟著就好' },
+        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍', note: '只打 4 關就重開' },
         { k: 'field', map: 'taipei', n: 'CD（名人大道南部）2 倍', min: 30, max: 47, note: '玩家實測；60 等以後命中才夠' },
         { k: 'field', map: 'aqua', help: 1, n: '魚屋小魚 2 倍', min: 42, max: 138, note: '要有大號拆屋＋祈禱；有人一小時 5 等' },
         { k: 'field', map: 'sleepy', n: '魔龍（Lv62）2 倍', min: 9.6, max: 19, note: '估算：每分鐘打 20～40 隻' }
@@ -88,8 +88,8 @@ window.EXPGUIDE = {
     {
       lv: '71～78', rep: 75, need: 2693603, total: 17977570,
       opts: [
-        { k: 'pq', pq: 'rjpq', n: '羅朱 3 倍', note: '一場 63 萬、熟手 7～12 分；順便拿項鍊' },
-        { k: 'pq', pq: 'ppq85', n: '金勾 大帶小 3 倍', note: '一場 21.75 萬、3～5 分，最輕鬆' },
+        { k: 'pq', pq: 'rjpq', n: '羅朱 3 倍', note: '跳格子難；順便拿項鍊' },
+        { k: 'pq', pq: 'ppq85', n: '金勾 大帶小 3 倍', note: '小號跟著就好，最輕鬆' },
         { k: 'field', map: 'taipei', n: 'CD 2 倍', min: 40, max: 65, note: '80～90 等實測 50～80 萬，這段會少一點' },
         { k: 'field', map: 'aqua', help: 1, n: '魚屋小魚 2 倍', min: 60, max: 138, note: '要有人拆屋' }
       ],

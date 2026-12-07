@@ -123,6 +123,15 @@ ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.fin
 const L = XG.lpq, LS = L.stages;
 ok(LS.length === 9 && LS.reduce((s, x) => s + x.base, 0) === 41500 && LS.reduce((s, x) => s + x.rec, 0) === 232 && LS[6].base === 5800, '101 各關經驗合計 41500、紀錄團 3 分 52 秒、第 7 關泥人 5800');
 const lc = xctx.window.ExpGuide.lpqCalc(XG, 2, 0);
+const EG = xctx.window.ExpGuide, EN = EG.NEED;
+ok(EN.length === 200 && EN[169] === 405810702 && Object.keys(NEED).every(k => EN[k] === NEED[k]) && EN[19] === 16680 && EN[52] === 789631, '升級經驗表 Lv1～199（Lv169＝405,810,702，跟遊戲內一樣）');
+ok(Math.round(EG.readExp('56.43%', 169)) === Math.round(405810702 * 0.5643) && EG.readExp('229,030,839', 169) === 229030839 && isNaN(EG.readExp('abc', 169)), '自己測：經驗可填數字或百分比');
+const pj2 = EG.project(169, 400000000, 1e6, 60);
+ok(pj2.lv === 170 && Math.round(pj2.cur) === 60000000 - 5810702, '自己測：跨等級往後算（多出來的經驗帶到下一級）');
+const ppq = XG.bands[3].opts.find(o => o.pq === 'ppq70');
+const c3 = EG.calc(XG, XG.bands[3], ppq, { pq: 3, field: 2 }), c1 = EG.calc(XG, XG.bands[3], ppq, { pq: 1, field: 1 });
+const cd3 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 2 }), cd4 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 4 });
+ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off && !c3.off && Math.abs(cd4.mn - cd3.mn * 2) < 1e-9, '倍數：組隊一場固定經驗×倍數、刷圖照倍數換算、1 倍不能大帶小');
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
 const MOB = { '菇菇寶貝': 15, '耳罩蜥蜴': 45, '圍巾蜥蜴': 50, '黑肥肥': 42, '火肥肥': 60, '藍菇菇': 32 };

@@ -1041,3 +1041,28 @@ dialog#skDlg { width: min(640px, calc(100% - 32px)); }
   .cls-sec .chips { gap: 6px; margin-top: 10px; }
   .cls-sec .chip.feat { font-size: 12.5px; padding: 4px 9px; }
 }
+
+/* 2026-12 練等頁：自己測 10 分鐘 */
+.xt-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+.xt-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--soft); }
+.xt-form input, .xt-save input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; }
+.xt-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.xt-big > div { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.xt-big small { color: var(--soft); font-size: 12.5px; }
+.xt-big b { font-size: 24px; color: var(--accent-ink); line-height: 1.2; }
+.xt-big em { font-style: normal; font-size: 13px; }
+.xt-tbl tr.best td { background: var(--accent-soft); }
+.xt-save { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.xt-save input { flex: 1 1 200px; }
+.xt-h { margin: 14px 0 6px; font-size: 16px; }
+@media (max-width: 900px) { .xt-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .xt-big { grid-template-columns: 1fr; } .xt-big b { font-size: 20px; } }
+.xt-form select { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; }
+.xt-alt { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; margin: 8px 0 4px; }
+.xt-alt span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+.xp-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; }
+.xp-rate-k { font-weight: 900; }
+.xp-rate-g { display: inline-flex; align-items: center; gap: 6px; }
+.xp-rate small { flex-basis: 100%; line-height: 1.6; }
+.xp-rate .notice { flex-basis: 100%; margin: 0; }
+.xp-r.off { opacity: .6; }
