@@ -49,7 +49,7 @@ window.EXPGUIDE = {
       opts: [
         { k: 'pq', pq: 'hpq', n: '月妙 3 倍', note: '順便拿年糕帽' },
         { k: 'field', map: 'henesys', n: '空屋 菇菇寶貝（Lv8）2 倍', mlv: 8, hp: 80, exp: 15, acc: 4, note: '一下一隻、不用買水；會掉鞋子跳躍卷 10%' },
-        { k: 'field', n: '墮落城市工地 三眼章魚（Lv12）2 倍', mlv: 12, hp: 200, exp: 24, acc: 15, note: '墮落城市旁的工地，怪多' },
+        { k: 'field', map: 'kerning', n: '墮落城市工地 三眼章魚（Lv12）2 倍', mlv: 12, hp: 200, exp: 24, acc: 15, note: '墮落城市旁的工地，怪多' },
         { k: 'field', map: 'henesys', n: '弓箭手村狩獵場 綠菇菇（Lv15）2 倍', mlv: 15, hp: 250, exp: 26, acc: 19, note: '' },
         { k: 'field', map: 'henesys', rep: 19, need: 16680, n: '藍菇菇樹林 藍菇菇（Lv20）2 倍', mlv: 20, hp: 350, exp: 32, acc: 26, note: '18 等以後才打得動' }
       ],
@@ -61,8 +61,8 @@ window.EXPGUIDE = {
       dmg: [1, 2],
       opts: [
         { k: 'pq', pq: 'kpq', n: '超綠 3 倍', note: '劍士要有命中' },
-        { k: 'field', n: '西門町 捷運車廂 惡魔水靈（Lv23）2 倍', mlv: 23, hp: 1000, exp: 80, acc: 55, note: '經驗÷血量比肥肥、蜥蜴都高' },
-        { k: 'field', n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '血少經驗多，這段最划算；命中 92 對劍士很難' },
+        { k: 'field', map: 'ximending', n: '西門町 捷運車箱 惡魔水靈（Lv23）2 倍', mlv: 23, hp: 1000, exp: 80, acc: 55, note: '經驗÷血量比肥肥、蜥蜴都高' },
+        { k: 'field', map: 'elnath', n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '血少經驗多，這段最划算；命中 92 對劍士很難' },
         { k: 'field', map: 'nihal', n: '圍巾蜥蜴棲息地 圍巾蜥蜴（Lv27）2 倍', mlv: 27, hp: 700, exp: 50, acc: 37, note: '隱藏地圖，27 等以後' },
         { k: 'field', map: 'nihal', n: '灼熱沙漠 耳罩蜥蜴（Lv24）2 倍', mlv: 24, hp: 550, exp: 45, acc: 33, note: '' },
         { k: 'field', map: 'perion', n: '黑肥肥領土 黑肥肥（Lv25）2 倍', mlv: 25, hp: 550, exp: 42, acc: 29, note: '' },
@@ -77,10 +77,10 @@ window.EXPGUIDE = {
       opts: [
         { k: 'pq', pq: 'lpq', n: '101 大帶小 3 倍', note: '有大號帶全關卡' },
         { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍（51 等起）', rep: 52, need: 789631, note: '只打 4 關就重開' },
-        { k: 'field', n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '等級低但經驗÷血量最高' },
-        { k: 'field', n: '螞蟻洞 幼魔精靈（Lv35）2 倍', mlv: 35, hp: 1700, exp: 150, acc: 99, note: '' },
-        { k: 'field', n: '玩具城 隱藏之塔 泥人領導者（Lv47）2 倍', mlv: 47, hp: 11000, exp: 720, acc: 59, note: '血厚但一隻 720，命中要求低' },
-        { k: 'field', n: '地球防衛本部 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '隱藏地圖，一隻 980' },
+        { k: 'field', map: 'elnath', n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '等級低但經驗÷血量最高' },
+        { k: 'field', map: 'sleepy', n: '幽深螞蟻洞Ⅰ 幼魔精靈（Lv35）2 倍', mlv: 35, hp: 1700, exp: 150, acc: 99, note: '' },
+        { k: 'field', map: 'ludus', n: '玩具城 隱藏之塔 泥人領導者（Lv47）2 倍', mlv: 47, hp: 11000, exp: 720, acc: 59, note: '血厚但一隻 720，命中要求低' },
+        { k: 'field', map: 'ludus', n: '地球防衛本部 堤安之地 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '隱藏地圖，一隻 980' },
         { k: 'field', map: 'elnath', n: '冰原雪域 小雪球（Lv50）2 倍', mlv: 50, hp: 3700, exp: 135, acc: 92, note: '' },
         { k: 'field', map: 'elnath', n: '天空之城 藍光庭園 藍獨角獅（Lv53）2 倍', mlv: 53, hp: 4200, exp: 160, acc: 92, note: '' }
       ],
@@ -92,7 +92,7 @@ window.EXPGUIDE = {
       opts: [
         { k: 'pq', pq: 'ppq70', n: '金勾 大帶小 3 倍', note: '小號跟著就好' },
         { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍', note: '只打 4 關就重開' },
-        { k: 'field', n: '地球防衛本部 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '命中要求低，60 等前好打' },
+        { k: 'field', map: 'ludus', n: '地球防衛本部 堤安之地 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '命中要求低，60 等前好打' },
         { k: 'field', map: 'taipei', n: '台北101 時尚大道 甜心香水（Lv65）2 倍', mlv: 65, hp: 6000, exp: 400, acc: 170, note: '' },
         { k: 'field', map: 'taipei', n: '台北101 時尚大道 冷豔香水（Lv67）2 倍', mlv: 67, hp: 7000, exp: 500, acc: 190, note: '' },
         { k: 'field', map: 'taipei', n: '台北101 名人大道 魔法音響（Lv70）2 倍', mlv: 70, hp: 7700, exp: 600, acc: 240, note: '' },

@@ -151,7 +151,7 @@ XG.bands.forEach(b => b.opts.forEach(o => {
 const rctx = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(root, 'data/exproutes.js'), 'utf8'), rctx);
 const XR = rctx.window.EXPROUTES, inside = p => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
-XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(!o.map || XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 的路線圖存在')));
+XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(o.map && XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 有路線圖')));
 Object.keys(XR).forEach(id => {
   const M = XR[id];
   ok(fs.existsSync(path.join(root, 'img/exp', M.img)) && M.lines.every(l => l.p.every(inside)) && M.marks.every(m => inside([m.x, m.y])) && M.ways.length && M.ways.every(w => w.length >= 2), '路線圖 ' + id + '：圖檔、座標、走法');
