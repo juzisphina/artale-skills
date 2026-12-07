@@ -138,13 +138,20 @@ const cd3 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 2 }), 
 ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off && !c3.off && Math.abs(cd4.mn - cd3.mn * 2) < 1e-9, '倍數：組隊一場固定經驗×倍數、刷圖照倍數換算、1 倍不能大帶小');
 const kargo = XG.bands[3].opts.find(o => /魔龍/.test(o.n)), kc = EG.calc(XG, XG.bands[3], kargo, { pq: 3, field: 2 });
 ok(kargo.exp === 240 && kargo.hp === 5500 && Math.abs(kc.mn - 8e4 / 5500 * 240 * 2 * 10 / 1e4) < 1e-9, '刷圖照怪物資料算：魔龍 Lv62 5,500 血 240 經驗 → 傷害÷血量×經驗×倍數');
-{ // 群攻：石巨人標 aoe 5，單體時排在蝴蝶精後面，選打 5 隻就排到前面；沒標 aoe 的地點不受影響
-  const b2 = XG.bands[2], g = b2.opts.find(o => /石巨人/.test(o.n)), f = b2.opts.find(o => /蝴蝶精/.test(o.n));
-  const R1 = { pq: 1, field: 1, aoe: 1 }, R5 = { pq: 1, field: 1, aoe: 5 };
-  const g1 = EG.calc(XG, b2, g, R1), g5 = EG.calc(XG, b2, g, R5), f1 = EG.calc(XG, b2, f, R1), f5 = EG.calc(XG, b2, f, R5);
-  ok(g && g.aoe === 5 && g.hp === 4000 && g.exp === 170, '石巨人 Lv55：4,000 血、170 經驗、群攻 5 隻');
-  ok(g1.mx < f1.mx && g5.mn > f5.mn, '群攻：單體時石巨人比蝴蝶精慢，打 5 隻時比蝴蝶精快');
-  ok(f1.mn === f5.mn && Math.abs(g5.kl[0] - Math.min(b2.dmg[0] * 1e4 * 5 / 4000, 40)) < 1e-9, '群攻只算標了 aoe 的地點，每分鐘最多 40 隻');
+{ // 選職業：一次打幾隻＝職業這一轉能打幾隻 和 地圖怪多擠（pack）取小的
+  const keys = (() => { const c = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/classes.js'), 'utf8'), c); return c.window.CLASSES.map(x => x.key); })();
+  ok(XG.jobs.length === keys.length && keys.every(k => XG.jobs.some(j => j.k === k)) && XG.jobs.every(j => j.h.length === 3 && j.s.length === 3 && j.h.every(n => n >= 1 && n <= 6)), '練等：17 個職業都有「1～3 轉一次打幾隻」');
+  ok(XG.bands.every(b => b.job >= 0 && b.job <= 2) && XG.bands.every(b => b.opts.filter(o => o.k === 'field').every(o => o.pack >= 2 && o.pack <= 6)), '練等：每段標幾轉、每張刷圖地圖標怪有多擠');
+  const rank = (b, cls) => b.opts.filter(o => o.k === 'field' && !o.help).map(o => EG.calc(XG, b, o, { pq: 1, field: 1, cls })).sort((x, y) => (y.lmn + y.lmx) - (x.lmn + x.lmx)).map(r => r.o.n);
+  const b2 = XG.bands[2], b3 = XG.bands[3];
+  const g = b2.opts.find(o => /石巨人/.test(o.n)), f = b2.opts.find(o => /蝴蝶精/.test(o.n));
+  const g1 = EG.calc(XG, b2, g, { pq: 1, field: 1, cls: '' }), gF = EG.calc(XG, b2, g, { pq: 1, field: 1, cls: 'FlameWizard' }), f1 = EG.calc(XG, b2, f, { pq: 1, field: 1, cls: '' }), fF = EG.calc(XG, b2, f, { pq: 1, field: 1, cls: 'FlameWizard' });
+  ok(g1.h === 1 && gF.h === 5 && fF.h === 2 && g1.mx < f1.mx && gF.mn > fF.mn, '烈焰巫師 35～55：火柱一次 5 隻，石巨人比蝴蝶精快；沒選職業時反過來');
+  ok(Math.abs(gF.kl[1] - Math.min(b2.dmg[1] * 1e4 * 5 / 4000, g.pack * 15)) < 1e-9, '每分鐘打幾隻＝傷害×一次打幾隻÷血量，最多 擠的隻數×15');
+  const il = rank(b3, 'ArchMageIL'), no = rank(b3, '');
+  ok(/魔龍/.test(il[0]) && no.findIndex(n => /魔龍/.test(n)) >= 3, '冰雷 55～70：魔龍排第 1（沒選職業時不在前 3）');
+  ok(/石巨人|青龍/.test(rank(b2, 'Hero')[0]) && /藍水靈/.test(rank(XG.bands[0], 'Hero')[0]) && /菇菇寶貝/.test(rank(XG.bands[0], 'NightLord')[0]), '劍士 1 轉就能打一群（地鐵藍水靈第 1），夜使者 1 轉單體（菇菇寶貝第 1）');
+  ok(/天使猴/.test(rank(b2, 'Bishop')[0]) && /骷髏/.test(rank(b3, 'Bishop')[0]), '主教二轉：群體治癒打不死系，天使猴、骷髏排第 1');
 }
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致

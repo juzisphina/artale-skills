@@ -6,9 +6,16 @@
   // 倍數：組隊、打怪各自選（1／2／3／4 倍）。活動期間預設現在的倍數，結束後預設 1 倍。
   // 資料裡 pqs.base 是 1 倍的過關經驗；刷圖 min/max 是照「打怪 2 倍」寫的
   var RATE = null, BAND = -1;
-  function defRate(G) { return Date.now() < Date.parse(G.event.to) ? { pq: G.pqRate, field: 2, aoe: 1 } : { pq: 1, field: 1, aoe: 1 }; }
-  // 群攻：玩家一次打幾隻（1＝單體）；只有標了 aoe（怪多又擠、站著就能一次打一群）的地點照這個算
-  function hitsOf(o, R) { return Math.max(1, Math.min((R && R.aoe) || 1, o.aoe || 1)); }
+  var CLS_KEY = 'artale.xpCls';
+  function savedCls() { try { return localStorage.getItem(CLS_KEY) || ''; } catch (e) { return ''; } }
+  function defRate(G) { return Date.now() < Date.parse(G.event.to) ? { pq: G.pqRate, field: 2 } : { pq: 1, field: 1 }; }
+  function jobOf(G, k) { return k ? (G.jobs || []).filter(function (j) { return j.k === k; })[0] : null; }
+  // 一次打幾隻＝你的職業在這段（幾轉）一次能打幾隻，跟這張圖怪有多擠（pack）取小的；沒選職業＝一次 1 隻
+  function hitsOf(G, b, o, R) {
+    var J = jobOf(G, R && R.cls), t = (b && b.job) || 0;
+    var h = J ? ((o.undead && J.u) ? J.u : J.h)[t] : 1;
+    return Math.max(1, Math.min(h, o.pack || 1));
+  }
   function rateName(o, R) { return String(o.n).replace(/\d+(?:\.\d+)? 倍/, (o.k === 'pq' ? R.pq : R.field) + ' 倍'); }
   function wan(n) { return (Math.round(n * 10) / 10).toString(); }
   function num(n) { return (Math.round(n * 10) / 10).toString(); }
@@ -108,10 +115,10 @@
   // 每個選項算出：每 10 分鐘經驗（萬）min/max、每小時幾等 min/max
   function calc(G, b, o, R) {
     R = R || { pq: G.pqRate, field: 2 };
-    var mn = o.min / 2 * R.field, mx = o.max / 2 * R.field, p = null, kl = null;
-    if (o.k === 'field' && o.hp && b.dmg) {   // 怪物資料：每分鐘打幾隻＝傷害÷血量（最多 40 隻）× 經驗 × 倍數
-      var h = hitsOf(o, R);
-      kl = [Math.min(b.dmg[0] * 10000 * h / o.hp, 40), Math.min(b.dmg[1] * 10000 * h / o.hp, 40)];
+    var mn = o.min / 2 * R.field, mx = o.max / 2 * R.field, p = null, kl = null, h = 1;
+    if (o.k === 'field' && o.hp && b.dmg) {   // 怪物資料：每分鐘打幾隻＝傷害×一次打幾隻÷血量（最多 pack×15 隻，怪重生的速度）× 經驗 × 倍數
+      h = hitsOf(G, b, o, R); var cap = (o.pack || 1) * 15;
+      kl = [Math.min(b.dmg[0] * 10000 * h / o.hp, cap), Math.min(b.dmg[1] * 10000 * h / o.hp, cap)];
       mn = kl[0] * o.exp * R.field * 10 / 10000; mx = kl[1] * o.exp * R.field * 10 / 10000;
     }
     if (o.pq) {
@@ -120,7 +127,7 @@
       mx = p.base * R.pq / p.t[0] * 10 / 10000;
     }
     var need = o.need || b.need;
-    return { o: o, p: p, kl: kl, off: R.pq === 1 && /大帶小/.test(o.n), mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
+    return { o: o, p: p, kl: kl, h: h, off: R.pq === 1 && /大帶小/.test(o.n), mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
   }
 
   function bandHtml(G, b, bi) {
@@ -140,7 +147,7 @@
         var o = r.o, op = bp + '.opts.' + b.opts.indexOf(o);
         return '<li class="xp-r' + (i === 0 ? ' first' : '') + (r.off ? ' off' : '') + '"' + P.R(op) + '>' +
           '<span class="xp-no' + (o.help || r.off ? ' help' : '') + '">' + (r.off ? '平常<br>不行' : o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +
-          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', rateName(o, RATE)) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + (o.aoe ? '<span class="xp-aoe">' + (hitsOf(o, RATE) > 1 ? '群攻一次 ' + hitsOf(o, RATE) + ' 隻' : '群攻可一次打 ' + o.aoe + ' 隻') + '</span>' : '') + '</div>' +
+          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', rateName(o, RATE)) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + (o.k === 'field' && o.pack ? (RATE.cls ? '<span class="xp-aoe">你一次打 ' + r.h + ' 隻</span>' : o.pack >= 5 ? '<span class="xp-aoe">怪擠：群攻一次最多 ' + o.pack + ' 隻</span>' : '') : '') + '</div>' +
           '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
           '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
           '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
@@ -150,7 +157,7 @@
             : '每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬' + (r.kl ? '（Lv' + o.mlv + '・' + o.hp.toLocaleString('en-US') + ' 血・一隻 ' + o.exp + ' 經驗・命中 ' + o.acc + '・每分鐘 ' + Math.round(r.kl[0]) + '～' + Math.round(r.kl[1]) + ' 隻）' : '')) + (o.note ? '・' : '') + P.E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
           '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
       }).join('') + '</ol>' +
-      (b.dmg ? '<p class="muted small xp-how">刷圖怎麼算：怪物經驗 × 打怪倍數 × 每分鐘打幾隻。每分鐘打幾隻＝你每分鐘打出的傷害 ÷ 怪物血量，這段照 <b>' + b.dmg[0] + '～' + b.dmg[1] + ' 萬傷害／分鐘</b>算（怪生得不夠快，最多算 40 隻）。怪物資料取自 artalemaplestory.com 怪物圖鑑。你打得比較痛就更快，最準的是用上面的「組隊還是單練」填你自己測的。</p>' : '') +
+      (b.dmg ? '<p class="muted small xp-how">刷圖怎麼算：怪物經驗 × 打怪倍數 × 每分鐘打幾隻。每分鐘打幾隻＝你每分鐘打出的傷害 × 一次打幾隻 ÷ 怪物血量，這段照 <b>' + b.dmg[0] + '～' + b.dmg[1] + ' 萬傷害／分鐘</b>算。一次打幾隻＝你的職業' + ['1', '2', '3'][b.job || 0] + ' 轉的技能一次打幾隻，和這張圖怪有多擠，取小的（沒選職業就算 1 隻）；怪重生要時間，怪越擠每分鐘能打越多（最多「擠的隻數 × 15」隻）。怪物資料取自 artalemaplestory.com 怪物圖鑑。你打得比較痛就更快，最準的是用上面的「組隊還是單練」填你自己測的。</p>' : '') +
       '<p class="notice ok">👉 ' + P.EH(bp + '.verdict', b.verdict) + '</p>' + (b.extra ? '<p class="muted small">' + P.EH(bp + '.extra', b.extra) + '</p>' : '') + mapsHtml(b) + '</section>';
   }
 
@@ -194,9 +201,10 @@
 
   function render(app, keep) {
     var G = window.EXPGUIDE, E = G.event;
-    if (!RATE) RATE = defRate(G);
+    if (!RATE) { RATE = defRate(G); RATE.cls = jobOf(G, savedCls()) ? savedCls() : ''; }
+    var JB = jobOf(G, RATE.cls);
     if (BAND < 0) { var lv0 = +xtLoad().lv; BAND = 0; G.bands.forEach(function (b, i) { var m = String(b.lv).match(/(\d+)\D+(\d+)/); if (m && (lv0 >= +m[1] && lv0 <= +m[2] || (i === G.bands.length - 1 && lv0 > +m[2]))) BAND = i; }); }
-    var dr = defRate(G), changed = RATE.pq !== dr.pq || RATE.field !== dr.field || (RATE.aoe || 1) !== 1, isEv = Date.now() < Date.parse(E.to);
+    var dr = defRate(G), changed = RATE.pq !== dr.pq || RATE.field !== dr.field, isEv = Date.now() < Date.parse(E.to);
     var left = Math.ceil((Date.parse(E.to) - Date.now()) / 86400000);
     document.title = '練等：組隊任務還是刷圖｜Artale 橘子攻略站';
     var best = G.bands.map(function (b) {
@@ -210,14 +218,19 @@
       '<div class="xp-rate"><span class="xp-rate-k">🎚️ 照幾倍來算？</span>' +
       '<span class="xp-rate-g"><b>組隊任務</b><span class="seg" data-rate="pq">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.pq === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
       '<span class="xp-rate-g"><b>打怪</b><span class="seg" data-rate="field">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.field === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
-      '<span class="xp-rate-g"><b>群攻一次打</b><span class="seg" data-rate="aoe">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" data-n="' + n + '"' + ((RATE.aoe || 1) === n ? ' class="on"' : '') + '>' + (n === 1 ? '單體' : n + ' 隻') + '</button>'; }).join('') + '</span></span>' +
-      '<small class="muted">平常沒有活動＝都是 1 倍；有活動時選活動的倍數（有時候會出 4 倍）。' + (isEv ? '現在預設是這次活動：組隊 ' + dr.pq + ' 倍、打怪 ' + dr.field + ' 倍。' : '') + '組隊一場的經驗是遊戲定好的，倍數一變，一場就跟著乘；變快變慢只看一場打幾分鐘。<br>組隊選 1 倍＝平常：組隊任務有<b>等級限制、不能大帶小</b>，「大帶小」的選項會標「平常不行」、不排名。<br><b>群攻</b>：法師火柱這類一次打一群的技能選打幾隻（火柱 5 隻）。只有標「群攻可一次打」的地點（怪多又擠，例如石巨人）會照這個算，其他地點怪分散，照一次一隻算。</small>' +
+      '<span class="xp-rate-g"><b>你的職業</b><select id="xpCls" class="xp-cls"><option value="">不選（照一次打 1 隻算）</option>' +
+      ['冒險家', '皇家騎士團'].map(function (gr) {
+        return '<optgroup label="' + gr + '">' + G.jobs.filter(function (j) { var c = (window.CLASSES || []).filter(function (x) { return x.key === j.k; })[0]; return (c ? c.group : '冒險家') === gr; })
+          .map(function (j) { return '<option value="' + j.k + '"' + (RATE.cls === j.k ? ' selected' : '') + '>' + esc(j.n) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select></span>' +
+      (JB ? '<p class="xp-cls-line">⚔️ <b>' + esc(JB.n) + '</b>一次打幾隻：' + JB.s.map(function (s, i) { return (i + 1) + ' 轉 ' + esc(s) + ' <b>' + JB.h[i] + ' 隻</b>'; }).join('・') + '。下面排名已經照這個重算（再看地圖怪夠不夠擠）。</p>' : '<p class="xp-cls-line muted">👆 選你的職業：很多職業二轉後一次能打 5～6 隻，怪又多又擠的地圖會快很多，排名會照你的職業重算。</p>') +
+      '<small class="muted">平常沒有活動＝都是 1 倍；有活動時選活動的倍數（有時候會出 4 倍）。' + (isEv ? '現在預設是這次活動：組隊 ' + dr.pq + ' 倍、打怪 ' + dr.field + ' 倍。' : '') + '組隊一場的經驗是遊戲定好的，倍數一變，一場就跟著乘；變快變慢只看一場打幾分鐘。<br>組隊選 1 倍＝平常：組隊任務有<b>等級限制、不能大帶小</b>，「大帶小」的選項會標「平常不行」、不排名。</small>' +
       (changed ? '<p class="notice warn">你換了倍數：下面的<b>數字和排名都已經重算</b>，但文字建議是照' + (isEv ? '這次活動' : '平常') + '寫的，看排名為準。</p>' : '') + '</div>' +
       '<nav class="dojo-nav"><a href="#" data-jump="xp-test">🧮 組隊還是單練</a><a href="#" data-jump="xp-sum">🏁 結論</a><a href="#" data-jump="xp-bands">📊 各等級排名</a><a href="#" data-jump="xp-pq">🎟️ 組隊怎麼算</a><a href="#" data-jump="xp-lpq">🧱 101 打到哪</a><a href="#" data-jump="xp-buff">✨ 加成</a><a href="#" data-jump="xp-quests">📜 經驗任務</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 
       testHtml() +
 
-      '<section class="card" id="xp-sum">' + P.TX('h2', 'exp.sum.h', '🏁 結論：每個等級打什麼') + '<div class="xp-sum">' +
+      '<section class="card" id="xp-sum">' + P.TX('h2', 'exp.sum.h', '🏁 結論：每個等級打什麼') + '<p class="muted small">' + (JB ? '第 1、第 2 是照<b>' + esc(JB.n) + '</b>一次能打幾隻排的；下面的文字建議是各職業都看得懂的版本。' : '第 1、第 2 是照「一次打 1 隻」排的；在上面選你的職業會重排。') + '</p><div class="xp-sum">' +
       best.map(function (x, bi) {
         var own = x.r.filter(function (r) { return !r.o.help && !r.off; }), a = own[0], b2 = own[1];
         var hp = x.r.filter(function (r) { return r.o.help; })[0];
@@ -271,6 +284,8 @@
         app.querySelectorAll('.xp-band').forEach(function (sec, i) { sec.hidden = i !== BAND; });
       };
     });
+    var cs = document.getElementById('xpCls');
+    if (cs) cs.onchange = function () { RATE.cls = cs.value; try { localStorage.setItem(CLS_KEY, cs.value); } catch (e) {} render(app, 1); };
     app.querySelectorAll('[data-rate] button').forEach(function (bt) {
       bt.onclick = function () { RATE[bt.parentNode.dataset.rate] = +bt.dataset.n; render(app, 1); };
     });

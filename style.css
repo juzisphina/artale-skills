@@ -1047,6 +1047,8 @@ dialog#skDlg { width: min(640px, calc(100% - 32px)); }
 .xp-rate-g { display: inline-flex; align-items: center; gap: 6px; }
 .xp-rate small { flex-basis: 100%; line-height: 1.6; }
 .xp-rate .notice { flex-basis: 100%; margin: 0; }
+.xp-cls { font: inherit; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: inherit; max-width: 100%; }
+.xp-rate .xp-cls-line { flex-basis: 100%; margin: 0; line-height: 1.7; }
 .xp-r.off { opacity: .6; }
 
 /* 2026-12 練等頁：組隊還是單練（自己測來比）、等級分頁、收合 */
