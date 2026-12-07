@@ -138,6 +138,14 @@ const cd3 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 2 }), 
 ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off && !c3.off && Math.abs(cd4.mn - cd3.mn * 2) < 1e-9, '倍數：組隊一場固定經驗×倍數、刷圖照倍數換算、1 倍不能大帶小');
 const kargo = XG.bands[3].opts.find(o => /魔龍/.test(o.n)), kc = EG.calc(XG, XG.bands[3], kargo, { pq: 3, field: 2 });
 ok(kargo.exp === 240 && kargo.hp === 5500 && Math.abs(kc.mn - 8e4 / 5500 * 240 * 2 * 10 / 1e4) < 1e-9, '刷圖照怪物資料算：魔龍 Lv62 5,500 血 240 經驗 → 傷害÷血量×經驗×倍數');
+{ // 群攻：石巨人標 aoe 5，單體時排在蝴蝶精後面，選打 5 隻就排到前面；沒標 aoe 的地點不受影響
+  const b2 = XG.bands[2], g = b2.opts.find(o => /石巨人/.test(o.n)), f = b2.opts.find(o => /蝴蝶精/.test(o.n));
+  const R1 = { pq: 1, field: 1, aoe: 1 }, R5 = { pq: 1, field: 1, aoe: 5 };
+  const g1 = EG.calc(XG, b2, g, R1), g5 = EG.calc(XG, b2, g, R5), f1 = EG.calc(XG, b2, f, R1), f5 = EG.calc(XG, b2, f, R5);
+  ok(g && g.aoe === 5 && g.hp === 4000 && g.exp === 170, '石巨人 Lv55：4,000 血、170 經驗、群攻 5 隻');
+  ok(g1.mx < f1.mx && g5.mn > f5.mn, '群攻：單體時石巨人比蝴蝶精慢，打 5 隻時比蝴蝶精快');
+  ok(f1.mn === f5.mn && Math.abs(g5.kl[0] - Math.min(b2.dmg[0] * 1e4 * 5 / 4000, 40)) < 1e-9, '群攻只算標了 aoe 的地點，每分鐘最多 40 隻');
+}
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
 const MOB = { '菇菇寶貝': 15, '耳罩蜥蜴': 45, '圍巾蜥蜴': 50, '黑肥肥': 42, '火肥肥': 60, '藍菇菇': 32 };

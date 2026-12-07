@@ -6,7 +6,9 @@
   // 倍數：組隊、打怪各自選（1／2／3／4 倍）。活動期間預設現在的倍數，結束後預設 1 倍。
   // 資料裡 pqs.base 是 1 倍的過關經驗；刷圖 min/max 是照「打怪 2 倍」寫的
   var RATE = null, BAND = -1;
-  function defRate(G) { return Date.now() < Date.parse(G.event.to) ? { pq: G.pqRate, field: 2 } : { pq: 1, field: 1 }; }
+  function defRate(G) { return Date.now() < Date.parse(G.event.to) ? { pq: G.pqRate, field: 2, aoe: 1 } : { pq: 1, field: 1, aoe: 1 }; }
+  // 群攻：玩家一次打幾隻（1＝單體）；只有標了 aoe（怪多又擠、站著就能一次打一群）的地點照這個算
+  function hitsOf(o, R) { return Math.max(1, Math.min((R && R.aoe) || 1, o.aoe || 1)); }
   function rateName(o, R) { return String(o.n).replace(/\d+(?:\.\d+)? 倍/, (o.k === 'pq' ? R.pq : R.field) + ' 倍'); }
   function wan(n) { return (Math.round(n * 10) / 10).toString(); }
   function num(n) { return (Math.round(n * 10) / 10).toString(); }
@@ -108,7 +110,8 @@
     R = R || { pq: G.pqRate, field: 2 };
     var mn = o.min / 2 * R.field, mx = o.max / 2 * R.field, p = null, kl = null;
     if (o.k === 'field' && o.hp && b.dmg) {   // 怪物資料：每分鐘打幾隻＝傷害÷血量（最多 40 隻）× 經驗 × 倍數
-      kl = [Math.min(b.dmg[0] * 10000 / o.hp, 40), Math.min(b.dmg[1] * 10000 / o.hp, 40)];
+      var h = hitsOf(o, R);
+      kl = [Math.min(b.dmg[0] * 10000 * h / o.hp, 40), Math.min(b.dmg[1] * 10000 * h / o.hp, 40)];
       mn = kl[0] * o.exp * R.field * 10 / 10000; mx = kl[1] * o.exp * R.field * 10 / 10000;
     }
     if (o.pq) {
@@ -137,7 +140,7 @@
         var o = r.o, op = bp + '.opts.' + b.opts.indexOf(o);
         return '<li class="xp-r' + (i === 0 ? ' first' : '') + (r.off ? ' off' : '') + '"' + P.R(op) + '>' +
           '<span class="xp-no' + (o.help || r.off ? ' help' : '') + '">' + (r.off ? '平常<br>不行' : o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +
-          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', rateName(o, RATE)) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + '</div>' +
+          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', rateName(o, RATE)) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + (o.aoe ? '<span class="xp-aoe">' + (hitsOf(o, RATE) > 1 ? '群攻一次 ' + hitsOf(o, RATE) + ' 隻' : '群攻可一次打 ' + o.aoe + ' 隻') + '</span>' : '') + '</div>' +
           '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
           '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
           '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
@@ -193,7 +196,7 @@
     var G = window.EXPGUIDE, E = G.event;
     if (!RATE) RATE = defRate(G);
     if (BAND < 0) { var lv0 = +xtLoad().lv; BAND = 0; G.bands.forEach(function (b, i) { var m = String(b.lv).match(/(\d+)\D+(\d+)/); if (m && (lv0 >= +m[1] && lv0 <= +m[2] || (i === G.bands.length - 1 && lv0 > +m[2]))) BAND = i; }); }
-    var dr = defRate(G), changed = RATE.pq !== dr.pq || RATE.field !== dr.field, isEv = Date.now() < Date.parse(E.to);
+    var dr = defRate(G), changed = RATE.pq !== dr.pq || RATE.field !== dr.field || (RATE.aoe || 1) !== 1, isEv = Date.now() < Date.parse(E.to);
     var left = Math.ceil((Date.parse(E.to) - Date.now()) / 86400000);
     document.title = '練等：組隊任務還是刷圖｜Artale 橘子攻略站';
     var best = G.bands.map(function (b) {
@@ -207,7 +210,8 @@
       '<div class="xp-rate"><span class="xp-rate-k">🎚️ 照幾倍來算？</span>' +
       '<span class="xp-rate-g"><b>組隊任務</b><span class="seg" data-rate="pq">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.pq === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
       '<span class="xp-rate-g"><b>打怪</b><span class="seg" data-rate="field">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.field === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
-      '<small class="muted">平常沒有活動＝都是 1 倍；有活動時選活動的倍數（有時候會出 4 倍）。' + (isEv ? '現在預設是這次活動：組隊 ' + dr.pq + ' 倍、打怪 ' + dr.field + ' 倍。' : '') + '組隊一場的經驗是遊戲定好的，倍數一變，一場就跟著乘；變快變慢只看一場打幾分鐘。<br>組隊選 1 倍＝平常：組隊任務有<b>等級限制、不能大帶小</b>，「大帶小」的選項會標「平常不行」、不排名。</small>' +
+      '<span class="xp-rate-g"><b>群攻一次打</b><span class="seg" data-rate="aoe">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" data-n="' + n + '"' + ((RATE.aoe || 1) === n ? ' class="on"' : '') + '>' + (n === 1 ? '單體' : n + ' 隻') + '</button>'; }).join('') + '</span></span>' +
+      '<small class="muted">平常沒有活動＝都是 1 倍；有活動時選活動的倍數（有時候會出 4 倍）。' + (isEv ? '現在預設是這次活動：組隊 ' + dr.pq + ' 倍、打怪 ' + dr.field + ' 倍。' : '') + '組隊一場的經驗是遊戲定好的，倍數一變，一場就跟著乘；變快變慢只看一場打幾分鐘。<br>組隊選 1 倍＝平常：組隊任務有<b>等級限制、不能大帶小</b>，「大帶小」的選項會標「平常不行」、不排名。<br><b>群攻</b>：法師火柱這類一次打一群的技能選打幾隻（火柱 5 隻）。只有標「群攻可一次打」的地點（怪多又擠，例如石巨人）會照這個算，其他地點怪分散，照一次一隻算。</small>' +
       (changed ? '<p class="notice warn">你換了倍數：下面的<b>數字和排名都已經重算</b>，但文字建議是照' + (isEv ? '這次活動' : '平常') + '寫的，看排名為準。</p>' : '') + '</div>' +
       '<nav class="dojo-nav"><a href="#" data-jump="xp-test">🧮 組隊還是單練</a><a href="#" data-jump="xp-sum">🏁 結論</a><a href="#" data-jump="xp-bands">📊 各等級排名</a><a href="#" data-jump="xp-pq">🎟️ 組隊怎麼算</a><a href="#" data-jump="xp-lpq">🧱 101 打到哪</a><a href="#" data-jump="xp-buff">✨ 加成</a><a href="#" data-jump="xp-quests">📜 經驗任務</a><a href="#" data-jump="cmtCard">💬 留言</a></nav></section>' +
 

@@ -629,7 +629,7 @@ img.zoomable { cursor: zoom-in; }
 .xp-sum-i b:first-child { color: var(--accent-ink); }
 .xp-rows { display: grid; gap: 10px; margin-bottom: 12px; }
 .xp-row { display: grid; grid-template-columns: 230px 1fr 150px; grid-template-areas: "name bar num" "note note note"; gap: 2px 12px; align-items: center; }
-.xp-name { grid-area: name; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.xp-name { grid-area: name; font-weight: 700; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .xp-bar { grid-area: bar; position: relative; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--line) 60%, transparent); }
 .xp-bar i { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
 .xp-bar i.pq { background: var(--accent); }
@@ -1100,3 +1100,4 @@ summary .pe-sec-btn { position: static; margin-left: 8px; box-shadow: none; flex
 .lvroute b { display: block; }
 .lvroute p { margin: 4px 0 0; font-size: .92em; color: var(--soft); line-height: 1.6; }
 @media (max-width: 520px) { .lvroute li { grid-template-columns: 1fr; gap: 4px; } }
+.xp-aoe { display: inline-block; white-space: nowrap; margin-left: 0; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; background: var(--win); color: var(--win-ink); border: 1px solid var(--win-line); vertical-align: middle; }
