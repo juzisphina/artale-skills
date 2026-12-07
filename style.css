@@ -1086,3 +1086,8 @@ details[open] > summary .xp-fold-hint { visibility: hidden; }
   .xc-row { position: relative; }
   .xp-tabs { position: static; }
 }
+/* 道場 47 層表：每層 BOSS 小圖 */
+.fl-boss { white-space: nowrap; }
+.fl-ic { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
+.fl-bn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fl-bn .fl-ic { margin-right: 0; flex: none; }

@@ -48,7 +48,8 @@ window.DOJO = {
       "hp": "10,000",
       "note": "",
       "lv": 20,
-      "acc": "29"
+      "acc": "29",
+      "img": "img/mobs/f01.webp"
     },
     {
       "f": 2,
@@ -58,7 +59,8 @@ window.DOJO = {
       "hp": "70,000",
       "note": "",
       "lv": 35,
-      "acc": "44"
+      "acc": "44",
+      "img": "img/mobs/f02.webp"
     },
     {
       "f": 3,
@@ -68,7 +70,8 @@ window.DOJO = {
       "hp": "118,000",
       "note": "",
       "lv": 38,
-      "acc": "66"
+      "acc": "66",
+      "img": "img/mobs/f03.webp"
     },
     {
       "f": 4,
@@ -78,7 +81,8 @@ window.DOJO = {
       "hp": "5,500",
       "note": "",
       "lv": 30,
-      "acc": "11"
+      "acc": "11",
+      "img": "img/mobs/f04.webp"
     },
     {
       "f": 5,
@@ -88,7 +92,8 @@ window.DOJO = {
       "hp": "130,000",
       "note": "",
       "lv": 48,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/f05.webp"
     },
     {
       "f": 6,
@@ -98,7 +103,8 @@ window.DOJO = {
       "hp": "284,260",
       "note": "",
       "lv": 50,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/f06.webp"
     },
     {
       "f": 7,
@@ -108,7 +114,8 @@ window.DOJO = {
       "hp": "350,000",
       "note": "",
       "lv": 55,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/f07.webp"
     },
     {
       "f": 8,
@@ -118,7 +125,8 @@ window.DOJO = {
       "hp": "500,000",
       "note": "",
       "lv": 55,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/f08.webp"
     },
     {
       "f": 9,
@@ -128,7 +136,8 @@ window.DOJO = {
       "hp": "558,000",
       "note": "",
       "lv": 60,
-      "acc": "99"
+      "acc": "99",
+      "img": "img/mobs/f09.webp"
     },
     {
       "f": 10,
@@ -138,7 +147,8 @@ window.DOJO = {
       "hp": "125,000",
       "note": "",
       "lv": 56,
-      "acc": "96"
+      "acc": "96",
+      "img": "img/mobs/f10.webp"
     },
     {
       "f": 11,
@@ -148,7 +158,8 @@ window.DOJO = {
       "hp": "415,000",
       "note": "",
       "lv": 59,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/f11.webp"
     },
     {
       "f": 12,
@@ -158,7 +169,8 @@ window.DOJO = {
       "hp": "643,015",
       "note": "",
       "lv": 59,
-      "acc": "140"
+      "acc": "140",
+      "img": "img/mobs/f12.webp"
     },
     {
       "f": 13,
@@ -168,7 +180,8 @@ window.DOJO = {
       "hp": "680,000",
       "note": "",
       "lv": 62,
-      "acc": "129"
+      "acc": "129",
+      "img": "img/mobs/f13.webp"
     },
     {
       "f": 14,
@@ -178,7 +191,8 @@ window.DOJO = {
       "hp": "556,000",
       "note": "",
       "lv": 63,
-      "acc": "147"
+      "acc": "147",
+      "img": "img/mobs/f14.webp"
     },
     {
       "f": 15,
@@ -188,7 +202,8 @@ window.DOJO = {
       "hp": "684,000",
       "note": "",
       "lv": 65,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/f15.webp"
     },
     {
       "f": 16,
@@ -198,7 +213,8 @@ window.DOJO = {
       "hp": "672,000",
       "note": "",
       "lv": 65,
-      "acc": "66"
+      "acc": "66",
+      "img": "img/mobs/f16.webp"
     },
     {
       "f": 17,
@@ -208,7 +224,8 @@ window.DOJO = {
       "hp": "786,000",
       "note": "",
       "lv": 65,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/f17.webp"
     },
     {
       "f": 18,
@@ -218,7 +235,8 @@ window.DOJO = {
       "hp": "734,000",
       "note": "",
       "lv": 65,
-      "acc": "18"
+      "acc": "18",
+      "img": "img/mobs/f18.webp"
     },
     {
       "f": 19,
@@ -228,7 +246,8 @@ window.DOJO = {
       "hp": "520,000",
       "note": "",
       "lv": 62,
-      "acc": "147"
+      "acc": "147",
+      "img": "img/mobs/f19.webp"
     },
     {
       "f": 20,
@@ -238,7 +257,8 @@ window.DOJO = {
       "hp": "420,000",
       "note": "",
       "lv": 60,
-      "acc": "81"
+      "acc": "81",
+      "img": "img/mobs/f20.webp"
     },
     {
       "f": 21,
@@ -248,7 +268,8 @@ window.DOJO = {
       "hp": "438,000",
       "note": "",
       "lv": 65,
-      "acc": "44"
+      "acc": "44",
+      "img": "img/mobs/f21.webp"
     },
     {
       "f": 22,
@@ -258,7 +279,8 @@ window.DOJO = {
       "hp": "864,500",
       "note": "命中需求高：劍士約 270 才每下都中，記得換命中裝／吃命中藥丸。",
       "lv": 68,
-      "acc": "258"
+      "acc": "258",
+      "img": "img/mobs/bambooWarrior.gif"
     },
     {
       "f": 23,
@@ -268,7 +290,8 @@ window.DOJO = {
       "hp": "999,999",
       "note": "",
       "lv": 70,
-      "acc": "99"
+      "acc": "99",
+      "img": "img/mobs/f23.webp"
     },
     {
       "f": 24,
@@ -278,7 +301,8 @@ window.DOJO = {
       "hp": "914,000",
       "note": "",
       "lv": 71,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/f24.webp"
     },
     {
       "f": 25,
@@ -288,7 +312,8 @@ window.DOJO = {
       "hp": "889,500",
       "note": "命中約 165；不能擊退（KB）。",
       "lv": 75,
-      "acc": "166"
+      "acc": "166",
+      "img": "img/mobs/autoGuard.png"
     },
     {
       "f": 26,
@@ -298,7 +323,8 @@ window.DOJO = {
       "hp": "994,000",
       "note": "",
       "lv": 80,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/f26.webp"
     },
     {
       "f": 27,
@@ -308,7 +334,8 @@ window.DOJO = {
       "hp": "113,500",
       "note": "會放「活屍」狀態：這時補血會變扣血，主教別補死隊友。",
       "lv": 85,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/golem.png"
     },
     {
       "f": 28,
@@ -318,7 +345,8 @@ window.DOJO = {
       "hp": "1,009,000",
       "note": "",
       "lv": 77,
-      "acc": "99"
+      "acc": "99",
+      "img": "img/mobs/f28.webp"
     },
     {
       "f": 29,
@@ -328,7 +356,8 @@ window.DOJO = {
       "hp": "916,000",
       "note": "碰撞約 2800～6000、技能約 5500～6500；可以貼著打，血少的職業注意血線（Lv130 鏢賊回報會被秒）。",
       "lv": 80,
-      "acc": "110"
+      "acc": "110",
+      "img": "img/mobs/balrog.png"
     },
     {
       "f": 30,
@@ -338,7 +367,8 @@ window.DOJO = {
       "hp": "461,000",
       "note": "",
       "lv": 83,
-      "acc": "147"
+      "acc": "147",
+      "img": "img/mobs/f30.webp"
     },
     {
       "f": 31,
@@ -348,7 +378,8 @@ window.DOJO = {
       "hp": "660,000",
       "note": "",
       "lv": 81,
-      "acc": "103"
+      "acc": "103",
+      "img": "img/mobs/f31.webp"
     },
     {
       "f": 32,
@@ -358,7 +389,8 @@ window.DOJO = {
       "hp": "986,000",
       "note": "",
       "lv": 85,
-      "acc": "99"
+      "acc": "99",
+      "img": "img/mobs/f32.webp"
     },
     {
       "f": 33,
@@ -368,7 +400,8 @@ window.DOJO = {
       "hp": "1,459,550",
       "note": "破壞死光／嘴砲約 9000：嘴砲可以趴下躲；法師要開魔力之盾。命中約 147。",
       "lv": 90,
-      "acc": "191"
+      "acc": "191",
+      "img": "img/mobs/clang.png"
     },
     {
       "f": 34,
@@ -378,7 +411,8 @@ window.DOJO = {
       "hp": "1,291,000",
       "note": "",
       "lv": 90,
-      "acc": "140"
+      "acc": "140",
+      "img": "img/mobs/f34.webp"
     },
     {
       "f": 35,
@@ -388,7 +422,8 @@ window.DOJO = {
       "hp": "1,864,000",
       "note": "跳起來踩（強化地震）約 6500～9000：打兩下跳一下，不要貪；碰撞約 3500～5000。命中約 276。",
       "lv": 90,
-      "acc": "276"
+      "acc": "276",
+      "img": "img/mobs/blueMush.png"
     },
     {
       "f": 36,
@@ -398,7 +433,8 @@ window.DOJO = {
       "hp": "500,000",
       "note": "碰撞約 4000～5800、魔法 6000～7000 以上；不能擊退。貼著打，大約要喝 5 罐特級水。",
       "lv": 100,
-      "acc": "129"
+      "acc": "129",
+      "img": "img/mobs/crimsonBalrog.png"
     },
     {
       "f": 37,
@@ -408,7 +444,8 @@ window.DOJO = {
       "hp": "1,750,000",
       "note": "噴火約 7000～15000+，一定要閃，草人也擋不住；站近貼著打。",
       "lv": 105,
-      "acc": "144"
+      "acc": "144",
+      "img": "img/mobs/manon.png"
     },
     {
       "f": 38,
@@ -418,7 +455,8 @@ window.DOJO = {
       "hp": "1,700,000",
       "note": "碰撞約 5000、魔法約 6500（閃不掉）；可以拉到最遠用擊退打。",
       "lv": 105,
-      "acc": "140"
+      "acc": "140",
+      "img": "img/mobs/griffey.png"
     },
     {
       "f": 39,
@@ -428,7 +466,8 @@ window.DOJO = {
       "hp": "56,845,000",
       "note": "冰凍光束約 6500、噴火 8000～12000，前搖很長，能閃就閃；不能擊退；血很厚，水不夠就重來。",
       "lv": 120,
-      "acc": "151"
+      "acc": "151",
+      "img": "img/mobs/leviathan.png"
     },
     {
       "f": 40,
@@ -438,7 +477,8 @@ window.DOJO = {
       "hp": "11,800,000",
       "note": "第 2 季新樓層，招式還沒人整理，打過歡迎留言。",
       "lv": 121,
-      "acc": "147"
+      "acc": "147",
+      "img": "img/mobs/f40.webp"
     },
     {
       "f": 41,
@@ -448,7 +488,8 @@ window.DOJO = {
       "hp": "15,200,000",
       "note": "第 2 季新樓層，招式還沒人整理，打過歡迎留言。",
       "lv": 131,
-      "acc": "169"
+      "acc": "169",
+      "img": "img/mobs/f41.webp"
     },
     {
       "f": 42,
@@ -458,7 +499,8 @@ window.DOJO = {
       "hp": "18,600,000",
       "note": "第 2 季新樓層，招式還沒人整理，打過歡迎留言。",
       "lv": 141,
-      "acc": "177"
+      "acc": "177",
+      "img": "img/mobs/f42.webp"
     },
     {
       "f": 43,
@@ -468,7 +510,8 @@ window.DOJO = {
       "hp": "20,000,000",
       "note": "第 2 季新 BOSS，招式還沒人整理，打過歡迎留言。",
       "lv": 143,
-      "acc": "269"
+      "acc": "269",
+      "img": "img/mobs/latanica.png"
     },
     {
       "f": 44,
@@ -478,7 +521,8 @@ window.DOJO = {
       "hp": "60,000,000",
       "note": "碰撞 8000 以上，落冰每次都要補血；左右拉著打，縮起來就換邊，第一次縮頭後傷害會降。",
       "lv": 100,
-      "acc": "44"
+      "acc": "44",
+      "img": "img/mobs/papulatus.png"
     },
     {
       "f": 45,
@@ -488,7 +532,8 @@ window.DOJO = {
       "hp": "5,864,510,000",
       "note": "會鎖藥水約 1 分鐘＋中毒，被鎖時很容易死；第 2 季有人死在「蝴蝶毒＋被車撞」。",
       "lv": 160,
-      "acc": "74"
+      "acc": "74",
+      "img": "img/mobs/ephenia.png"
     },
     {
       "f": 46,
@@ -498,7 +543,8 @@ window.DOJO = {
       "hp": "1,157,625,000",
       "note": "第 2 季新 BOSS，招式還沒人整理，打過歡迎留言。",
       "lv": 170,
-      "acc": "59"
+      "acc": "59",
+      "img": "img/mobs/arkarium.png"
     },
     {
       "f": 47,
@@ -508,7 +554,8 @@ window.DOJO = {
       "hp": "",
       "note": "氣功波約 14600 以上，血不夠一下就死；是最花時間的一層。首次通關得「武陵道場征服者勳章」。",
       "lv": "",
-      "acc": ""
+      "acc": "",
+      "img": "img/mobs/mugong.png"
     }
   ],
   "records": [],

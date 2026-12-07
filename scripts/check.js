@@ -105,6 +105,9 @@ for (const q of QS) {
 const gc = qctx.window.Quests.find('ghost-cape');
 ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').item === '蕎麥蒟蒻' && gc.items.every(i => i.need === 2) && gc.spots.every(s => s.x > 0 && s.x < 100 && s.y > 0 && s.y < 100), '鬼怪披風：蒟蒻叫綠鬼掉披風、供品各準備 2 個');
 
+// 道場 47 層每層都有 BOSS 圖
+{ const dc = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/dojo.js'), 'utf8'), dc);
+  const FL = dc.window.DOJO.floors; ok(FL.length === 47 && FL.every(f => f.img && fs.existsSync(path.join(root, f.img))), '道場 47 層 BOSS 圖都在'); }
 // 練等比較：任務百分比、等級段總經驗要跟升級經驗表一致
 const xctx = vm.createContext({ window: {} });
 for (const f of ['data/exp.js', 'exp.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), xctx);
