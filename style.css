@@ -1092,3 +1092,11 @@ details[open] > summary .xp-fold-hint { visibility: hidden; }
 .fl-bn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .fl-bn .fl-ic { margin-right: 0; flex: none; }
 summary .pe-sec-btn { position: static; margin-left: 8px; box-shadow: none; flex: none; }
+
+/* 職業練等路線 */
+.lvroute { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lvroute li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
+.lvroute .lr-lv { font-weight: 800; color: var(--accent-ink); white-space: nowrap; }
+.lvroute b { display: block; }
+.lvroute p { margin: 4px 0 0; font-size: .92em; color: var(--soft); line-height: 1.6; }
+@media (max-width: 520px) { .lvroute li { grid-template-columns: 1fr; gap: 4px; } }

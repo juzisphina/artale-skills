@@ -247,6 +247,9 @@
       '</div><div id="tabBody"></div>' +
       '<div class="cols"><section class="card ai" id="aiCard"></section><section class="card"><h2>📌 ' + esc(c.name) + '小提醒</h2>' +
       '<p class="notice"><b>AP 配點：</b>' + esc(c.ap) + '</p><ul class="tips">' + c.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></section></div>' +
+      (c.route ? '<section class="card" id="routeCard"><h2>🗺️ ' + esc(c.name) + '練等路線 <span class="muted">照等級往下走</span></h2><ol class="lvroute">' +
+        c.route.map(function (r) { return '<li><span class="lr-lv">Lv ' + esc(r[0]) + '</span><div><b>' + esc(r[1]) + '</b><p>' + esc(r[2]) + '</p></div></li>'; }).join('') +
+        '</ol><p class="muted small">各職業都能用的比較在 <a href="#/exp">練等比較</a>。</p></section>' : '') +
       '<section class="card" id="cmtCard"><h2>💬 玩家留言 <span class="muted">' + esc(c.name) + '・' + V.name + '</span></h2><div id="giscusBox"></div></section>';
     app.innerHTML = html;
 
