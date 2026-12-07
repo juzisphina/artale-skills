@@ -41,8 +41,8 @@
   function timeTxt(m) { m = Math.max(0, Math.round(m)); return m >= 60 ? Math.floor(m / 60) + ' 小時' + (m % 60 ? ' ' + (m % 60) + ' 分' : '') : m + ' 分鐘'; }
 
   function testHtml() {
-    return '<section class="card" id="xp-test"><h2>🧮 組隊還是單練？<span class="muted">填你自己測的，最準</span></h2>' +
-      '<p class="muted small">看經驗條上的 <b>%</b>：開始前記一次、結束後記一次，相減就是「升了幾 %」。組隊填<b>一場</b>用幾分鐘、一場升幾 %；單練打 10 分鐘左右再看。</p>' +
+    return '<section class="card" id="xp-test">' + P.TX('h2', 'exp.test.h', '🧮 組隊還是單練？<span class="muted">填你自己測的，最準</span>') +
+      P.TX('p', 'exp.test.p', '看經驗條上的 <b>%</b>：開始前記一次、結束後記一次，相減就是「升了幾 %」。組隊填<b>一場</b>用幾分鐘、一場升幾 %；單練打 10 分鐘左右再看。', 'class="muted small"') +
       '<div class="xc-top"><label>現在等級<input id="xcLv" type="number" inputmode="numeric" min="1" max="199" placeholder="例如 169"></label>' +
       '<label><span>現在經驗 % <small>（選填）</small></span><input id="xcNow" inputmode="decimal" placeholder="例如 56.43"></label></div>' +
       '<div id="xcRows"></div>' +
@@ -106,14 +106,18 @@
   // 每個選項算出：每 10 分鐘經驗（萬）min/max、每小時幾等 min/max
   function calc(G, b, o, R) {
     R = R || { pq: G.pqRate, field: 2 };
-    var mn = o.min / 2 * R.field, mx = o.max / 2 * R.field, p = null;
+    var mn = o.min / 2 * R.field, mx = o.max / 2 * R.field, p = null, kl = null;
+    if (o.k === 'field' && o.hp && b.dmg) {   // 怪物資料：每分鐘打幾隻＝傷害÷血量（最多 40 隻）× 經驗 × 倍數
+      kl = [Math.min(b.dmg[0] * 10000 / o.hp, 40), Math.min(b.dmg[1] * 10000 / o.hp, 40)];
+      mn = kl[0] * o.exp * R.field * 10 / 10000; mx = kl[1] * o.exp * R.field * 10 / 10000;
+    }
     if (o.pq) {
       p = G.pqs.filter(function (x) { return x.id === o.pq; })[0];
       mn = p.base * R.pq / p.t[1] * 10 / 10000;
       mx = p.base * R.pq / p.t[0] * 10 / 10000;
     }
     var need = o.need || b.need;
-    return { o: o, p: p, off: R.pq === 1 && /大帶小/.test(o.n), mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
+    return { o: o, p: p, kl: kl, off: R.pq === 1 && /大帶小/.test(o.n), mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
   }
 
   function bandHtml(G, b, bi) {
@@ -140,9 +144,10 @@
           (r.lmx > top ? '<em class="xp-over">超出 ➜</em>' : '') +
           ticks.slice(1, -1).map(function (t) { return '<b style="left:' + (t / top * 100) + '%"></b>'; }).join('') + '</div>' +
           '<div class="xp-note">' + (r.p ? '一場固定 ' + expTxt(r.p.base * RATE.pq) + '・' + r.p.t[0] + '～' + r.p.t[1] + ' 分打完一場（10 分鐘打 ' + num(10 / r.p.t[1]) + '～' + num(10 / r.p.t[0]) + ' 場）'
-            : '每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬') + (o.note ? '・' : '') + P.E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
+            : '每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬' + (r.kl ? '（Lv' + o.mlv + '・' + o.hp.toLocaleString('en-US') + ' 血・一隻 ' + o.exp + ' 經驗・命中 ' + o.acc + '・每分鐘 ' + Math.round(r.kl[0]) + '～' + Math.round(r.kl[1]) + ' 隻）' : '')) + (o.note ? '・' : '') + P.E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
           '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
       }).join('') + '</ol>' +
+      (b.dmg ? '<p class="muted small xp-how">刷圖怎麼算：怪物經驗 × 打怪倍數 × 每分鐘打幾隻。每分鐘打幾隻＝你每分鐘打出的傷害 ÷ 怪物血量，這段照 <b>' + b.dmg[0] + '～' + b.dmg[1] + ' 萬傷害／分鐘</b>算（怪生得不夠快，最多算 40 隻）。怪物資料取自 artalemaplestory.com 怪物圖鑑。你打得比較痛就更快，最準的是用上面的「組隊還是單練」填你自己測的。</p>' : '') +
       '<p class="notice ok">👉 ' + P.EH(bp + '.verdict', b.verdict) + '</p>' + (b.extra ? '<p class="muted small">' + P.EH(bp + '.extra', b.extra) + '</p>' : '') + mapsHtml(b) + '</section>';
   }
 

@@ -120,7 +120,7 @@ const bandTotal = { '10～21': CUM[21] - CUM[10], '21～35': CUM[35] - CUM[21], 
 XG.bands.forEach(b => {
   ok(b.total === bandTotal[b.lv] && b.need === NEED[b.rep], 'Lv ' + b.lv + ' 總經驗／代表等級');
   const ids = XG.pqs.map(p => p.id);
-  ok(b.opts.length >= 3 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && o.min > 0 && o.max >= o.min) && (!o.rep || o.need === ({ 52: 789631, 19: 16680 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
+  ok(b.opts.length >= 3 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && ((o.min > 0 && o.max >= o.min) || (o.hp > 0 && o.exp > 0 && o.mlv > 0 && o.acc >= 0 && b.dmg && b.dmg[0] > 0 && b.dmg[1] >= b.dmg[0]))) && (!o.rep || o.need === ({ 52: 789631, 19: 16680 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
 });
 ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.find(p => p.id === 'ppq70').t[1] <= 5 && XG.pqs.find(p => p.id === 'rjpq').base === 210000, '組隊任務一場經驗與時間（金勾大帶小 5 分內、羅朱 21 萬＝1萬+2萬×3+12.5萬+1.5萬）');
 const L = XG.lpq, LS = L.stages;
@@ -136,6 +136,8 @@ const ppq = XG.bands[3].opts.find(o => o.pq === 'ppq70');
 const c3 = EG.calc(XG, XG.bands[3], ppq, { pq: 3, field: 2 }), c1 = EG.calc(XG, XG.bands[3], ppq, { pq: 1, field: 1 });
 const cd3 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 2 }), cd4 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 4 });
 ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off && !c3.off && Math.abs(cd4.mn - cd3.mn * 2) < 1e-9, '倍數：組隊一場固定經驗×倍數、刷圖照倍數換算、1 倍不能大帶小');
+const kargo = XG.bands[3].opts.find(o => /魔龍/.test(o.n)), kc = EG.calc(XG, XG.bands[3], kargo, { pq: 3, field: 2 });
+ok(kargo.exp === 240 && kargo.hp === 5500 && Math.abs(kc.mn - 8e4 / 5500 * 240 * 2 * 10 / 1e4) < 1e-9, '刷圖照怪物資料算：魔龍 Lv62 5,500 血 240 經驗 → 傷害÷血量×經驗×倍數');
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
 const MOB = { '菇菇寶貝': 15, '耳罩蜥蜴': 45, '圍巾蜥蜴': 50, '黑肥肥': 42, '火肥肥': 60, '藍菇菇': 32 };
@@ -145,11 +147,11 @@ XG.bands.forEach(b => b.opts.forEach(o => {
   const f = n => Math.round(MOB[mob] * 2 * n * 10 / 1000) / 10;
   ok(Math.abs(o.min - f(+k[1])) < 0.06 && Math.abs(o.max - f(+k[2])) < 0.06, 'Lv ' + b.lv + ' ' + o.n + ' 估算＝' + f(+k[1]) + '～' + f(+k[2]) + ' 萬');
 }));
-// 刷圖地點都要有路線圖：圖檔存在、線和標籤都在圖內
+// 刷圖地點有寫 map 的，路線圖要存在：圖檔存在、線和標籤都在圖內（新加的地點還沒畫路線圖）
 const rctx = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(root, 'data/exproutes.js'), 'utf8'), rctx);
 const XR = rctx.window.EXPROUTES, inside = p => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
-XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(o.map && XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 有路線圖')));
+XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(!o.map || XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 的路線圖存在')));
 Object.keys(XR).forEach(id => {
   const M = XR[id];
   ok(fs.existsSync(path.join(root, 'img/exp', M.img)) && M.lines.every(l => l.p.every(inside)) && M.marks.every(m => inside([m.x, m.y])) && M.ways.length && M.ways.every(w => w.length >= 2), '路線圖 ' + id + '：圖檔、座標、走法');

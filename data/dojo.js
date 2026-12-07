@@ -335,7 +335,7 @@ window.DOJO = {
       "note": "會放「活屍」狀態：這時補血會變扣血，主教別補死隊友。",
       "lv": 85,
       "acc": "110",
-      "img": "img/mobs/golem.png"
+      "img": "img/mobs/f27.webp"
     },
     {
       "f": 28,
@@ -589,7 +589,7 @@ window.DOJO = {
       "lv": 85,
       "hp": "113,500",
       "acc": "110",
-      "img": "img/mobs/golem.png",
+      "img": "img/mobs/f27.webp",
       "dmg": "",
       "tip": "會放「活屍」狀態，這時補血會變扣血，主教小心別補死隊友。",
       "s2": 27

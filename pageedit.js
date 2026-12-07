@@ -40,7 +40,7 @@
     s2: '第2季層', dmg: '傷害', s2new: '新 BOSS', s2tips: '第2季注意', shop: '商店', coin: '硬幣', limit: '限購', reset: '重置',
     value: '價值', rows: '列', cls: '職業', type: '類型', atk: '攻擊', floor: '樓層', tips: '小技巧', says: '說', left: '計時器剩',
     icon: '圖示檔名', img: '圖片', id: '代號', key: '代號', k: '類型／代號', title: '標題', color: '顏色',
-    combo: '兩個都點滿等級', cyg: '皇家', physLate: '物理職最後練', itemImg: '道具圖', dropImg: '掉落圖', lock: '鎖住', imgv: '圖片版本'
+    combo: '兩個都點滿等級', cyg: '皇家', physLate: '物理職最後練', itemImg: '道具圖', dropImg: '掉落圖', lock: '鎖住', imgv: '圖片版本', mlv: '怪物等級', dmg: '每分鐘傷害（萬，少～多）'
   };
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -128,7 +128,7 @@
 
   // ---------- 區塊按鈕 ----------
   function sections() {
-    return Array.prototype.filter.call(document.querySelectorAll('#app section[id], #app .pe-sec[id]'), function (s) {
+    return Array.prototype.filter.call(document.querySelectorAll('#app section[id], #app details.card[id], #app .pe-sec[id]'), function (s) {
       return s.querySelector('[data-ep],[data-tk],[data-el],[data-er]') || s.hasAttribute('data-ed');
     });
   }
@@ -141,8 +141,10 @@
       if (ed && ed.id === s.id) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pe-ui pe-sec-btn'; b.textContent = '✏️ 改這塊'; b.title = '直接在頁面上改這一塊的字';
-      b.onclick = function () { start(s.id); };
-      s.classList.add('pe-has'); s.insertBefore(b, s.firstChild);
+      b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); start(s.id); };
+      s.classList.add('pe-has');
+      var sum = s.tagName === 'DETAILS' && s.querySelector(':scope > summary');   // 收起來的區塊：按鈕放在標題列，收著也看得到
+      if (sum) sum.appendChild(b); else s.insertBefore(b, s.firstChild);
     });
     if (ed) { var s = document.getElementById(ed.id); if (s) enter(s); else ed = null; }
   }
@@ -166,6 +168,7 @@
   // 進入編輯：字變成可以改，加上 ✕／⚙️／＋ 和工具列
   function enter(sec) {
     sec.classList.add('pe-on');
+    if (sec.tagName === 'DETAILS') sec.open = true;
     sec.querySelectorAll('details').forEach(function (d) { d.open = true; });
     sec.querySelectorAll('[data-ep]').forEach(function (el) {
       el.dataset.epv = el.hasAttribute('data-eh') ? clean(el) : plain(el);
@@ -202,7 +205,9 @@
       '<button type="button" class="ghost" data-pe="cancel">取消</button><button type="button" class="primary" data-pe="save">💾 存檔</button>' +
       '<span class="pe-msg small" id="peMsg"></span>';
     var btn = sec.querySelector('.pe-sec-btn'); if (btn) btn.remove();
-    sec.insertBefore(bar, sec.firstChild);
+    var sm = sec.tagName === 'DETAILS' && sec.querySelector(':scope > summary');
+    if (sm) sm.insertAdjacentElement('afterend', bar); else sec.insertBefore(bar, sec.firstChild);
+    if (sm) sm.addEventListener('click', function (e) { if (sec.classList.contains('pe-on') && !e.target.closest('[data-pe]')) e.preventDefault(); });   // 編輯中點標題不要把區塊收起來
 
     sec.addEventListener('click', onClick, true);
     sec.addEventListener('pointerdown', onDrag);
