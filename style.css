@@ -1042,27 +1042,47 @@ dialog#skDlg { width: min(640px, calc(100% - 32px)); }
   .cls-sec .chip.feat { font-size: 12.5px; padding: 4px 9px; }
 }
 
-/* 2026-12 練等頁：自己測 10 分鐘 */
-.xt-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
-.xt-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--soft); }
-.xt-form input, .xt-save input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; }
-.xt-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
-.xt-big > div { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
-.xt-big small { color: var(--soft); font-size: 12.5px; }
-.xt-big b { font-size: 24px; color: var(--accent-ink); line-height: 1.2; }
-.xt-big em { font-style: normal; font-size: 13px; }
-.xt-tbl tr.best td { background: var(--accent-soft); }
-.xt-save { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.xt-save input { flex: 1 1 200px; }
-.xt-h { margin: 14px 0 6px; font-size: 16px; }
-@media (max-width: 900px) { .xt-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .xt-big { grid-template-columns: 1fr; } .xt-big b { font-size: 20px; } }
-.xt-form select { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; }
-.xt-alt { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; margin: 8px 0 4px; }
-.xt-alt span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
 .xp-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; }
 .xp-rate-k { font-weight: 900; }
 .xp-rate-g { display: inline-flex; align-items: center; gap: 6px; }
 .xp-rate small { flex-basis: 100%; line-height: 1.6; }
 .xp-rate .notice { flex-basis: 100%; margin: 0; }
 .xp-r.off { opacity: .6; }
+
+/* 2026-12 練等頁：組隊還是單練（自己測來比）、等級分頁、收合 */
+.xc-top { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 10px; margin: 8px 0 10px; }
+.xc-top label, .xc-row label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--soft); }
+.xc-top small { font-weight: 400; }
+.xc-top input, .xc-row input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
+.xc-row { display: grid; grid-template-columns: auto 1.3fr 1fr 1fr 28px; gap: 10px; align-items: end; padding: 10px 0; border-top: 1px dashed var(--line); }
+.xc-row .seg { align-self: end; margin-bottom: 2px; }
+.xc-del { font-size: 18px; padding-bottom: 8px; }
+.xc-add { margin: 6px 0 4px; }
+.xc-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.xc-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.xc-card.best { border-color: var(--accent); background: var(--accent-soft); }
+.xc-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.xc-big b { font-size: 26px; color: var(--accent-ink); line-height: 1.15; margin-right: 6px; }
+.xc-big small { color: var(--soft); font-size: 13px; }
+.xc-line { font-size: 13.5px; }
+.xp-tabs { position: sticky; top: 56px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.xp-tabs-k { font-weight: 900; margin-right: 4px; }
+.xp-tabs button { border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.xp-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.xp-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+.xp-fold > summary::-webkit-details-marker, .xp-maps-d > summary::-webkit-details-marker { display: none; }
+.xp-fold > summary h2 { margin: 0; flex: 1; }
+.xp-fold-hint { font-size: 13px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+.xp-fold-hint::after { content: ' ▾'; }
+details[open] > summary .xp-fold-hint { visibility: hidden; }
+.xp-fold[open] > summary { margin-bottom: 10px; }
+.xp-maps-d > summary { cursor: pointer; list-style: none; }
+@media (max-width: 700px) {
+  .xc-top { grid-template-columns: 1fr 1fr; }
+  .xc-row { grid-template-columns: 1fr 1fr; }
+  .xc-row .seg { grid-column: 1 / -1; justify-self: start; }
+  .xc-row label:first-of-type { grid-column: 1 / -1; }
+  .xc-del { position: absolute; right: 0; top: 6px; }
+  .xc-row { position: relative; }
+  .xp-tabs { position: static; }
+}

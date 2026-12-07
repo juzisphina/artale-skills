@@ -126,6 +126,7 @@ const lc = xctx.window.ExpGuide.lpqCalc(XG, 2, 0);
 const EG = xctx.window.ExpGuide, EN = EG.NEED;
 ok(EN.length === 200 && EN[169] === 405810702 && Object.keys(NEED).every(k => EN[k] === NEED[k]) && EN[19] === 16680 && EN[52] === 789631, '升級經驗表 Lv1～199（Lv169＝405,810,702，跟遊戲內一樣）');
 ok(Math.round(EG.readExp('56.43%', 169)) === Math.round(405810702 * 0.5643) && EG.readExp('229,030,839', 169) === 229030839 && isNaN(EG.readExp('abc', 169)), '自己測：經驗可填數字或百分比');
+ok(EG.pctNum('0.8') === 0.8 && EG.pctNum('1.5%') === 1.5 && isNaN(EG.pctNum('')) && isNaN(EG.pctNum('a')), '組隊還是單練：% 欄位讀得懂');
 const pj2 = EG.project(169, 400000000, 1e6, 60);
 ok(pj2.lv === 170 && Math.round(pj2.cur) === 60000000 - 5810702, '自己測：跨等級往後算（多出來的經驗帶到下一級）');
 const ppq = XG.bands[3].opts.find(o => o.pq === 'ppq70');
