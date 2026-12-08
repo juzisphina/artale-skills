@@ -1052,9 +1052,10 @@ dialog#skDlg { width: min(640px, calc(100% - 32px)); }
 .xp-r.off { opacity: .6; }
 
 /* 2026-12 練等頁：組隊還是單練（自己測來比）、等級分頁、收合 */
-.xc-top { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 10px; margin: 8px 0 10px; }
+.xc-top { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)) minmax(0, 260px); gap: 10px; margin: 8px 0 10px; }
 .xc-top label, .xc-row label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--soft); }
 .xc-top small { font-weight: 400; }
+.xc-top .xp-cls { padding: 7px 10px; font-size: 16px; width: 100%; }
 .xc-top input, .xc-row input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
 .xc-row { display: grid; grid-template-columns: auto 1.3fr 1fr 1fr 28px; gap: 10px; align-items: end; padding: 10px 0; border-top: 1px dashed var(--line); }
 .xc-row .seg { align-self: end; margin-bottom: 2px; }
@@ -1067,8 +1068,15 @@ dialog#skDlg { width: min(640px, calc(100% - 32px)); }
 .xc-big b { font-size: 26px; color: var(--accent-ink); line-height: 1.15; margin-right: 6px; }
 .xc-big small { color: var(--soft); font-size: 13px; }
 .xc-line { font-size: 13.5px; }
-.xp-tabs { position: sticky; top: 56px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.xp-tabs { position: sticky; top: 56px; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
 .xp-tabs-k { font-weight: 900; margin-right: 4px; }
+.xp-tabs-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xp-tabs-k2 { margin-left: 8px; }
+.xp-tabs-g { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.xp-tabs .seg button { padding: 4px 10px; font-size: 14px; }
+.xp-tabs .xp-cls { padding: 4px 8px; }
+.xp-tabs-tip { margin: 0; font-size: 13px; line-height: 1.6; color: var(--soft); }
+.xp-tabs-tip b { color: var(--ink); }
 .xp-tabs button { border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
 .xp-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .xp-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
@@ -1081,6 +1089,8 @@ details[open] > summary .xp-fold-hint { visibility: hidden; }
 .xp-maps-d > summary { cursor: pointer; list-style: none; }
 @media (max-width: 700px) {
   .xc-top { grid-template-columns: 1fr 1fr; }
+  .xc-top .xc-cls { grid-column: 1 / -1; }
+  .xp-tabs-k2 { margin-left: 0; }
   .xc-row { grid-template-columns: 1fr 1fr; }
   .xc-row .seg { grid-column: 1 / -1; justify-self: start; }
   .xc-row label:first-of-type { grid-column: 1 / -1; }
