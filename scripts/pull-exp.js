@@ -20,6 +20,9 @@ async function get(url, json) {
   }
   throw new Error('抓不到 ' + url);
 }
+// 屬性：WEAK FIRE → F2（弱，傷害 ×1.5）、STRONG ICE → I0（抗，×0.5）、IMMUNE → x（打不動）；F 火 I 冰 L 雷 H 聖 P 毒
+const EL = { FIRE: 'F', ICE: 'I', LIGHTNING: 'L', HOLY: 'H', POISON: 'P' };
+const elOf = t => (t.match(/"(WEAK|STRONG|IMMUNE) (FIRE|ICE|LIGHTNING|HOLY|POISON)"/g) || []).map(x => { const k = x.match(/(WEAK|STRONG|IMMUNE) (\w+)/); return EL[k[2]] + ({ WEAK: '2', STRONG: '0', IMMUNE: 'x' })[k[1]]; }).join('');
 const unent = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
 const slug = s => s.toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; }
@@ -28,8 +31,8 @@ async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(
   // 1) 怪物圖鑑（一頁就有全部怪物＋英→中對照）
   const raw = (await get(AM + '/zh/monsters?viewMode=list&pageSize=500&page=1')).split('\\"').join('"');
   const mobs = [];
-  const re = /\{"name":"([^"]+)","level":(\d+),"hp":(\d+),"mp":\d+,"exp":(\d+),"def":\{[^}]*\},"accuracy":\{"required":(\d+),"decrease":([\d.]+)\},"modifiers":\[[^\]]*\],"regionToMapsList":(\[(?:\{"region":"[^"]*","maps":\[[^\]]*\]\},?)*\])/g;
-  let m; while ((m = re.exec(raw))) mobs.push({ en: m[1], lv: +m[2], hp: +m[3], exp: +m[4], acc: +m[5], maps: JSON.parse(m[7]).flatMap(x => x.maps) });
+  const re = /\{"name":"([^"]+)","level":(\d+),"hp":(\d+),"mp":\d+,"exp":(\d+),"def":\{[^}]*\},"accuracy":\{"required":(\d+),"decrease":([\d.]+)\},"modifiers":\[([^\]]*)\],"regionToMapsList":(\[(?:\{"region":"[^"]*","maps":\[[^\]]*\]\},?)*\])/g;
+  let m; while ((m = re.exec(raw))) mobs.push({ en: m[1], lv: +m[2], hp: +m[3], exp: +m[4], acc: +m[5], dec: +m[6], el: elOf(m[7]), maps: JSON.parse(m[8]).flatMap(x => x.maps) });
   const zhOf = {}; (raw.match(/"[A-Z][A-Za-z .'\-]+":"[^"\x00-\x7f][^"]*"/g) || []).forEach(p => { const k = p.match(/^"([^"]+)":"([^"]+)"$/); if (k && !zhOf[k[1]]) zhOf[k[1]] = k[2]; });
   console.log('怪物', mobs.length, '隻；有中文名', mobs.filter(x => zhOf[x.en]).length);
   if (mobs.length < 300) throw new Error('怪物圖鑑格式變了，只抓到 ' + mobs.length + ' 隻');
@@ -124,7 +127,7 @@ async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(
     if (id == null) { reg = 'TMS/209'; id = await findTms(z.zh, en); }
     if (id == null && /^(taipei-101|ximending)$/.test(z.region)) {
       est.push(z.zh);
-      return { k: s, n: z.zh, r: z.region, h: z.hidden ? 1 : 0, est: 1, floor: 0, mobs: byMap[en].filter(a => a.lv >= MIN_LV).map(a => ({ n: zhOf[a.en] || a.en, en: a.en, lv: a.lv, hp: a.hp, exp: a.exp, acc: a.acc, u: 0, c: 0 })), src: '' };
+      return { k: s, n: z.zh, r: z.region, h: z.hidden ? 1 : 0, est: 1, floor: 0, mobs: byMap[en].filter(a => a.lv >= MIN_LV).map(a => ({ n: zhOf[a.en] || a.en, en: a.en, lv: a.lv, hp: a.hp, exp: a.exp, acc: a.acc, dec: a.dec, el: a.el, u: 0, c: 0 })), src: '' };
     }
     if (id == null) { miss.push('遊戲資料找不到：' + en + '（' + z.zh + '）'); return null; }
     const d = await mapData(reg, id); if (!d || !d.mobs) { miss.push('沒有怪物資料：' + en); return null; }
@@ -132,24 +135,27 @@ async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(
     if (spawns.length < 4) return null;
     const floor = Math.round(segs(d.footholds).reduce((t, f) => { const dx = Math.abs(f.x2 - f.x1), dy = Math.abs(f.y2 - f.y1); return t + (dx > dy ? dx : 0); }, 0));
     // 把遊戲資料的出生點對回圖鑑裡這張圖的怪：先比英文名，再比等級
-    const here = byMap[en], cnt = new Map();
+    const here = byMap[en], cnt = new Map(), pts = [];
     for (const sp of spawns) {
       let a = here.find(x => x.en === sp.name || zhOf[x.en] === sp.name);
       if (!a) { const mm = await meta(reg, sp.id); a = mm && here.find(x => x.lv === mm.meta.level); if (a && mm.meta.isUndead) a.u = 1; }
       else if (a.u == null) { const mm = await meta(reg, sp.id); a.u = mm && mm.meta.isUndead ? 1 : 0; }
       if (!a) continue;   // 圖鑑說這張圖沒有的怪（改版拿掉的）不算
-      cnt.set(a, (cnt.get(a) || 0) + 1);
+      cnt.set(a, (cnt.get(a) || 0) + 1); pts.push([sp.x, sp.y]);
     }
     if (!cnt.size) return null;
     const rate = d.mobRate > 0 ? d.mobRate : 1, total = [...cnt.values()].reduce((a, b) => a + b, 0);
-    const list = [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(([a, c]) => ({ n: zhOf[a.en] || a.en, en: a.en, lv: a.lv, hp: a.hp, exp: a.exp, acc: a.acc, u: a.u ? 1 : 0, c: Math.max(1, Math.round(c / rate)) }));
-    return { k: s, n: z.zh, r: z.region, h: z.hidden ? 1 : 0, floor, mobs: list, src: reg.split('/')[0] };
+    // 站一個點能打到多少：一個畫面（1000×600）裡最多幾隻＝spot；同一層一個群攻範圍（600×100）裡最多幾隻＝crowd
+    const most = (w, h) => pts.reduce((best, a) => Math.max(best, ...pts.map(b => pts.filter(c => c[0] >= b[0] && c[0] <= b[0] + w && c[1] >= a[1] - h && c[1] <= a[1]).length)), 0);
+    const spot = Math.max(1, Math.round(most(1000, 600) / rate)), crowd = Math.max(1, Math.round(most(600, 100) / rate));
+    const list = [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(([a, c]) => ({ n: zhOf[a.en] || a.en, en: a.en, lv: a.lv, hp: a.hp, exp: a.exp, acc: a.acc, dec: a.dec, el: a.el, u: a.u ? 1 : 0, c: Math.max(1, Math.round(c / rate)) }));
+    return { k: s, n: z.zh, r: z.region, h: z.hidden ? 1 : 0, floor, spot, crowd, mobs: list, src: reg.split('/')[0] };
   })).filter(Boolean);
 
   maps.sort((a, b) => a.k < b.k ? -1 : 1);
   const out = '// 自動產生：node scripts/pull-exp.js（不要手改，改了重跑會被蓋掉）\n' +
-    '// 每張圖：k＝代號、n＝中文名、r＝區域、h＝隱藏地圖、floor＝地板總長（像素）\n' +
-    '// mobs：n 名字、lv 等級、hp 血量、exp 1 倍經驗、acc 命中需求、u 不死系、c 這張圖同時有幾隻\n' +
+    '// 每張圖：k＝代號、n＝中文名、r＝區域、h＝隱藏地圖、floor＝地板總長（像素）、spot＝站一個點、一個畫面最多幾隻、crowd＝同一層一個群攻範圍最多幾隻\n' +
+    '// mobs：n 名字、lv 等級、hp 血量、exp 1 倍經驗、acc 同等級的命中需求、dec 怪每高你 1 等命中要多幾、el 屬性（F火 I冰 L雷 H聖 P毒；2弱 0抗 x無效）、u 不死系、c 這張圖同時有幾隻\n' +
     'window.EXPMAPS = ' + JSON.stringify({ updated: new Date().toISOString().slice(0, 10), maps }) + ';\n';
   fs.writeFileSync(path.join(root, 'data/expmaps.js'), out);
   console.log('寫入 data/expmaps.js：', maps.length, '張地圖，', (out.length / 1024).toFixed(0), 'KB');

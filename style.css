@@ -1121,3 +1121,5 @@ summary .pe-sec-btn { position: static; margin-left: 8px; box-shadow: none; flex
 .xp-more .xp-rank { margin-top: 6px; }
 .xp-est { margin: 6px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; }
 .xp-best { margin-top: 8px; }
+.xp-rec { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; background: #3d2f12; color: #ffc560; border: 1px solid #8a6420; vertical-align: middle; }
+.xp-acc { width: 6.5em; }

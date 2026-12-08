@@ -38,7 +38,7 @@
     source: '來源', belts: '腰帶', pts: '分數', stat: '屬性', rules: '規則', f: '層／圖片檔名', solo: '個人分數', party: '組隊分數', boss: 'BOSS',
     hp: '血量', acc: '命中需求', time: '參考用時', records: '紀錄', bossNote: 'BOSS 說明', bosses: 'BOSS 招式', s1: '第1季層',
     s2: '第2季層', dmg: '傷害', s2new: '新 BOSS', s2tips: '第2季注意', shop: '商店', coin: '硬幣', limit: '限購', reset: '重置',
-    value: '價值', rows: '列', cls: '職業', type: '類型', atk: '攻擊', floor: '樓層', tips: '小技巧', says: '說', left: '計時器剩',
+    value: '價值', hide: '不放進排名（隱藏這張圖）', c: '同時有幾隻（照怪物名字）', mapFix: '刷圖地圖修正', rows: '列', cls: '職業', type: '類型', atk: '攻擊', floor: '樓層', tips: '小技巧', says: '說', left: '計時器剩',
     icon: '圖示檔名', img: '圖片', id: '代號', key: '代號', k: '類型／代號', title: '標題', color: '顏色',
     combo: '兩個都點滿等級', cyg: '皇家', physLate: '物理職最後練', itemImg: '道具圖', dropImg: '掉落圖', lock: '鎖住', imgv: '圖片版本', mlv: '怪物等級', dmg: '每分鐘傷害（萬，少～多）'
   };
@@ -300,7 +300,7 @@
       a.push(nu); return rerender();
     }
     if (act === 'drag') return;
-    if (act === 'gear') return form([b.parentNode.dataset.er]);
+    if (act === 'gear') { var gr = b.parentNode.parentElement.closest('[data-er]'); return form([b.parentNode.dataset.er], gr && gr.dataset.erdef ? [JSON.parse(gr.dataset.erdef)] : null, gr && gr.dataset.ername); }
     if (act === 'more') return form(sec.dataset.ed.split(','));
   }
 
@@ -348,13 +348,13 @@
     var arr = Array.isArray(v), keys = arr ? v.map(function (_, i) { return i; }) : Object.keys(v);
     return '<fieldset class="pe-g"><legend>' + label(k) + '</legend>' + keys.map(function (kk) { return field(v[kk], id + '.' + kk, arr ? '#' + (kk + 1) : kk); }).join('') + '</fieldset>';
   }
-  function form(paths) {
+  function form(paths, defs, name) {   // name：這一項的顯示名稱（例 地圖中文名）   // defs：還沒存過的項目（例 練等某張地圖的修正）先用這個預設值，缺的欄位也補上
     var d = document.getElementById('peDlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'peDlg'; document.body.appendChild(d); }
-    var items = paths.map(function (p) { return { p: p, v: clone(getR(ref(p))) }; });
-    d.innerHTML = '<div class="dlg pe"><h3>⚙️ ' + esc(items.length === 1 ? (titleOf(items[0].v) || '這一項') : '其他設定') + '</h3>' +
+    var items = paths.map(function (p, i) { var v = clone(getR(ref(p))), d = defs && defs[i]; if (d) { if (v == null) v = clone(d); else if (typeof v === 'object') Object.keys(d).forEach(function (k) { if (v[k] == null) v[k] = clone(d[k]); }); } return { p: p, v: v }; });
+    d.innerHTML = '<div class="dlg pe"><h3>⚙️ ' + esc(items.length === 1 ? (name || titleOf(items[0].v) || '這一項') : '其他設定') + '</h3>' +
       '<p class="muted small">這裡是頁面上看不到、或是用來計算的欄位。改完按「套用」，頁面會先更新給你看，最後還是要按區塊上的「💾 存檔」。</p>' +
-      '<div class="pe-body">' + items.map(function (it, i) { return field(it.v, i + '', paths[i].split(/[.:]/).pop()); }).join('') + '</div>' +
+      '<div class="pe-body">' + items.map(function (it, i) { return name && items.length === 1 && it.v && typeof it.v === 'object' ? Object.keys(it.v).map(function (k) { return field(it.v[k], i + '.' + k, k); }).join('') : field(it.v, i + '', paths[i].split(/[.:]/).pop()); }).join('') + '</div>' +
       '<div class="dlg-row"><span class="grow"></span><button type="button" value="no" class="ghost">取消</button><button type="button" value="ok" class="primary">套用</button></div></div>';
     d.querySelector('button[value=no]').onclick = function () { d.close(); };
     d.querySelector('button[value=ok]').onclick = function () {

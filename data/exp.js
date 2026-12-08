@@ -42,13 +42,14 @@ window.EXPGUIDE = {
   },
   // 各職業 1 轉／2 轉／3 轉時一次最多打幾隻（看那一轉練等最常用的技能；數字取自本站技能資料的說明）
   // u＝打不死系怪物時（主教二轉的群體治癒只打不死系）
+  // 職業：h＝1～3 轉一次打幾隻、u＝打不死系時、e＝主力技能的屬性（F火 I冰 L雷 H聖；怪「弱」這屬性打 1.5 倍、「抗」0.5 倍）
   jobs: [
     { k: 'Hero', n: '英雄', h: [6, 6, 6], s: ['劍氣縱橫', '劍氣縱橫', '劍氣縱橫'] },
     { k: 'Paladin', n: '聖騎士', h: [6, 6, 6], s: ['劍氣縱橫', '劍氣縱橫', '劍氣縱橫'] },
     { k: 'DarkKnight', n: '黑騎士', h: [6, 6, 6], s: ['劍氣縱橫', '劍氣縱橫', '龍無雙'] },
-    { k: 'ArchMageFP', n: '火毒大魔導', h: [1, 3, 6], s: ['單體', '火焰箭（貫穿 3 隻）', '末日烈焰'] },
-    { k: 'ArchMageIL', n: '冰雷大魔導', h: [1, 6, 6], s: ['單體', '電閃雷鳴', '冰風暴'] },
-    { k: 'Bishop', n: '主教', h: [1, 1, 6], u: [1, 6, 6], s: ['單體', '聖箭（單體）；不死系用群體治癒 6 隻', '聖光'] },
+    { k: 'ArchMageFP', n: '火毒大魔導', h: [1, 3, 6], e: ['', 'F', 'F'], s: ['單體', '火焰箭（貫穿 3 隻）', '末日烈焰'] },
+    { k: 'ArchMageIL', n: '冰雷大魔導', h: [1, 6, 6], e: ['', 'L', 'I'], s: ['單體', '電閃雷鳴', '冰風暴'] },
+    { k: 'Bishop', n: '主教', h: [1, 1, 6], u: [1, 6, 6], e: ['', 'H', 'H'], s: ['單體', '聖箭（單體）；不死系用群體治癒 6 隻', '聖光'] },
     { k: 'Bowmaster', n: '箭神', h: [1, 6, 6], s: ['單體', '炸彈箭', '箭雨'] },
     { k: 'Marksman', n: '神射手', h: [1, 6, 6], s: ['單體', '穿透之箭', '昇龍弩'] },
     { k: 'NightLord', n: '夜使者', h: [1, 1, 6], s: ['單體', '單體', '風魔手裡劍'] },
@@ -56,23 +57,41 @@ window.EXPGUIDE = {
     { k: 'Buccaneer', n: '拳霸', h: [6, 6, 6], s: ['旋風斬', '昇龍拳', '昇龍拳'] },
     { k: 'Corsair', n: '槍神', h: [6, 6, 6], s: ['旋風斬', '旋風斬', '海鷗突擊隊'] },
     { k: 'SoulMaster', n: '聖魂劍士', h: [6, 6, 6], s: ['劍氣縱橫', '劍氣縱橫', '劍氣縱橫'] },
-    { k: 'FlameWizard', n: '烈焰巫師', h: [1, 5, 5], s: ['單體', '火柱', '火柱'] },
+    { k: 'FlameWizard', n: '烈焰巫師', h: [1, 5, 5], e: ['', 'F', 'F'], s: ['單體', '火柱', '火柱'] },
     { k: 'WindBreaker', n: '破風使者', h: [1, 6, 6], s: ['單體', '暴風射擊', '箭雨'] },
     { k: 'NightWalker', n: '暗夜行者', h: [1, 6, 6], s: ['單體', '吸血', '風魔手裏劍'] },
     { k: 'Striker', n: '閃雷悍將', h: [6, 6, 6], s: ['旋風斬', '旋風斬', '旋風斬'] }
   ],
   // 各等級段；組隊選項用 pq 指到上面那張表。刷圖選項寫怪物資料（等級 mlv、血量 hp、1 倍經驗 exp、命中需求 acc，取自 artalemaplestory.com 怪物圖鑑）
   // dmg＝這段一般玩家每分鐘打出多少傷害（萬，少～多）；job＝這段大多是幾轉（0＝1 轉）
-  // 刷圖地點的小提醒（key＝data/expmaps.js 的地圖代號）；怪物、數量、血量、經驗都從 expmaps 自動來，不用寫
-  spotNotes: {
-    'hidden-street-an-empty-house': '一下一隻、不用買水；會掉鞋子跳躍卷 10%',
-    'victoria-road-blue-mushroom-forest': '18 等以後才打得動',
-    'hidden-street-frilled-field': '27 等以後',
-    'dungeon-drake-hunting-ground': '四層平台',
-    'victoria-road-golems-temple-ii': '站中間那層上下一起打；32 等二轉後就能來',
-    'hidden-street-monkey-swamp-iii': '很多小平台',
-    'dungeon-wild-cargos-area': '三層平台，命中好達成',
-    'el-nath-cold-field-ii': '野狼怕火，火毒實際打起來比表上快'
+  // 刷圖地圖的手動修正（key＝data/expmaps.js 的地圖代號）：note 小提醒、rec 玩家常去（排名上標 👍）、hide 不放進排名、c 改某種怪同時有幾隻 {怪物名: 隻數}
+  // 怪物、數量、血量、經驗平常都從 expmaps 自動來；重新產生 expmaps（npm run pull:exp）不會動到這裡
+  mapFix: {
+    'hidden-street-an-empty-house': { rec: true, note: '一下一隻、不用買水；會掉鞋子跳躍卷 10%' },
+    'victoria-road-subway-line-1-area-1': { rec: true, note: '藍水靈很多，全職業都能打' },
+    'victoria-road-blue-mushroom-forest': { rec: true, note: '怪多又擠，近戰好打；18 等以後才打得動' },
+    'dungeon-ant-tunnel-i': { rec: true, note: '怪多，可以一直打不用等' },
+    'victoria-road-excavation-site-ii': { rec: true, note: '怪擠，還會掉好賣的卷軸' },
+    'victoria-road-land-of-wild-boar-i': { rec: true, note: '怪多又擠，25 等後的經驗工廠' },
+    'warning-street-the-burnt-land-ii': { rec: true, note: '火肥肥怕冰；盜賊裝備好 30 等就能來' },
+    'victoria-road-lorang-lorang-2': { rec: true, note: '紅螃蟹怕雷，冰雷二轉好打' },
+    'victoria-road-subway-line-1-area-2': { rec: true, note: '小幽靈怕聖光，僧侶用群體治癒打' },
+    'hidden-street-monkey-forest-i': { rec: true, note: '怪多，群攻職業好打' },
+    'hidden-street-monkey-swamp-iii': { rec: true, note: '很多小平台；天使猴怕聖光，僧侶好打' },
+    'ludibrium-the-path-of-time-1': { rec: true, note: '進化妖魔一個畫面很多隻，位子難搶' },
+    'victoria-road-lorang-and-clang-2': { rec: true, note: '青螃蟹怕雷，冰雷專用點' },
+    'dungeon-drake-hunting-ground': { rec: true, note: '四層平台、怪多又擠' },
+    'el-nath-watch-out-for-icy-path-i': { rec: true, note: '小雪球怕火，火毒好打' },
+    'victoria-road-golems-temple-ii': { rec: true, note: '怪多又擠，站中間那層上下一起打；弓箭手特別推' },
+    'victoria-road-golems-temple-i': { rec: true, note: '怪最擠的圖之一，群攻職業好打' },
+    'korean-folk-town-entrance-to-black-mountain': { rec: true, note: '月妙經驗好，命中好達成' },
+    'dungeon-wild-cargos-area': { rec: true, note: '三層平台，命中好達成；血量換經驗划算但人多' },
+    'el-nath-cold-field-ii': { rec: true, note: '白狼怕火，火毒實際打起來比表上快' },
+    'el-nath-forest-of-dead-trees-ii': { rec: true, note: '殭屍怕聖光，僧侶升級快' },
+    'dungeon-the-forest-of-gollem': { rec: true, note: '怪擠、重生快；命中要夠' },
+    'hidden-street-the-crown-flyer': { rec: true, note: '企鵝王怕火，火毒最好的點之一' },
+    'alcadno-research-institute-lab-area-c-2': { rec: true, note: '經驗很好，全職業都能打' },
+    'hidden-street-frilled-field': { note: '27 等以後' }
   },
   bands: [
     {

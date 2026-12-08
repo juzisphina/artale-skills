@@ -141,9 +141,11 @@ ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off &
   XM.forEach(M => byK[M.k] = M);
   ok(XM.length >= 400 && Object.keys(byK).length === XM.length && XM.every(M => M.n && M.mobs.length && M.mobs.every(x => x.n && x.lv > 0 && x.hp > 0 && x.exp > 0 && x.c >= 0) && (M.est ? M.mobs.every(x => x.c === 0) : M.floor > 0 && M.mobs.some(x => x.c > 0))), '刷圖地圖：400 張以上，每張都有怪物（等級、血、經驗、同時幾隻）');
   ok(mob('dungeon-wild-cargos-area', '魔龍') === 12 && mob('dungeon-wild-cargos-area', '冰獨眼獸') === 15 && mob('victoria-road-golems-temple-ii', '石巨人') === 12 && mob('dungeon-drake-hunting-ground', '青龍') === 22 && mob('victoria-road-remains-tomb-ii', '骷髏士兵') === 1, '刷圖地圖怪物數量跟遊戲一樣（魔龍領土 魔龍 12＋冰獨眼獸 15、石人寺院Ⅱ 石巨人 12、龍族狩獵場 青龍 22、遺跡之墓Ⅱ 骷髏士兵只有 1）');
-  ok(Object.keys(XG.spotNotes).every(k => byK[k]), '刷圖小提醒都對得到地圖');
+  ok(Object.keys(XG.mapFix).every(k => byK[k] && Object.keys(XG.mapFix[k].c || {}).every(n => byK[k].mobs.some(x => x.n === n))), '刷圖地圖修正都對得到地圖和怪物');
+  { const k = 'dungeon-wild-cargos-area', keep = XG.mapFix[k]; XG.mapFix[k] = { c: { '魔龍': 30 } }; const S2 = EG.mapStats(byK[k], XG); const hid = (XG.mapFix[k] = { hide: true }, EG.fieldOpts(XG, XG.bands[3]).some(o => o.map === k)); if (keep) XG.mapFix[k] = keep; else delete XG.mapFix[k];
+    ok(S2.N === 45 && !hid && EG.mapStats(byK[k], XG).N === 27, '管理員改某張圖的怪物數量會重算、勾「隱藏」就不排名；拿掉修正又回到原本'); }
   const S = EG.mapStats(byK['dungeon-wild-cargos-area']), b3 = XG.bands[3], kc = EG.calc(XG, b3, { k: 'field', M: byK['dungeon-wild-cargos-area'] }, { pq: 1, field: 1, cls: '' });
-  ok(S.N === 27 && Math.abs(S.hp - (12 * 5500 + 15 * 2000) / 27) < 1e-6 && kc.h === 1 && Math.abs(kc.kl[0] - Math.min(b3.dmg[0] * 1e4 / S.hp, S.cap)) < 1e-9 && Math.abs(kc.mn - kc.kl[0] * S.exp * 10 / 1e4) < 1e-9, '刷圖照整張圖算：平均一隻的血、經驗用每種怪的數量加權；每分鐘打幾隻＝傷害×一次打幾隻÷平均血量（最多＝整張圖的怪×每分鐘繞幾圈）');
+  ok(S.N === 27 && Math.abs(S.hp - (12 * 5500 + 15 * 2000) / 27) < 1e-6 && kc.h === 1 && Math.abs(kc.kl[0] - Math.min(1 / (S.hp / (b3.dmg[0] * 1e4) + (1000 / S.spot / 150) / 60), S.spot * 60 / 8)) < 1e-9 && S.spot === 15 && S.crowd === 5 && Math.abs(kc.mn - kc.kl[0] * S.exp * 10 / 1e4) < 1e-9, '刷圖照整張圖算：平均一隻的血、經驗用每種怪的數量加權；站一個點打：打一群的時間＋走到下一群的時間（怪越密走越少），每分鐘最多＝一個畫面的怪×每 8 秒重生一輪');
 }
 { // 選職業：一次打幾隻＝職業這一轉能打幾隻 和 地圖怪多擠取小的
   const keys = (() => { const c = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/classes.js'), 'utf8'), c); return c.window.CLASSES.map(x => x.key); })();
@@ -155,7 +157,13 @@ ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off &
   ok(top(0, 'Hero').h === 6 && st(top(0, 'Hero')).crowd >= 5 && top(0, 'NightLord').h === 1, '劍士 1 轉一次打 6 隻 → 第 1 名是怪擠的圖；夜使者 1 轉單體');
   ok(top(2, 'ArchMageIL').h >= 5 && top(2, 'FlameWizard').h >= 5 && top(2, 'NightLord').h === 1, '35～55：冰雷、烈焰巫師二轉一次打一群，夜使者二轉還是單體');
   ok(st(top(3, 'Bishop')).u >= 0.5 && st(top(2, 'Bishop')).u >= 0.5, '主教二轉：群體治癒打不死系，第 1 名是不死系的圖');
-  ok(B.every((b, bi) => { const r = rank(b, 'Hero'), lo = +String(b.lv).match(/\d+/g)[0], hi = +String(b.lv).match(/\d+/g)[1]; return r.every(x => st(x).lv >= lo - 5 && st(x).lv <= hi && !st(x).est); }), '每段只排等級合適、有怪物數量資料的圖');
+  ok(B.every((b, bi) => { const r = rank(b, 'Hero'), lo = +String(b.lv).match(/\d+/g)[0], hi = +String(b.lv).match(/\d+/g)[1]; return r.every(x => st(x).lv >= lo - Math.max(5, Math.round(lo * 0.15)) && st(x).lv <= hi + 5 && !st(x).est); }), '每段只排等級合適、有怪物數量資料的圖');
+  { const byK = {}; xctx.window.EXPMAPS.maps.forEach(M => byK[M.k] = M); const b2 = B[2], crab = { k: 'field', M: byK['victoria-road-lorang-and-clang-2'] };
+    const il = EG.calc(XG, b2, crab, { pq: 1, field: 1, cls: 'ArchMageIL' }), hero = EG.calc(XG, b2, crab, { pq: 1, field: 1, cls: 'Hero' });
+    ok(il.weak && !hero.weak && il.kl[0] > hero.kl[0] * 1.2, '屬性：青螃蟹怕雷，冰雷二轉打起來比英雄快（劍士沒有屬性）');
+    const W = byK['dungeon-wild-cargos-area'].mobs.find(x => x.n === '魔龍');
+    ok(W.acc === 74 && Math.abs(W.dec - 2.67) < 0.01 && EG.accAt(W, 62) === 74 && EG.accAt(W, 52) === Math.ceil(74 + 26.7) && EG.accAt(W, 70) === 74, '命中：魔龍同等級要 74，你每低 1 等多 2.67（52 等要 101）；比魔龍高不會更少');
+    const recN = Object.keys(XG.mapFix).filter(k => XG.mapFix[k].rec).length; ok(recN >= 20, '玩家常去的圖有標（' + recN + ' 張）'); }
 }
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
