@@ -71,7 +71,7 @@
           '<span class="seg xc-kind"><button type="button" data-k="pq"' + (pq ? ' class="on"' : '') + '>組隊</button><button type="button" data-k="field"' + (!pq ? ' class="on"' : '') + '>單練</button></span>' +
           '<label>名字<input data-f="n" value="' + esc(r.n) + '" placeholder="' + (pq ? '例如 金勾' : '例如 CD') + '"></label>' +
           '<label>' + (pq ? '一場幾分鐘' : '打了幾分鐘') + '<input data-f="min" inputmode="decimal" value="' + esc(r.min) + '" placeholder="' + (pq ? '例如 4' : '例如 10') + '"></label>' +
-          '<label>' + (pq ? '一場升了幾 %' : '升了幾 %') + '<input data-f="pct" inputmode="decimal" value="' + esc(r.pct) + '" placeholder="例如 ' + (pq ? '0.8' : '1.5') + '"></label>' +
+          '<label>' + (pq ? '<span>一場升了幾 % <small>（填實際拿到的，活動倍數已經算在裡面）</small></span>' : '升了幾 %') + '<input data-f="pct" inputmode="decimal" value="' + esc(r.pct) + '" placeholder="例如 ' + (pq ? '0.8' : '1.5') + '"></label>' +
           (D.rows.length > 2 ? '<button type="button" class="linkbtn xc-del" aria-label="刪掉這列">✕</button>' : '') + '</div>';
       }).join('');
       $('xcRows').querySelectorAll('.xc-row').forEach(function (el) {
