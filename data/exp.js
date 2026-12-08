@@ -63,89 +63,69 @@ window.EXPGUIDE = {
   ],
   // 各等級段；組隊選項用 pq 指到上面那張表。刷圖選項寫怪物資料（等級 mlv、血量 hp、1 倍經驗 exp、命中需求 acc，取自 artalemaplestory.com 怪物圖鑑）
   // dmg＝這段一般玩家每分鐘打出多少傷害（萬，少～多）；job＝這段大多是幾轉（0＝1 轉）
-  // pack＝這張圖怪有多擠：站著一次最多打得到幾隻。每分鐘打幾隻＝傷害 × 一次打幾隻 ÷ 血量，最多 pack × 15 隻（怪重生的速度）
+  // 刷圖地點的小提醒（key＝data/expmaps.js 的地圖代號）；怪物、數量、血量、經驗都從 expmaps 自動來，不用寫
+  spotNotes: {
+    'hidden-street-an-empty-house': '一下一隻、不用買水；會掉鞋子跳躍卷 10%',
+    'victoria-road-blue-mushroom-forest': '18 等以後才打得動',
+    'hidden-street-frilled-field': '27 等以後',
+    'dungeon-drake-hunting-ground': '四層平台',
+    'victoria-road-golems-temple-ii': '站中間那層上下一起打；32 等二轉後就能來',
+    'hidden-street-monkey-swamp-iii': '很多小平台',
+    'dungeon-wild-cargos-area': '三層平台，命中好達成',
+    'el-nath-cold-field-ii': '野狼怕火，火毒實際打起來比表上快'
+  },
   bands: [
     {
       lv: '10～21', rep: 15, need: 7050, total: 94494, job: 0,
       dmg: [0.15, 0.3],
+      routes: ['henesys','kerning'],  // 📍 路線圖（data/exproutes.js）
       opts: [
-        { k: 'pq', pq: 'hpq', n: '月妙 3 倍', note: '順便拿年糕帽' },
-        { k: 'field', map: 'henesys', pack: 3, n: '空屋 菇菇寶貝（Lv8）2 倍', mlv: 8, hp: 80, exp: 15, acc: 4, note: '一下一隻、不用買水；會掉鞋子跳躍卷 10%' },
-        { k: 'field', map: 'kerning', pack: 5, n: '墮落城市地鐵 1號線 藍水靈（Lv15）2 倍', mlv: 15, hp: 240, exp: 26, acc: 37, note: '怪多又擠，一次打一群的職業很快' },
-        { k: 'field', map: 'kerning', pack: 4, n: '墮落城市工地 三眼章魚（Lv12）2 倍', mlv: 12, hp: 200, exp: 24, acc: 15, note: '墮落城市旁的工地' },
-        { k: 'field', map: 'henesys', pack: 3, n: '弓箭手村狩獵場 綠菇菇（Lv15）2 倍', mlv: 15, hp: 250, exp: 26, acc: 19, note: '' },
-        { k: 'field', map: 'henesys', pack: 4, rep: 19, need: 16680, n: '藍菇菇樹林 藍菇菇（Lv20）2 倍', mlv: 20, hp: 350, exp: 32, acc: 26, note: '18 等以後才打得動' }
+        { k: 'pq', pq: 'hpq', n: '月妙 3 倍', note: '順便拿年糕帽' }
       ],
-      verdict: '這段很短（全部只要約 9.4 萬經驗）。有隊打<b>月妙</b>最快（順便拿年糕帽）。單練看職業：<b>劍士、海盜</b> 1 轉就有一次打 6 隻的技能（劍氣縱橫、旋風斬），去怪多又擠的<b>墮落城市地鐵打藍水靈</b>；法師、弓箭手、盜賊 1 轉只能一次打 1 隻，打<b>空屋的菇菇寶貝</b>最快（80 血給 15 經驗，一下一隻）。',
+      verdict: '這段很短（全部只要約 9.4 萬經驗）。有隊打<b>月妙</b>最快（順便拿年糕帽）。單練：<b>劍士、海盜</b> 1 轉就能一次打 6 隻，去怪多的地圖；法師、弓箭手、盜賊 1 轉只能一次打 1 隻，挑血少、一下一隻的怪（例如<b>空屋的菇菇寶貝</b>，不用買水）。',
       extra: '10 等的<b>清掃鯨魚號 1</b>（蝴蝶結 ×50，拍賣約 5,000 楓幣）一次就給 2,600 經驗，比升 1 等還多，記得先交。'
     },
     {
       lv: '21～35', rep: 30, need: 95700, total: 1071942, job: 0,
       dmg: [1, 2],
+      routes: ['perion','ximending','elnath','nihal'],  // 📍 路線圖（data/exproutes.js）
       opts: [
-        { k: 'pq', pq: 'kpq', n: '超綠 3 倍', note: '劍士要有命中' },
-        { k: 'field', map: 'perion', pack: 6, n: '黑肥肥領土 黑肥肥（Lv25）2 倍', mlv: 25, hp: 550, exp: 42, acc: 29, note: '隱藏地圖，怪多又擠' },
-        { k: 'field', map: 'perion', pack: 6, n: '東方岩石山Ⅵ 火肥肥（Lv32）2 倍', mlv: 32, hp: 1000, exp: 60, acc: 37, note: '怪多又擠，一次打一群的職業首選' },
-        { k: 'field', map: 'perion', pack: 5, n: '遺跡發掘地Ⅱ 石面怪人（Lv24）2 倍', mlv: 24, hp: 600, exp: 45, acc: 37, note: '還有木面怪人（Lv23）一起出，怪擠' },
-        { k: 'field', map: 'ximending', pack: 4, n: '西門町 捷運車箱 惡魔水靈（Lv23）2 倍', mlv: 23, hp: 1000, exp: 80, acc: 55, note: '一隻經驗多' },
-        { k: 'field', map: 'elnath', pack: 2, n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '血少經驗多，但怪分散；命中 92 對劍士很難' },
-        { k: 'field', map: 'nihal', pack: 3, n: '圍巾蜥蜴棲息地 圍巾蜥蜴（Lv27）2 倍', mlv: 27, hp: 700, exp: 50, acc: 37, note: '隱藏地圖，27 等以後' },
-        { k: 'field', map: 'nihal', pack: 3, n: '灼熱沙漠 耳罩蜥蜴（Lv24）2 倍', mlv: 24, hp: 550, exp: 45, acc: 33, note: '' }
+        { k: 'pq', pq: 'kpq', n: '超綠 3 倍', note: '劍士要有命中' }
       ],
-      verdict: '有隊打<b>超綠</b>最穩。單練：<b>劍士、海盜</b>（一次打 6 隻）去怪多又擠的<b>黑肥肥領土</b>、<b>東方岩石山Ⅵ 火肥肥</b>或<b>遺跡發掘地</b>。法師、弓箭手、盜賊 30 等前只能單體：命中有 92 去<b>雲彩公園打蝴蝶精</b>，不夠就打西門町<b>惡魔水靈</b>（一隻 80 經驗）。30 等二轉、群攻技能點起來以後，照下一段看。',
+      verdict: '有隊打<b>超綠</b>最穩。單練：<b>劍士、海盜</b>（一次打 6 隻）去同時有很多隻怪的地圖；只能打單隻的職業挑血少、經驗多、命中夠的怪。30 等二轉、群攻技能點起來以後，照下一段看。',
       extra: '這段最大的加速是<b>經驗任務</b>：Lv 20～37 的任務材料大多能在拍賣直接買齊，花約 60 萬楓幣就能拿到 21→35 <b>一半左右</b>的經驗（看下面的經驗任務表）。'
     },
     {
       lv: '35～55', rep: 45, need: 468450, total: 9641210, job: 1,
       dmg: [3, 7],
+      routes: ['sleepy','henesys','kerning','perion','elnath','ludus'],  // 📍 路線圖（data/exproutes.js）
       opts: [
         { k: 'pq', pq: 'lpq', n: '101 大帶小 3 倍', note: '有大號帶全關卡' },
-        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍（51 等起）', rep: 52, need: 789631, note: '只打 4 關就重開' },
-        { k: 'field', map: 'sleepy', pack: 6, n: '龍族狩獵場 青龍（Lv50）2 倍', mlv: 50, hp: 3200, exp: 135, acc: 66, note: '四層平台，怪多又擠' },
-        { k: 'field', map: 'henesys', pack: 6, n: '石人寺院Ⅱ 石巨人（Lv55）2 倍', mlv: 55, hp: 4000, exp: 170, acc: 55, note: '怪多又擠，站中間那層上下一起打；32 等二轉後就能來' },
-        { k: 'field', map: 'kerning', pack: 5, undead: 1, n: '猴子沼澤地Ⅲ 天使猴（Lv40）2 倍', mlv: 40, hp: 1800, exp: 90, acc: 92, note: '隱藏地圖，很多小平台；不死系（主教二轉能打一群）' },
-        { k: 'field', map: 'perion', pack: 6, n: '東方岩石山Ⅵ 火肥肥（Lv32）2 倍', mlv: 32, hp: 1000, exp: 60, acc: 37, note: '等級低但怪擠，剛二轉好打' },
-        { k: 'field', map: 'elnath', pack: 2, n: '天空之城 雲彩公園 蝴蝶精（Lv30）2 倍', mlv: 30, hp: 800, exp: 120, acc: 92, note: '單體職業的好選擇' },
-        { k: 'field', map: 'sleepy', pack: 3, n: '幽深螞蟻洞Ⅰ 幼魔精靈（Lv35）2 倍', mlv: 35, hp: 1700, exp: 150, acc: 99, note: '' },
-        { k: 'field', map: 'ludus', pack: 2, n: '玩具城 隱藏之塔 泥人領導者（Lv47）2 倍', mlv: 47, hp: 11000, exp: 720, acc: 59, note: '血厚但一隻 720，命中要求低' },
-        { k: 'field', map: 'ludus', pack: 2, n: '地球防衛本部 堤安之地 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '隱藏地圖，一隻 980' },
-        { k: 'field', map: 'elnath', pack: 3, n: '冰原雪域 小雪球（Lv50）2 倍', mlv: 50, hp: 3700, exp: 135, acc: 92, note: '' },
-        { k: 'field', map: 'elnath', pack: 3, n: '天空之城 藍光庭園 藍獨角獅（Lv53）2 倍', mlv: 53, hp: 4200, exp: 160, acc: 92, note: '' }
+        { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍（51 等起）', rep: 52, need: 789631, note: '只打 4 關就重開' }
       ],
-      verdict: '有大號帶就打 <b>101</b>，51 起 <b>女神經驗團</b>差不多快。單練看職業：二轉後大多職業都能一次打一群（冰雷電閃雷鳴、弓箭手炸彈箭、神射手穿透之箭、劍士劍氣縱橫、海盜旋風斬、烈焰巫師火柱 5 隻），去怪多又擠的<b>龍族狩獵場打青龍</b>、<b>石人寺院Ⅱ打石巨人</b>、<b>猴子沼澤地Ⅲ打天使猴</b>。二轉還是單體的（夜使者、暗影神偷、火毒只能貫穿 3 隻）：打一隻經驗多的<b>機器人堤安</b>、<b>泥人領導者</b>，或命中 92 打<b>蝴蝶精</b>。'
+      verdict: '有大號帶就打 <b>101</b>，51 起 <b>女神經驗團</b>差不多快。單練：二轉後大多職業能一次打一群（冰雷、弓箭手、劍士、海盜、烈焰巫師），去怪多的地圖；二轉還是單體的（夜使者、暗影神偷）挑一隻經驗多、命中夠的怪。'
     },
     {
       lv: '55～70', rep: 62, need: 1346242, total: 20734362, job: 1,
       dmg: [8, 15],
+      routes: ['sleepy','elnath','perion','ludus','taipei'],  // 📍 路線圖（data/exproutes.js）
       opts: [
         { k: 'pq', pq: 'ppq70', n: '金勾 大帶小 3 倍', note: '小號跟著就好' },
         { k: 'pq', pq: 'opq', n: '女神經驗團 3 倍', note: '只打 4 關就重開' },
-        { k: 'field', map: 'sleepy', pack: 6, n: '魔龍領土 魔龍（Lv62）2 倍', mlv: 62, hp: 5500, exp: 240, acc: 74, note: '三層平台，怪又多又擠；命中好達成' },
-        { k: 'field', map: 'sleepy', pack: 6, n: '巨人之森 混種石巨人（Lv59）2 倍', mlv: 59, hp: 6000, exp: 210, acc: 74, note: '隱藏地圖，怪擠' },
-        { k: 'field', map: 'elnath', pack: 5, n: '結冰的平原Ⅱ 野狼（Lv55）2 倍', mlv: 55, hp: 4600, exp: 170, acc: 73, note: '還有白狼（Lv58）；怕火，火毒實際打起來比表上快' },
-        { k: 'field', map: 'perion', pack: 5, undead: 1, n: '遺跡之墓Ⅱ 骷髏士兵（Lv57）2 倍', mlv: 57, hp: 4500, exp: 190, acc: 92, note: '不死系（主教二轉能打一群）' },
-        { k: 'field', map: 'ludus', pack: 2, n: '地球防衛本部 堤安之地 機器人堤安（Lv54）2 倍', mlv: 54, hp: 13500, exp: 980, acc: 74, note: '命中要求低，60 等前好打' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 時尚大道 甜心香水（Lv65）2 倍', mlv: 65, hp: 6000, exp: 400, acc: 170, note: '' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 時尚大道 冷豔香水（Lv67）2 倍', mlv: 67, hp: 7000, exp: 500, acc: 190, note: '' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 名人大道 魔法音響（Lv70）2 倍', mlv: 70, hp: 7700, exp: 600, acc: 240, note: '命中要 240' },
         { k: 'field', map: 'aqua', pack: 6, help: 1, n: '魚屋 刺鰭魚（Lv85）2 倍', mlv: 85, hp: 17000, exp: 1400, acc: 106, note: '要有大號拆屋＋祈禱；照你自己打的傷害算' }
       ],
-      verdict: '有大號帶：<b>金勾</b>最快又最輕鬆，沒人帶就打<b>女神經驗團</b>。單練看職業：能一次打一群的（冰雷、劍士、海盜、弓箭手）去<b>魔龍領土</b>，三層平台怪又多又擠，是這段的首選；人多就換<b>巨人之森混種石巨人</b>、<b>結冰的平原野狼</b>（野狼怕火，火毒打起來比表上快）或<b>遺跡之墓骷髏</b>。單體職業打一隻經驗多的<b>機器人堤安</b>或台北101 的香水、魔法音響。CD 要 70 等以後再去。'
+      verdict: '有大號帶：<b>金勾</b>最快又最輕鬆，沒人帶就打<b>女神經驗團</b>。單練：野狼怕火、不死系怕聖光，屬性對的職業實際打起來比表上快。CD 要 70 等以後再去。'
     },
     {
       lv: '71～78', rep: 75, need: 2693603, total: 17977570, job: 2,
       dmg: [10, 20],
+      routes: ['taipei','sleepy'],  // 📍 路線圖（data/exproutes.js）
       opts: [
         { k: 'pq', pq: 'rjpq', n: '羅朱 3 倍', note: '跳格子難；順便拿項鍊' },
         { k: 'pq', pq: 'ppq85', n: '金勾 大帶小 3 倍', note: '小號跟著就好，最輕鬆' },
-        { k: 'field', map: 'taipei', pack: 5, n: 'CD 名人大道南部 異型雙碟（Lv76）2 倍', mlv: 76, hp: 8500, exp: 800, acc: 300, note: '怪多又擠，三轉後的熱門地圖' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 名人大道 魔幻電音（Lv74）2 倍', mlv: 74, hp: 8000, exp: 750, acc: 270, note: '' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 都會大道 鬼兔妮（Lv75）2 倍', mlv: 75, hp: 8500, exp: 770, acc: 270, note: '' },
-        { k: 'field', map: 'taipei', pack: 2, n: '台北101 名人大道 魔法音響（Lv70）2 倍', mlv: 70, hp: 7700, exp: 600, acc: 240, note: '' },
-        { k: 'field', map: 'sleepy', pack: 6, n: '魔龍領土 魔龍（Lv62）2 倍', mlv: 62, hp: 5500, exp: 240, acc: 74, note: '命中不夠打 CD 時的選擇' },
         { k: 'field', map: 'aqua', pack: 6, help: 1, n: '魚屋 刺鰭魚（Lv85）2 倍', mlv: 85, hp: 17000, exp: 1400, acc: 106, note: '要有人拆屋' }
       ],
-      verdict: '會跳格子、湊得到 4 人：<b>羅朱</b>最快（還能拿項鍊）。想輕鬆：<b>金勾大帶小</b>。單練：三轉後幾乎每個職業都能一次打 6 隻，命中有 300 就去<b>CD 名人大道南部</b>（怪多又擠）；命中不夠先打<b>魔幻電音</b>、<b>鬼兔妮</b>或回<b>魔龍領土</b>。'
+      verdict: '會跳格子、湊得到 4 人：<b>羅朱</b>最快（還能拿項鍊）。想輕鬆：<b>金勾大帶小</b>。單練：三轉後幾乎每個職業都能一次打 6 隻；<b>台北101</b>（CD、魔幻電音、鬼兔妮）是熱門地圖，但遊戲資料沒有那邊的怪物數量，列在排名下面，不排名。'
     }
   ],
   buffs: [

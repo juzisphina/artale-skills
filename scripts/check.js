@@ -110,7 +110,7 @@ ok(gc && gc.spots.length === 3 && gc.spots.find(s => s.drop === '鬼怪披風').
   const FL = dc.window.DOJO.floors; ok(FL.length === 47 && FL.every(f => f.img && fs.existsSync(path.join(root, f.img))), '道場 47 層 BOSS 圖都在'); }
 // 練等比較：任務百分比、等級段總經驗要跟升級經驗表一致
 const xctx = vm.createContext({ window: {} });
-for (const f of ['data/exp.js', 'exp.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), xctx);
+for (const f of ['data/exp.js', 'data/expmaps.js', 'exp.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), xctx);
 const XG = xctx.window.EXPGUIDE;
 // 升級經驗表（升下一級所需），只放用得到的等級
 const NEED = { 10: 1716, 12: 3216, 15: 7050, 20: 20216, 25: 47216, 30: 95700, 33: 138666, 35: 174216, 36: 194832, 37: 216600, 40: 294216, 45: 468450, 71: 2175973, 77: 2996910, 50: 709716, 55: 926689, 58: 1087536, 60: 1209994, 62: 1346242, 64: 1497832, 65: 1579913, 70: 2062925, 75: 2693603 };
@@ -120,7 +120,7 @@ const bandTotal = { '10～21': CUM[21] - CUM[10], '21～35': CUM[35] - CUM[21], 
 XG.bands.forEach(b => {
   ok(b.total === bandTotal[b.lv] && b.need === NEED[b.rep], 'Lv ' + b.lv + ' 總經驗／代表等級');
   const ids = XG.pqs.map(p => p.id);
-  ok(b.opts.length >= 3 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && ((o.min > 0 && o.max >= o.min) || (o.hp > 0 && o.exp > 0 && o.mlv > 0 && o.acc >= 0 && b.dmg && b.dmg[0] > 0 && b.dmg[1] >= b.dmg[0]))) && (!o.rep || o.need === ({ 52: 789631, 19: 16680 })[o.rep])) && b.opts.some(o => o.k === 'pq') && b.opts.some(o => o.k === 'field'), 'Lv ' + b.lv + ' 組隊和刷圖都有');
+  ok(b.opts.length >= 1 && b.opts.every(o => (o.k === 'pq' ? ids.includes(o.pq) : o.k === 'field' && ((o.min > 0 && o.max >= o.min) || (o.hp > 0 && o.exp > 0 && o.mlv > 0 && o.acc >= 0 && b.dmg && b.dmg[0] > 0 && b.dmg[1] >= b.dmg[0]))) && (!o.rep || o.need === ({ 52: 789631, 19: 16680 })[o.rep])) && b.opts.some(o => o.k === 'pq') && xctx.window.ExpGuide.fieldOpts(XG, b).length >= 8, 'Lv ' + b.lv + ' 組隊和刷圖都有（刷圖至少 8 張圖可以排）');
 });
 ok(XG.pqs.every(p => p.base > 0 && p.t[0] > 0 && p.t[1] >= p.t[0]) && XG.pqs.find(p => p.id === 'ppq70').t[1] <= 5 && XG.pqs.find(p => p.id === 'rjpq').base === 210000, '組隊任務一場經驗與時間（金勾大帶小 5 分內、羅朱 21 萬＝1萬+2萬×3+12.5萬+1.5萬）');
 const L = XG.lpq, LS = L.stages;
@@ -134,24 +134,28 @@ const pj2 = EG.project(169, 400000000, 1e6, 60);
 ok(pj2.lv === 170 && Math.round(pj2.cur) === 60000000 - 5810702, '自己測：跨等級往後算（多出來的經驗帶到下一級）');
 const ppq = XG.bands[3].opts.find(o => o.pq === 'ppq70');
 const c3 = EG.calc(XG, XG.bands[3], ppq, { pq: 3, field: 2 }), c1 = EG.calc(XG, XG.bands[3], ppq, { pq: 1, field: 1 });
-const cd3 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 2 }), cd4 = EG.calc(XG, XG.bands[3], XG.bands[3].opts[2], { pq: 3, field: 4 });
+const fo3 = EG.fieldOpts(XG, XG.bands[3])[0], cd3 = EG.calc(XG, XG.bands[3], fo3, { pq: 3, field: 2 }), cd4 = EG.calc(XG, XG.bands[3], fo3, { pq: 3, field: 4 });
 ok(Math.abs(c3.mx - 50) < 1e-9 && Math.abs(c1.mx * 3 - c3.mx) < 1e-9 && c1.off && !c3.off && Math.abs(cd4.mn - cd3.mn * 2) < 1e-9, '倍數：組隊一場固定經驗×倍數、刷圖照倍數換算、1 倍不能大帶小');
-const kargo = XG.bands[3].opts.find(o => /魔龍/.test(o.n)), kc = EG.calc(XG, XG.bands[3], kargo, { pq: 3, field: 2 });
-ok(kargo.exp === 240 && kargo.hp === 5500 && Math.abs(kc.mn - 8e4 / 5500 * 240 * 2 * 10 / 1e4) < 1e-9, '刷圖照怪物資料算：魔龍 Lv62 5,500 血 240 經驗 → 傷害÷血量×經驗×倍數');
-{ // 選職業：一次打幾隻＝職業這一轉能打幾隻 和 地圖怪多擠（pack）取小的
+{ // 刷圖地圖資料（data/expmaps.js，scripts/pull-exp.js 從怪物圖鑑＋遊戲地圖資料產生）
+  const XM = xctx.window.EXPMAPS.maps, byK = {}, mob = (k, n) => (byK[k].mobs.find(x => x.n === n) || {}).c;
+  XM.forEach(M => byK[M.k] = M);
+  ok(XM.length >= 400 && Object.keys(byK).length === XM.length && XM.every(M => M.n && M.mobs.length && M.mobs.every(x => x.n && x.lv > 0 && x.hp > 0 && x.exp > 0 && x.c >= 0) && (M.est ? M.mobs.every(x => x.c === 0) : M.floor > 0 && M.mobs.some(x => x.c > 0))), '刷圖地圖：400 張以上，每張都有怪物（等級、血、經驗、同時幾隻）');
+  ok(mob('dungeon-wild-cargos-area', '魔龍') === 12 && mob('dungeon-wild-cargos-area', '冰獨眼獸') === 15 && mob('victoria-road-golems-temple-ii', '石巨人') === 12 && mob('dungeon-drake-hunting-ground', '青龍') === 22 && mob('victoria-road-remains-tomb-ii', '骷髏士兵') === 1, '刷圖地圖怪物數量跟遊戲一樣（魔龍領土 魔龍 12＋冰獨眼獸 15、石人寺院Ⅱ 石巨人 12、龍族狩獵場 青龍 22、遺跡之墓Ⅱ 骷髏士兵只有 1）');
+  ok(Object.keys(XG.spotNotes).every(k => byK[k]), '刷圖小提醒都對得到地圖');
+  const S = EG.mapStats(byK['dungeon-wild-cargos-area']), b3 = XG.bands[3], kc = EG.calc(XG, b3, { k: 'field', M: byK['dungeon-wild-cargos-area'] }, { pq: 1, field: 1, cls: '' });
+  ok(S.N === 27 && Math.abs(S.hp - (12 * 5500 + 15 * 2000) / 27) < 1e-6 && kc.h === 1 && Math.abs(kc.kl[0] - Math.min(b3.dmg[0] * 1e4 / S.hp, S.cap)) < 1e-9 && Math.abs(kc.mn - kc.kl[0] * S.exp * 10 / 1e4) < 1e-9, '刷圖照整張圖算：平均一隻的血、經驗用每種怪的數量加權；每分鐘打幾隻＝傷害×一次打幾隻÷平均血量（最多＝整張圖的怪×每分鐘繞幾圈）');
+}
+{ // 選職業：一次打幾隻＝職業這一轉能打幾隻 和 地圖怪多擠取小的
   const keys = (() => { const c = vm.createContext({ window: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'data/classes.js'), 'utf8'), c); return c.window.CLASSES.map(x => x.key); })();
   ok(XG.jobs.length === keys.length && keys.every(k => XG.jobs.some(j => j.k === k)) && XG.jobs.every(j => j.h.length === 3 && j.s.length === 3 && j.h.every(n => n >= 1 && n <= 6)), '練等：17 個職業都有「1～3 轉一次打幾隻」');
-  ok(XG.bands.every(b => b.job >= 0 && b.job <= 2) && XG.bands.every(b => b.opts.filter(o => o.k === 'field').every(o => o.pack >= 2 && o.pack <= 6)), '練等：每段標幾轉、每張刷圖地圖標怪有多擠');
-  const rank = (b, cls) => b.opts.filter(o => o.k === 'field' && !o.help).map(o => EG.calc(XG, b, o, { pq: 1, field: 1, cls })).sort((x, y) => (y.lmn + y.lmx) - (x.lmn + x.lmx)).map(r => r.o.n);
-  const b2 = XG.bands[2], b3 = XG.bands[3];
-  const g = b2.opts.find(o => /石巨人/.test(o.n)), f = b2.opts.find(o => /蝴蝶精/.test(o.n));
-  const g1 = EG.calc(XG, b2, g, { pq: 1, field: 1, cls: '' }), gF = EG.calc(XG, b2, g, { pq: 1, field: 1, cls: 'FlameWizard' }), f1 = EG.calc(XG, b2, f, { pq: 1, field: 1, cls: '' }), fF = EG.calc(XG, b2, f, { pq: 1, field: 1, cls: 'FlameWizard' });
-  ok(g1.h === 1 && gF.h === 5 && fF.h === 2 && g1.mx < f1.mx && gF.mn > fF.mn, '烈焰巫師 35～55：火柱一次 5 隻，石巨人比蝴蝶精快；沒選職業時反過來');
-  ok(Math.abs(gF.kl[1] - Math.min(b2.dmg[1] * 1e4 * 5 / 4000, g.pack * 15)) < 1e-9, '每分鐘打幾隻＝傷害×一次打幾隻÷血量，最多 擠的隻數×15');
-  const il = rank(b3, 'ArchMageIL'), no = rank(b3, '');
-  ok(/魔龍/.test(il[0]) && no.findIndex(n => /魔龍/.test(n)) >= 3, '冰雷 55～70：魔龍排第 1（沒選職業時不在前 3）');
-  ok(/石巨人|青龍/.test(rank(b2, 'Hero')[0]) && /藍水靈/.test(rank(XG.bands[0], 'Hero')[0]) && /菇菇寶貝/.test(rank(XG.bands[0], 'NightLord')[0]), '劍士 1 轉就能打一群（地鐵藍水靈第 1），夜使者 1 轉單體（菇菇寶貝第 1）');
-  ok(/天使猴/.test(rank(b2, 'Bishop')[0]) && /骷髏/.test(rank(b3, 'Bishop')[0]), '主教二轉：群體治癒打不死系，天使猴、骷髏排第 1');
+  ok(XG.bands.every(b => b.job >= 0 && b.job <= 2), '練等：每段標幾轉');
+  const rank = (b, cls) => EG.fieldOpts(XG, b).map(o => EG.calc(XG, b, o, { pq: 1, field: 1, cls })).sort((x, y) => (y.lmn + y.lmx) - (x.lmn + x.lmx));
+  const B = XG.bands, top = (bi, cls) => rank(B[bi], cls)[0], st = r => EG.mapStats(r.o.M);
+  ok(B.every((b, bi) => rank(b, '').every(r => r.h === 1)), '沒選職業：每張圖都照一次打 1 隻');
+  ok(top(0, 'Hero').h === 6 && st(top(0, 'Hero')).crowd >= 5 && top(0, 'NightLord').h === 1, '劍士 1 轉一次打 6 隻 → 第 1 名是怪擠的圖；夜使者 1 轉單體');
+  ok(top(2, 'ArchMageIL').h >= 5 && top(2, 'FlameWizard').h >= 5 && top(2, 'NightLord').h === 1, '35～55：冰雷、烈焰巫師二轉一次打一群，夜使者二轉還是單體');
+  ok(st(top(3, 'Bishop')).u >= 0.5 && st(top(2, 'Bishop')).u >= 0.5, '主教二轉：群體治癒打不死系，第 1 名是不死系的圖');
+  ok(B.every((b, bi) => { const r = rank(b, 'Hero'), lo = +String(b.lv).match(/\d+/g)[0], hi = +String(b.lv).match(/\d+/g)[1]; return r.every(x => st(x).lv >= lo - 5 && st(x).lv <= hi && !st(x).est); }), '每段只排等級合適、有怪物數量資料的圖');
 }
 ok(lc[0].exp === 65100 && lc[1].exp === 82500 && lc[2].exp === 124500 && lc[3].min > lc[2].min, '101 四種打法的一場經驗');
 // 刷圖估算：怪物經驗（圖鑑）× 2 倍 × 備註寫的「每分鐘打 A～B 隻」× 10 分鐘，要跟 min/max 一致
@@ -166,7 +170,7 @@ XG.bands.forEach(b => b.opts.forEach(o => {
 const rctx = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(root, 'data/exproutes.js'), 'utf8'), rctx);
 const XR = rctx.window.EXPROUTES, inside = p => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
-XG.bands.forEach(b => b.opts.filter(o => o.k === 'field').forEach(o => ok(o.map && XR[o.map], 'Lv ' + b.lv + ' ' + o.n + ' 有路線圖')));
+XG.bands.forEach(b => (b.routes || []).concat(b.opts.filter(o => o.k === 'field').map(o => o.map)).forEach(id => ok(id && XR[id], 'Lv ' + b.lv + ' 路線圖 ' + id + ' 存在')));
 Object.keys(XR).forEach(id => {
   const M = XR[id];
   ok(fs.existsSync(path.join(root, 'img/exp', M.img)) && M.lines.every(l => l.p.every(inside)) && M.marks.every(m => inside([m.x, m.y])) && M.ways.length && M.ways.every(w => w.length >= 2), '路線圖 ' + id + '：圖檔、座標、走法');

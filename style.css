@@ -1113,3 +1113,11 @@ summary .pe-sec-btn { position: static; margin-left: 8px; box-shadow: none; flex
 .lvroute p { margin: 4px 0 0; font-size: .92em; color: var(--soft); line-height: 1.6; }
 @media (max-width: 520px) { .lvroute li { grid-template-columns: 1fr; gap: 4px; } }
 .xp-aoe { display: inline-block; white-space: nowrap; margin-left: 0; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; background: var(--win); color: var(--win-ink); border: 1px solid var(--win-line); vertical-align: middle; }
+
+/* 練等：組隊任務倍數自成一列；其他地圖、台北101 收合清單 */
+.xp-tabs-pq small { font-weight: 400; color: var(--soft); }
+.xp-more { margin: 6px 0 10px; }
+.xp-more > summary { cursor: pointer; font-weight: 700; color: var(--accent, var(--ink)); padding: 6px 2px; }
+.xp-more .xp-rank { margin-top: 6px; }
+.xp-est { margin: 6px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; }
+.xp-best { margin-top: 8px; }

@@ -113,6 +113,32 @@
     rowsHtml(); draw();
   }
 
+  // 🗺️ 刷圖地點：從 data/expmaps.js（怪物圖鑑＋遊戲資料，scripts/pull-exp.js 產生）自動挑
+  // 每張圖：同時有幾隻怪（N）、平均一隻多少血／經驗、怪多擠（地板每 800 寬幾隻 → 群攻一次最多打幾隻）
+  var EST_N = 20, EST_CROWD = 3, WALK = 150;   // 沒有數量資料的圖照 20 隻、擠度 3 估；邊走邊打約每秒 150 寬，繞完一圈最快 20 秒
+  function mapStats(M) {
+    if (M._s) return M._s;
+    var mobs = M.mobs.map(function (x) { return { n: x.n, lv: x.lv, hp: x.hp, exp: x.exp, acc: x.acc, u: x.u, c: M.est ? EST_N / M.mobs.length : x.c }; });
+    var N = 0, hp = 0, ex = 0, lv = 0, u = 0;
+    mobs.forEach(function (x) { N += x.c; hp += x.c * x.hp; ex += x.c * x.exp; lv += x.c * x.lv; if (x.u) u += x.c; });
+    var top = mobs.slice().sort(function (a, c) { return c.c * c.exp - a.c * a.exp; })[0];
+    var sweep = Math.max(20, (M.floor || 3000) / WALK);
+    return (M._s = { N: N, sweep: sweep, cap: N * 60 / sweep, hp: hp / N, exp: ex / N, lv: lv / N, u: u / N, top: top, mobs: mobs, est: !!M.est,
+      crowd: M.est ? EST_CROWD : Math.max(1, Math.min(6, Math.round(N * 800 / Math.max(M.floor, 800)))),
+      maxLv: Math.max.apply(null, mobs.filter(function (x) { return x.c * x.exp >= ex * 0.2; }).map(function (x) { return x.lv; })) });
+  }
+  // 這段能去的圖：怪的平均等級在「段落最低 −8」～「段落最高」，經驗佔比大的怪不超過「段落最高 +5」
+  function bandRange(b) { var m = String(b.lv).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 200]; }
+  function fieldOpts(G, b) {
+    if (b._f) return b._f;
+    var r = bandRange(b), X = window.EXPMAPS ? window.EXPMAPS.maps : [], skip = G.skipMaps || [];
+    return (b._f = X.filter(function (M) {
+      if (skip.indexOf(M.k) >= 0) return false;
+      var S = mapStats(M); return !S.est && S.N >= 5 && S.lv >= r[0] - 5 && S.lv <= r[1] && S.maxLv <= r[1] + 5;
+    }).map(function (M) { return { k: 'field', auto: 1, map: M.k, M: M, n: M.n, note: (G.spotNotes || {})[M.k] || '' }; }));
+  }
+  function allOpts(G, b) { return b.opts.concat(fieldOpts(G, b)); }
+
   // 每個選項算出：每 10 分鐘經驗（萬）min/max、每小時幾等 min/max
   function calc(G, b, o, R) {
     R = R || { pq: G.pqRate, field: 2 };
@@ -121,6 +147,12 @@
       h = hitsOf(G, b, o, R); var cap = (o.pack || 1) * 15;
       kl = [Math.min(b.dmg[0] * 10000 * h / o.hp, cap), Math.min(b.dmg[1] * 10000 * h / o.hp, cap)];
       mn = kl[0] * o.exp * R.field * 10 / 10000; mx = kl[1] * o.exp * R.field * 10 / 10000;
+    }
+    if (o.M && b.dmg) {   // 地圖整張算：一次打幾隻＝職業技能 和 怪多擠 取小的；每分鐘打幾隻＝傷害×一次打幾隻÷平均血量（最多＝整張圖繞一圈的怪 × 每分鐘繞幾圈）
+      var S = mapStats(o.M);
+      h = hitsOf(G, b, { pack: S.crowd, undead: S.u >= 0.5 }, R); var capN = S.cap;
+      kl = [Math.min(b.dmg[0] * 10000 * h / S.hp, capN), Math.min(b.dmg[1] * 10000 * h / S.hp, capN)];
+      mn = kl[0] * S.exp * R.field * 10 / 10000; mx = kl[1] * S.exp * R.field * 10 / 10000;
     }
     if (o.pq) {
       p = G.pqs.filter(function (x) { return x.id === o.pq; })[0];
@@ -131,41 +163,68 @@
     return { o: o, p: p, kl: kl, h: h, off: R.pq === 1 && /大帶小/.test(o.n), mn: mn, mx: mx, lmn: mn * 10000 * 6 / need, lmx: mx * 10000 * 6 / need };
   }
 
+  var TOPN = 8;   // 每段先秀前 8 張圖，其他收在「再看其他地圖」
+  function mobsTxt(S) {
+    return S.mobs.slice().sort(function (x, y) { return y.c - x.c; }).map(function (x) { return '<b>' + esc(x.n) + '</b> Lv' + x.lv + ' ×' + Math.round(x.c); }).join('・') + '（同時 ' + Math.round(S.N) + ' 隻）';
+  }
+  function accOf(S) { return Math.max.apply(null, S.mobs.filter(function (x) { return x.c >= S.N * 0.2; }).map(function (x) { return x.acc || 0; })); }
   function bandHtml(G, b, bi) {
     var bp = 'bands.' + bi;
-    var rows = b.opts.map(function (o) { return calc(G, b, o, RATE); })
-      .sort(function (x, y) { return (x.o.help || x.off ? 1 : 0) - (y.o.help || y.off ? 1 : 0) || (x.off ? 1 : 0) - (y.off ? 1 : 0) || (y.lmn + y.lmx) - (x.lmn + x.lmx); });
+    var order = function (x, y) { return (x.o.help || x.off ? 1 : 0) - (y.o.help || y.off ? 1 : 0) || (x.off ? 1 : 0) - (y.off ? 1 : 0) || (y.lmn + y.lmx) - (x.lmn + x.lmx); };
+    var auto = fieldOpts(G, b).map(function (o) { return calc(G, b, o, RATE); }).sort(order);
+    var rows = b.opts.map(function (o) { return calc(G, b, o, RATE); }).concat(auto.slice(0, TOPN)).sort(order), more = auto.slice(TOPN);
     // 長條從 0 開始：刻度取整數，深色＝下限（一般拿得到），淺色＝到上限（打得順）
     var mx = Math.max.apply(null, rows.filter(function (r) { return !r.o.help && !r.off; }).map(function (r) { return r.lmx; }));
     var step = mx > 4 ? 2 : (mx > 1.5 ? 1 : 0.5), top = Math.ceil(mx / step) * step, ticks = [];
     for (var t = 0; t <= top; t += step) ticks.push(t);
+    function rowHtml(r, no, first) {
+      var o = r.o, S = o.M ? mapStats(o.M) : null, op = S ? '' : bp + '.opts.' + b.opts.indexOf(o);
+      var E = S ? function (k, v) { return esc(v); } : P.E;
+      var pills = S ? (RATE.cls ? '<span class="xp-aoe">你一次打 ' + r.h + ' 隻</span>' : S.crowd >= 5 ? '<span class="xp-aoe">怪擠：群攻一次最多 ' + S.crowd + ' 隻</span>' : '') + (S.u >= 0.5 ? '<span class="xp-help">不死系</span>' : '')
+        : (o.k === 'field' && o.pack ? (RATE.cls ? '<span class="xp-aoe">你一次打 ' + r.h + ' 隻</span>' : o.pack >= 5 ? '<span class="xp-aoe">怪擠：群攻一次最多 ' + o.pack + ' 隻</span>' : '') : '');
+      var note = r.p ? '一場固定 ' + expTxt(r.p.base * RATE.pq) + '・' + r.p.t[0] + '～' + r.p.t[1] + ' 分打完一場（10 分鐘打 ' + num(10 / r.p.t[1]) + '～' + num(10 / r.p.t[0]) + ' 場）'
+        : S ? mobsTxt(S) + '<br>每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬（平均一隻 ' + Math.round(S.hp).toLocaleString('en-US') + ' 血・' + Math.round(S.exp) + ' 經驗・命中要 ' + accOf(S) + '・每分鐘 ' + Math.round(r.kl[0]) + '～' + Math.round(r.kl[1]) + ' 隻）'
+        : '每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬' + (r.kl ? '（Lv' + o.mlv + '・' + o.hp.toLocaleString('en-US') + ' 血・一隻 ' + o.exp + ' 經驗・命中 ' + o.acc + '・每分鐘 ' + Math.round(r.kl[0]) + '～' + Math.round(r.kl[1]) + ' 隻）' : '');
+      return '<li class="xp-r' + (first ? ' first' : '') + (r.off ? ' off' : '') + '"' + (S ? '' : P.R(op)) + '>' +
+        '<span class="xp-no' + (o.help || r.off ? ' help' : '') + '">' + (r.off ? '平常<br>不行' : o.help ? '要<br>人幫' : '第' + no + '<br>快') + '</span>' +
+        '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊任務' : '刷圖') + '</span>' + (S ? esc(o.n) + ' ' + RATE.field + ' 倍' : P.E(op + '.n', rateName(o, RATE))) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + pills + '</div>' +
+        '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
+        '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
+        '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
+        (r.lmx > top ? '<em class="xp-over">超出 ➜</em>' : '') +
+        ticks.slice(1, -1).map(function (t) { return '<b style="left:' + (t / top * 100) + '%"></b>'; }).join('') + '</div>' +
+        '<div class="xp-note">' + note + (o.note ? '・' : '') + E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
+        '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
+    }
+    var ranked = rows.filter(function (r) { return !r.o.help && !r.off; }).length;
+    var J = jobOf(G, RATE.cls), best = auto.slice(0, 3).map(function (r) { return '<b>' + esc(String(r.o.n).replace(/^\S+ /, '')) + '</b>'; });
     return '<section class="card xp-band" id="xp-band-' + bi + '" data-ed="' + bp + '.rep,' + bp + '.need"><h2>Lv ' + P.E(bp + '.lv', b.lv) + '　1 小時能升幾等？<span class="muted">以 ' + b.rep + ' 等計算</span></h2>' +
-      '<div class="xp-legend"><span><i class="pq"></i>組隊</span><span><i class="field"></i>刷圖</span>' +
+      '<div class="xp-legend"><span><i class="pq"></i>組隊任務</span><span><i class="field"></i>刷圖</span>' +
       '<span class="xp-lg-bar"><i class="solid"></i>一般都拿得到</span><span class="xp-lg-bar"><i class="light"></i>打得順可以到</span>' +
       '<span class="muted">長條越長＝1 小時升越多等</span><span class="muted">「第1快」＝1 小時升最多等；「要人幫」＝要有大號幫忙，不排名' + (RATE.pq === 1 ? '；「平常不行」＝沒活動時不能大帶小' : '') + '</span></div>' +
       '<div class="xp-r xp-scale-row" aria-hidden="true"><span></span><div class="xp-scale">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + (t === top ? ' 等' : '') + '</span>'; }).join('') + '</div><span></span></div>' +
-      '<ol class="xp-rank"' + P.L(bp + '.opts', 1) + '>' + rows.map(function (r, i) {
-        var o = r.o, op = bp + '.opts.' + b.opts.indexOf(o);
-        return '<li class="xp-r' + (i === 0 ? ' first' : '') + (r.off ? ' off' : '') + '"' + P.R(op) + '>' +
-          '<span class="xp-no' + (o.help || r.off ? ' help' : '') + '">' + (r.off ? '平常<br>不行' : o.help ? '要<br>人幫' : '第' + (i + 1) + '<br>快') + '</span>' +
-          '<div class="xp-main"><div class="xp-name"><span class="xp-tag ' + o.k + '">' + (o.k === 'pq' ? '組隊' : '刷圖') + '</span>' + P.E(op + '.n', rateName(o, RATE)) + (r.off ? '<span class="xp-help">平常不能大帶小</span>' : o.help ? '<span class="xp-help">要有人幫</span>' : '') + (o.k === 'field' && o.pack ? (RATE.cls ? '<span class="xp-aoe">你一次打 ' + r.h + ' 隻</span>' : o.pack >= 5 ? '<span class="xp-aoe">怪擠：群攻一次最多 ' + o.pack + ' 隻</span>' : '') : '') + '</div>' +
-          '<div class="xp-bar ' + o.k + '" title="' + f1(r.lmn) + '～' + f1(r.lmx) + ' 等 / 小時">' +
-          '<i class="solid" style="width:' + Math.min(r.lmn / top * 100, 100) + '%"></i>' +
-          '<i class="light" style="left:' + Math.min(r.lmn / top * 100, 100) + '%;width:' + Math.max(Math.min((r.lmx - r.lmn) / top * 100, 100 - r.lmn / top * 100), 1) + '%"></i>' +
-          (r.lmx > top ? '<em class="xp-over">超出 ➜</em>' : '') +
-          ticks.slice(1, -1).map(function (t) { return '<b style="left:' + (t / top * 100) + '%"></b>'; }).join('') + '</div>' +
-          '<div class="xp-note">' + (r.p ? '一場固定 ' + expTxt(r.p.base * RATE.pq) + '・' + r.p.t[0] + '～' + r.p.t[1] + ' 分打完一場（10 分鐘打 ' + num(10 / r.p.t[1]) + '～' + num(10 / r.p.t[0]) + ' 場）'
-            : '每 10 分鐘 ' + wan(r.mn) + '～' + wan(r.mx) + ' 萬' + (r.kl ? '（Lv' + o.mlv + '・' + o.hp.toLocaleString('en-US') + ' 血・一隻 ' + o.exp + ' 經驗・命中 ' + o.acc + '・每分鐘 ' + Math.round(r.kl[0]) + '～' + Math.round(r.kl[1]) + ' 隻）' : '')) + (o.note ? '・' : '') + P.E(op + '.note', o.note) + (o.rep ? '（以 ' + o.rep + ' 等算）' : '') + '</div></div>' +
-          '<div class="xp-lv"><b>' + f1(r.lmn) + '～' + f1(r.lmx) + '</b><small>等 / 小時</small></div></li>';
-      }).join('') + '</ol>' +
-      (b.dmg ? '<p class="muted small xp-how">刷圖怎麼算：怪物經驗 × 打怪倍數 × 每分鐘打幾隻。每分鐘打幾隻＝你每分鐘打出的傷害 × 一次打幾隻 ÷ 怪物血量，這段照 <b>' + b.dmg[0] + '～' + b.dmg[1] + ' 萬傷害／分鐘</b>算。一次打幾隻＝你的職業' + ['1', '2', '3'][b.job || 0] + ' 轉的技能一次打幾隻，和這張圖怪有多擠，取小的（沒選職業就算 1 隻）；怪重生要時間，怪越擠每分鐘能打越多（最多「擠的隻數 × 15」隻）。怪物資料取自 artalemaplestory.com 怪物圖鑑。你打得比較痛就更快，最準的是用上面的「組隊還是單練」填你自己測的。</p>' : '') +
-      '<p class="notice ok">👉 ' + P.EH(bp + '.verdict', b.verdict) + '</p>' + (b.extra ? '<p class="muted small">' + P.EH(bp + '.extra', b.extra) + '</p>' : '') + mapsHtml(b) + '</section>';
+      '<ol class="xp-rank"' + P.L(bp + '.opts', 1) + '>' + rows.map(function (r, i) { return rowHtml(r, i + 1, i === 0); }).join('') + '</ol>' +
+      (more.length ? '<details class="xp-more"><summary>再看其他 ' + more.length + ' 張圖（比上面慢）</summary><ol class="xp-rank">' + more.map(function (r, i) { return rowHtml(r, ranked + i + 1); }).join('') + '</ol></details>' : '') +
+      estHtml(b) +
+      (b.dmg ? '<p class="muted small xp-how">刷圖怎麼算：每張圖<b>同時有幾隻怪、是哪些怪</b>都是遊戲資料裡的真實數字。每分鐘打幾隻＝你每分鐘打出的傷害 × 一次打幾隻 ÷ 這張圖平均一隻的血，這段照 <b>' + b.dmg[0] + '～' + b.dmg[1] + ' 萬傷害／分鐘</b>算。一次打幾隻＝你的職業' + ['1', '2', '3'][b.job || 0] + ' 轉的技能一次打幾隻，和這張圖怪有多擠，取小的（沒選職業就算 1 隻）。怪打完要等重生、地圖越大繞一圈越久，所以每分鐘最多只能打「整張圖的怪 × 每分鐘繞幾圈」。你打得比較痛就更快，最準的是用上面的「組隊還是單練」填你自己測的。</p>' : '') +
+      '<p class="notice ok">👉 ' + P.EH(bp + '.verdict', b.verdict) + '</p>' +
+      (best.length ? '<p class="notice xp-best">🗺️ ' + (J ? '<b>' + esc(J.n) + '</b>' : '沒選職業（照一次打 1 隻算）') + '：這段刷圖最快的是 ' + best.join('、') + (J ? '' : '。選了職業，排名會照你一次打幾隻重排') + '</p>' : '') +
+      (b.extra ? '<p class="muted small">' + P.EH(bp + '.extra', b.extra) + '</p>' : '') + mapsHtml(b) + '</section>';
+  }
+
+  // 台北101、西門町：遊戲資料沒有這些圖的怪物數量 → 只列怪，不排名
+  function estHtml(b) {
+    var r = bandRange(b), X = (window.EXPMAPS ? window.EXPMAPS.maps : []).filter(function (M) { var S = mapStats(M); return S.est && S.lv >= r[0] - 5 && S.lv <= r[1] + 5; });
+    if (!X.length) return '';
+    return '<details class="xp-more"><summary>🏙️ 台北101、西門町的 ' + X.length + ' 張圖（遊戲資料沒有怪物數量，不排名）</summary><ul class="xp-est">' + X.map(function (M) {
+      return '<li><b>' + esc(M.n) + '</b>：' + M.mobs.filter(function (x) { return x.hp < 100000; }).map(function (x) { return esc(x.n) + ' Lv' + x.lv + '・' + x.hp.toLocaleString('en-US') + ' 血・' + x.exp + ' 經驗・命中要 ' + x.acc; }).join('；') + '</li>';
+    }).join('') + '</ul></details>';
   }
 
   // 📍 這個等級段的刷圖地點：遊戲區域地圖＋路線線條＋標籤，下面寫一步一步怎麼走
   function mapsHtml(b) {
     var R = window.EXPROUTES || {}, ids = [];
-    b.opts.forEach(function (o) { if (o.map && R[o.map] && ids.indexOf(o.map) < 0) ids.push(o.map); });
+    (b.routes || []).concat(b.opts.map(function (o) { return o.map; })).forEach(function (id) { if (id && R[id] && ids.indexOf(id) < 0) ids.push(id); });
     if (!ids.length) return '';
     return '<details class="xp-maps-d"><summary class="xp-maps-h">📍 刷圖地點怎麼去 <span class="xp-fold-hint">點開看路線圖</span></summary><div class="xp-maps">' + ids.map(function (id) {
       var M = R[id];
@@ -216,7 +275,7 @@
     var left = Math.ceil((Date.parse(E.to) - Date.now()) / 86400000);
     document.title = '練等：組隊任務還是刷圖｜Artale 橘子攻略站';
     var best = G.bands.map(function (b) {
-      var rows = b.opts.map(function (o) { return calc(G, b, o, RATE); }).sort(function (x, y) { return (y.lmn + y.lmx) - (x.lmn + x.lmx); });
+      var rows = allOpts(G, b).map(function (o) { return calc(G, b, o, RATE); }).sort(function (x, y) { return (y.lmn + y.lmx) - (x.lmn + x.lmx); });
       return { b: b, r: rows };
     });
     function clsSel() {
@@ -239,17 +298,17 @@
         var own = x.r.filter(function (r) { return !r.o.help && !r.off; }), a = own[0], b2 = own[1];
         var hp = x.r.filter(function (r) { return r.o.help; })[0];
         return '<div class="xp-sum-i"><div class="xp-sum-lv">Lv ' + esc(x.b.lv) + '</div>' +
-          '<div class="xp-sum-pick"><span class="xp-tag ' + a.o.k + '">' + (a.o.k === 'pq' ? '組隊' : '刷圖') + '</span><b>' + esc(a.o.n) + '</b> <em>' + f1(a.lmn) + '～' + f1(a.lmx) + ' 等/時</em>' +
+          '<div class="xp-sum-pick"><span class="xp-tag ' + a.o.k + '">' + (a.o.k === 'pq' ? '組隊任務' : '刷圖') + '</span><b>' + esc(a.o.n) + '</b> <em>' + f1(a.lmn) + '～' + f1(a.lmx) + ' 等/時</em>' +
           '<small>第 2：' + esc(b2.o.n) + '（' + f1(b2.lmn) + '～' + f1(b2.lmx) + ' 等/時）' + (hp ? '<br>有人幫忙拆屋：' + esc(hp.o.n) + '（' + f1(hp.lmn) + '～' + f1(hp.lmx) + ' 等/時）' : '') + '</small></div>' +
           '<div class="xp-sum-why">' + P.EH('bands.' + bi + '.verdict', x.b.verdict) + '</div></div>';
       }).join('') +
       '</div>' + P.TX('p', 'exp.sum.foot', '上面挑的是「自己找隊伍就做得到」的最快選項。魚屋要有大號幫忙拆屋、還要祈禱／祝福，所以另外列。', 'class="muted small"') + '</section>' +
 
       '<div id="xp-bands"><div class="xp-tabs"><div class="xp-tabs-r" role="tablist"><span class="xp-tabs-k">📊 你幾等？</span>' + G.bands.map(function (b, i) { return '<button type="button" role="tab" data-band="' + i + '"' + (i === BAND ? ' class="on" aria-selected="true"' : '') + '>Lv ' + esc(b.lv) + '</button>'; }).join('') + '</div>' +
-      '<div class="xp-tabs-r"><span class="xp-tabs-k">⚔️ 你的職業</span>' + clsSel() + '<span class="xp-tabs-g"><span class="xp-tabs-k xp-tabs-k2">🎚️ 打怪</span><span class="seg" data-rate="field">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.field === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
-      '<span class="xp-tabs-g"><span class="xp-tabs-k xp-tabs-k2">組隊</span><span class="seg" data-rate="pq">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.pq === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span></div>' +
+      '<div class="xp-tabs-r"><span class="xp-tabs-k">⚔️ 你的職業</span>' + clsSel() + '<span class="xp-tabs-g"><span class="xp-tabs-k xp-tabs-k2">🎚️ 打怪經驗</span><span class="seg" data-rate="field">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.field === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></span>' +
+      '</div><div class="xp-tabs-r xp-tabs-pq"><span class="xp-tabs-k">🎟️ 組隊任務通關經驗<small>（月妙、超綠、101、女神、金勾、羅朱）</small></span><span class="seg" data-rate="pq">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" data-n="' + n + '"' + (RATE.pq === n ? ' class="on"' : '') + '>' + n + ' 倍</button>'; }).join('') + '</span></div>' +
       '<p class="xp-tabs-tip">' + (JB ? '<b>' + esc(JB.n) + '</b>一次打幾隻：' + JB.s.map(function (x, i) { return (i + 1) + ' 轉 ' + esc(x) + ' <b>' + JB.h[i] + ' 隻</b>'; }).join('・') + '（地圖怪不夠擠就打不到這麼多）' : '👆 <b>先選職業</b>：很多職業二轉後一次能打 5～6 隻，怪多又擠的地圖會快很多。') +
-      '　' + (isEv ? '倍數預設是這次活動（組隊 ' + dr.pq + ' 倍、打怪 ' + dr.field + ' 倍，到 12/15）' : '平常沒活動都是 1 倍') + (changed ? '；<b>你換了倍數</b>，排名已重算，文字建議看排名為準' : '') + '。</p></div>' +
+      '　' + (isEv ? '倍數預設是這次活動（打怪 ' + dr.field + ' 倍、組隊任務通關 ' + dr.pq + ' 倍，到 12/15）' : '平常沒活動都是 1 倍') + (changed ? '；<b>你換了倍數</b>，排名已重算，文字建議看排名為準' : '') + '。</p></div>' +
       G.bands.map(function (b, i) { return bandHtml(G, b, i).replace('<section class="card xp-band"', '<section class="card xp-band"' + (i === BAND ? '' : ' hidden')); }).join('') + '</div>' +
 
       '<details class="card xp-fold" id="xp-pq" data-ed="pqRate"><summary>' + P.TX('h2', 'exp.pq.h', '🎟️ 組隊任務的經驗怎麼算 <span class="muted">一場經驗 × 1 小時能打幾場</span>') + '<span class="xp-fold-hint">點開</span></summary>' +
@@ -343,5 +402,5 @@
     draw();
   }
 
-  window.ExpGuide = { bandOfLv: bandOfLv, render: render, calc: calc, lpqCalc: lpqCalc, NEED: NEED, project: project, readExp: readExp, pctNum: pctNum };
+  window.ExpGuide = { fieldOpts: fieldOpts, allOpts: allOpts, mapStats: mapStats, bandOfLv: bandOfLv, render: render, calc: calc, lpqCalc: lpqCalc, NEED: NEED, project: project, readExp: readExp, pctNum: pctNum };
 })();
