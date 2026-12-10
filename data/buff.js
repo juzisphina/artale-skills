@@ -2211,6 +2211,15 @@ window.BUFFGUIDE = {
    "spear",
    "sin",
    "berserk"
+  ],
+  "Striker": [
+   "knight",
+   "bow",
+   "buc",
+   "cleric",
+   "spear",
+   "sin",
+   "berserk"
   ]
  },
  "pick": {
@@ -2223,6 +2232,19 @@ window.BUFFGUIDE = {
    "激勵",
    "防禦消除",
    "自然力重置"
+  ],
+  "Striker": [
+   "魔防消除",
+   "會心之眼",
+   "最終極速",
+   "神聖之火",
+   "力量消除",
+   "速度激發",
+   "幸運術",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
   ]
  },
  "rowc": {
