@@ -2227,6 +2227,47 @@ window.BUFFGUIDE = {
    "spear",
    "sin",
    "berserk"
+  ],
+  "ArchMageIL": [
+   "knight",
+   "cleric",
+   "spear",
+   "sin",
+   "berserk"
+  ],
+  "Hero": [
+   "bow",
+   "sin",
+   "cleric",
+   "spear"
+  ],
+  "Paladin": [
+   "buc",
+   "bow",
+   "sin",
+   "cleric",
+   "spear",
+   "berserk"
+  ],
+  "DarkKnight": [
+   "buc",
+   "bow",
+   "sin",
+   "cleric",
+   "berserk"
+  ],
+  "Bowmaster": [
+   "sin",
+   "spear",
+   "cleric",
+   "berserk"
+  ],
+  "Marksman": [
+   "buc",
+   "spear",
+   "sin",
+   "cleric",
+   "berserk"
   ]
  },
  "pick": {
@@ -2262,6 +2303,66 @@ window.BUFFGUIDE = {
    "防禦消除",
    "神聖祈禱",
    "天使祝福"
+  ],
+  "ArchMageIL": [
+   "魔防消除",
+   "神聖之火",
+   "速度激發",
+   "幸運術",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
+  ],
+  "Hero": [
+   "會心之眼",
+   "速度激發",
+   "幸運術",
+   "神聖祈禱",
+   "神聖之火",
+   "力量消除",
+   "天使祝福"
+  ],
+  "Paladin": [
+   "最終極速",
+   "會心之眼",
+   "神聖之火",
+   "力量消除",
+   "速度激發",
+   "幸運術",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
+  ],
+  "DarkKnight": [
+   "會心之眼",
+   "最終極速",
+   "速度激發",
+   "幸運術",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
+  ],
+  "Bowmaster": [
+   "速度激發",
+   "幸運術",
+   "神聖之火",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
+  ],
+  "Marksman": [
+   "最終極速",
+   "神聖之火",
+   "速度激發",
+   "幸運術",
+   "神聖祈禱",
+   "激勵",
+   "防禦消除",
+   "天使祝福"
   ]
  },
  "rowc": {
@@ -2278,6 +2379,42 @@ window.BUFFGUIDE = {
    "p1": "c-green",
    "p2": "c-green",
    "p3": "low"
+  },
+  "ArchMageIL": {
+   "p1": "c-green",
+   "p2": "go"
+  },
+  "ArchMageFP": {
+   "p2": "go",
+   "p1": "c-green"
+  },
+  "Hero": {
+   "p1": "c-green",
+   "p2": "low",
+   "p3": "go"
+  },
+  "Paladin": {
+   "p1": "low",
+   "p2": "c-green",
+   "p4": "go",
+   "p3": "low"
+  },
+  "DarkKnight": {
+   "p1": "c-green",
+   "p2": "low",
+   "p3": "low",
+   "p4": "go"
+  },
+  "Bowmaster": {
+   "p1": "low",
+   "p2": "c-red",
+   "p3": "go"
+  },
+  "Marksman": {
+   "p1": "later",
+   "p2": "c-red",
+   "p3": "low",
+   "p4": "go"
   }
  }
 };
