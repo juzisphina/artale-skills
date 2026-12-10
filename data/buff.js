@@ -2220,6 +2220,13 @@ window.BUFFGUIDE = {
    "spear",
    "sin",
    "berserk"
+  ],
+  "ArchMageFP": [
+   "knight",
+   "cleric",
+   "spear",
+   "sin",
+   "berserk"
   ]
  },
  "pick": {
@@ -2239,6 +2246,16 @@ window.BUFFGUIDE = {
    "最終極速",
    "神聖之火",
    "力量消除",
+   "速度激發",
+   "幸運術",
+   "激勵",
+   "防禦消除",
+   "神聖祈禱",
+   "天使祝福"
+  ],
+  "ArchMageFP": [
+   "魔防消除",
+   "神聖之火",
    "速度激發",
    "幸運術",
    "激勵",
