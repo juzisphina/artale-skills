@@ -509,7 +509,7 @@ window.BUILDS = {
           "攻擊技能等級高、每發比較耗 MP",
           "輔助 / 防禦技能比較晚"
         ],
-        "steps": "b_snailThrow:3 b_nimbleFeet:3 slashBlast:1 powerStrike:20 slashBlast:20 hpRecovery:5 hpBoost:10 hpRestore:3 ironBody:3 spearMastery:3 finalAttackSpear:30 spearMastery:20 spearBooster:20 hyperBody:20 holyFire:30 ironBody:4 dragonSpirit:3 powerCrash:20",
+        "steps": "b_snailThrow:3 b_nimbleFeet:3 slashBlast:1 powerStrike:1 hpRecovery:7 hpBoost:10 hpRestore:3 powerStrike:20 ironBody:20 spearMastery:3 finalAttackSpear:30 spearMastery:20 spearBooster:20 hyperBody:20 holyFire:30 hpRecovery:8 dragonSpirit:3 powerCrash:20",
         "notes": {},
         "maxLv": 78
       },
